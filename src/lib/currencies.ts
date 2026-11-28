@@ -1,3 +1,5 @@
+import exchangeRates from "@/data/exchangeRates.json";
+
 export interface CurrencyInfo {
   code: string;
   symbol: string;
@@ -24,7 +26,15 @@ export const CURRENCIES: CurrencyInfo[] = [
   { code: "AED", symbol: "د.إ", name: "UAE Dirham", locale: "ar-AE", rate: 3.67 },
   { code: "BRL", symbol: "R$", name: "Brazilian Real", locale: "pt-BR", rate: 5.0 },
   { code: "XOF", symbol: "CFA", name: "West African CFA", locale: "fr-SN", rate: 605 },
-];
+].map((c) => {
+  // Today's rate, fetched at build time by scripts/fetch-exchange-rates.mjs (the numbers
+  // above are only a fallback if a currency is ever missing from that file).
+  const live = (exchangeRates.rates as Record<string, number>)[c.code];
+  return typeof live === "number" && live > 0 ? { ...c, rate: live } : c;
+});
+
+/** The day the exchange rates were last updated (YYYY-MM-DD), for "rates as of" notes. */
+export const RATES_UPDATED: string = exchangeRates.updated;
 
 const CURRENCY_STORAGE_KEY = "techtrendi_preferred_currency";
 

@@ -39,20 +39,21 @@ export const toolContentData: Record<string, ToolContent> = {
 
   'momo-fee-calculator': {
     intro:
-      'Mobile money runs daily life in Ghana, but the fees can be confusing — and most calculators online are flat-out wrong because they still add the E-Levy, which was abolished back in April 2025. This one is current. Pick your network, choose whether you are sending or cashing out, type the amount, and you will see the exact fee before you ever dial *170#. No sign-up, no stored data.',
+      'Mobile money runs daily life in Ghana, but the fees can be confusing, and many calculators online are wrong because they still add the E-Levy, which was abolished in April 2025. Pick MTN MoMo or Telecel Cash, choose what you are doing, type the amount, and see the fee before you confirm. Every number comes from the network\'s own page or is clearly marked. No sign-up.',
     howTo: [
-      'Choose your network — MTN MoMo or AT Money (Telecel is coming once we confirm its current rates)',
-      'Pick the transaction: sending money on the same network, or cashing out at an agent',
+      'Choose your network: MTN MoMo, Telecel Cash or AT Money',
+      'Pick what you are doing: sending on the same network, sending to another network, or cashing out at an agent',
       'Type the amount in cedis',
-      'Read the fee instantly, plus the total you pay and what the recipient receives',
+      'Read the fee, the total you pay and what the other person gets',
     ],
     whyNeedIt:
-      'Nobody likes being surprised by a charge after they have already hit send. Knowing the fee upfront helps you budget, split costs fairly, and avoid the trick where sending GHS 101 suddenly costs more than sending GHS 100. It also quietly confirms something worth knowing: with the E-Levy gone, sending small amounts on MTN is free again.',
+      'Nobody likes a surprise charge after they have already hit send. Knowing the fee first helps you budget and split costs fairly. It also shows things worth knowing: sending to another Telecel Cash wallet is free, sending up to GH₵100 on MTN is free, and cashing out GH₵2,000 or more costs a flat GH₵20 on both networks.',
     faqs: [
       { q: 'Is the E-Levy still charged?', a: 'No. The 1% Electronic Transfer Levy was abolished on 2 April 2025, so it no longer applies to your MoMo transactions. If a calculator still adds it, it is out of date.' },
-      { q: 'Does the recipient pay the fee?', a: 'No. When you send money, the recipient gets the full amount — the fee comes out of your wallet, on top of what you send.' },
-      { q: 'Why is sending small amounts free?', a: 'On MTN MoMo, same-network sends up to GHS 100 are free. Above that it is 0.75%, capped at GHS 7.50 for sends of GHS 1,000 or more.' },
-      { q: 'Why is Telecel Cash not here yet?', a: 'We only publish fees we have verified. Telecel\'s current same-network rate needs confirming, and we would rather leave it out than show you a wrong number. It is coming.' },
+      { q: 'Where do the fees come from?', a: 'Telecel Cash fees come from Telecel\'s own tariff page. MTN cash-out fees come from MTN\'s own fee sheet. MTN does not publish a table for sending money, so its send fee above GH₵100 is as reported by Ghana news sites, and we say so on the page.' },
+      { q: 'Why does AT Money say "Not published"?', a: 'AT does not show its Money fees on its website. Its terms say the fees are in a user guide at AT shops and agents. We would rather say that than show you a number we cannot check. You can ask at an AT shop or agent, or call AT on 100.' },
+      { q: 'Does the other person pay the fee?', a: 'No. When you send money, the other person gets the full amount. The fee comes out of your wallet, on top of what you send.' },
+      { q: 'What does it cost to cash out?', a: 'On both MTN MoMo and Telecel Cash: GH₵0.50 for small amounts, 1% from about GH₵50 up to GH₵2,000, and a flat GH₵20 from GH₵2,000 up. An agent should not ask you for more than this.' },
     ],
   },
 

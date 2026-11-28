@@ -25,7 +25,7 @@ interface SearchModalProps {
 
 // Flagship local tools — tools aren't in the DB, so match them by keyword.
 const LOCAL_TOOLS: { title: string; description: string; url: string; keywords: string }[] = [
-  { title: 'MoMo Fee Calculator', description: 'Exact MTN & AT Money fees (E-Levy removed)', url: '/tools/momo-fee-calculator', keywords: 'momo mobile money fee charge mtn at money transfer e-levy' },
+  { title: 'MoMo Fee Calculator', description: 'MTN MoMo & Telecel Cash fees (no E-Levy)', url: '/tools/momo-fee-calculator', keywords: 'momo mobile money fee charge mtn at money transfer e-levy' },
   { title: 'ECG Bill Estimator', description: 'Estimate your electricity bill (PURC 2026)', url: '/tools/ecg-bill-estimator', keywords: 'ecg electricity bill light prepaid power purc tariff' },
   { title: 'Ghana Tax Calculator', description: 'PAYE, SSNIT & take-home pay (2026 GRA)', url: '/tools/ghana-tax-calculator', keywords: 'tax paye ssnit salary take home pay gra income' },
   { title: 'Ghana Scam Checker', description: 'Check a suspicious message before you reply', url: '/tools/ghana-scam-checker', keywords: 'scam fraud check message suspicious fake phishing 419' },

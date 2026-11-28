@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Layout } from "@/components/layout/Layout";
+import { getCurrencyInfo } from "@/lib/currencies";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -81,15 +82,16 @@ interface Currency {
   rate: number; // 1 USD = X of this currency
 }
 
+// Rates come from src/lib/currencies.ts (refreshed at every build), not typed in here.
 const currencies: Currency[] = [
-  { code: "USD", symbol: "$",  rate: 1 },
-  { code: "GHS", symbol: "GH\u20B5", rate: 15.5 },
-  { code: "EUR", symbol: "\u20AC",  rate: 0.92 },
-  { code: "GBP", symbol: "\u00A3",  rate: 0.79 },
-  { code: "NGN", symbol: "\u20A6",  rate: 1580 },
-  { code: "KES", symbol: "KSh", rate: 154 },
-  { code: "ZAR", symbol: "R",   rate: 18.5 },
-];
+  { code: "USD", symbol: "$" },
+  { code: "GHS", symbol: "GH₵" },
+  { code: "EUR", symbol: "€" },
+  { code: "GBP", symbol: "£" },
+  { code: "NGN", symbol: "₦" },
+  { code: "KES", symbol: "KSh" },
+  { code: "ZAR", symbol: "R" },
+].map((c) => ({ ...c, rate: getCurrencyInfo(c.code).rate }));
 
 // ---------- HELPERS ----------
 

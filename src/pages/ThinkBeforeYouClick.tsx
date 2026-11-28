@@ -81,7 +81,7 @@ const chapters = [
   { num: 2, title: "How Scammers Think: Getting Inside Their Playbook", slug: "think-click-chapter-2", free: true },
   { num: 3, title: "Spotting Scam Messages Before They Trick You", slug: "think-click-chapter-3", free: true },
   { num: 4, title: "Password Protection Made Easy", slug: "think-click-chapter-4", free: false },
-  { num: 5, title: "Safe Mobile Money Usage: MoMo, Vodafone Cash & More", slug: "think-click-chapter-5", free: false },
+  { num: 5, title: "Safe Mobile Money Usage: MoMo, Telecel Cash & More", slug: "think-click-chapter-5", free: false },
   { num: 6, title: "Protecting Your Children Online", slug: "think-click-chapter-6", free: false },
   { num: 7, title: "Safe Social Media Habits for Everyday Use", slug: "think-click-chapter-7", free: false },
   { num: 8, title: "Shopping and Banking Online Without Fear", slug: "think-click-chapter-8", free: false },
@@ -109,7 +109,7 @@ const learnCards = [
   {
     icon: Smartphone,
     title: "Safe Mobile Money Usage",
-    desc: "Protect your MTN MoMo, Vodafone Cash, and AirtelTigo Money from fraudsters pretending to be network agents.",
+    desc: "Protect your MTN MoMo, Telecel Cash and AT Money from fraudsters pretending to be network agents.",
     color: "text-emerald-600 dark:text-emerald-400",
     bg: "bg-emerald-100 dark:bg-emerald-500/10",
   },
