@@ -1,6 +1,6 @@
 {
  "updated": "2026-11-28",
- "source": "open.er-api.com",
+ "source": "open.er-api.com + currency-api",
  "base": "USD",
  "rates": {
   "EUR": 0.9136,
