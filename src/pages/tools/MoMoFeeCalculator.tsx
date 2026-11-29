@@ -15,21 +15,31 @@ import { Smartphone, ArrowDownToLine, Info } from "lucide-react";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 
 // ---------------------------------------------------------------------------
-// FEE RULES — verified June 2026. E-Levy ABOLISHED (2 April 2025) → no levy.
-// Sources: MTN Ghana (official "zero charge to send ≤GHS100"), Asetena Pa, MomoCalc.
-// Telecel deferred (same-network fee unconfirmed). Maintainer: update RATES_AS_OF
-// + the bands below if a provider changes its schedule.
+// FEE RULES — checked 28 November 2026. E-Levy ABOLISHED (2 April 2025) -> no levy.
+// Only numbers we can point to a source for. If a network does not publish a fee,
+// the calculator says so instead of guessing (AT Money publishes no fee table at all).
+//  - MTN cash-out: MTN's own sheet "Momo pricing and limit changes" (in force 1 March 2024):
+//    under GHS 50 = GHS 0.50; GHS 50-2,000 = 1%; GHS 2,000 and above = GHS 20 flat.
+//  - MTN send: free up to GHS 100 (MTN); 0.75% above, max GHS 7.50 = reported by Ghana
+//    news/guide sites (MTN publishes no transfer table).
+//  - Telecel Cash: Telecel's tariff page telecel.com.gh/personal/mobile/offers/tariffs/
+//    (also reported by 3News, 24 Nov 2026). The page shows a second, older-looking list
+//    with "GH 10 above GH 1,000" for withdrawals; we use the main table.
+// Maintainer: update RATES_AS_OF + the bands if a network changes its fees.
 // ---------------------------------------------------------------------------
-const RATES_AS_OF = "June 2026";
+const RATES_AS_OF = "28 November 2026";
 
 type Band = { upTo: number; flat?: number; pct?: number };
+type Action = "send" | "offnet" | "cashout";
 
 interface Provider {
   id: string;
   name: string;
   emoji: string;
-  send: Band[]; // send money to a user on the SAME network
-  cashout: Band[]; // cash-out / withdrawal at an agent
+  /** null = the network does not publish this fee */
+  fees: Record<Action, Band[] | null>;
+  source: string;
+  check: string;
 }
 
 // fee = first band whose upTo >= amount; flat OR pct of amount.
@@ -50,35 +60,57 @@ const PROVIDERS: Provider[] = [
     id: "mtn",
     name: "MTN MoMo",
     emoji: "💛",
-    send: [
-      { upTo: 100, flat: 0 }, // free up to GHS 100 (MTN official)
-      { upTo: 999.99, pct: 0.0075 }, // 0.75%
-      { upTo: Infinity, flat: 7.5 }, // capped at GHS 7.50
-    ],
-    cashout: [
-      { upTo: 50, flat: 0.5 },
-      { upTo: 1999.99, pct: 0.01 }, // 1%
-      { upTo: Infinity, flat: 20 },
-    ],
+    fees: {
+      send: [
+        { upTo: 100, flat: 0 }, // free up to GHS 100 (MTN)
+        { upTo: 999.99, pct: 0.0075 }, // 0.75% (reported)
+        { upTo: Infinity, flat: 7.5 }, // max GHS 7.50 (reported)
+      ],
+      offnet: null,
+      cashout: [
+        { upTo: 49.99, flat: 0.5 },
+        { upTo: 1999.99, pct: 0.01 },
+        { upTo: Infinity, flat: 20 },
+      ],
+    },
+    source: "Cash-out: MTN's own fee sheet. Sending: free up to GH₵100 says MTN; the fee above that is as reported by Ghana news sites, because MTN does not publish a table.",
+    check: "Dial *170# and look at the fee shown before you confirm.",
+  },
+  {
+    id: "telecel",
+    name: "Telecel Cash",
+    emoji: "❤️",
+    fees: {
+      send: [{ upTo: Infinity, flat: 0 }], // "Free P2P" in every band
+      offnet: [
+        { upTo: 100, flat: 0 },
+        { upTo: 1000, pct: 0.005 },
+        { upTo: Infinity, flat: 5 },
+      ],
+      cashout: [
+        { upTo: 50, flat: 0.5 },
+        { upTo: 2000, pct: 0.01 },
+        { upTo: Infinity, flat: 20 },
+      ],
+    },
+    source: "Telecel's own tariff page (telecel.com.gh). Sending to a person who is not registered on Telecel Cash costs 2%.",
+    check: "Check the fee shown on your phone before you confirm.",
   },
   {
     id: "at",
-    name: "AT Money (AirtelTigo)",
+    name: "AT Money",
     emoji: "💙",
-    send: [
-      { upTo: 100, flat: 0 },
-      { upTo: 999.99, pct: 0.0075 },
-      { upTo: Infinity, flat: 7.5 },
-    ],
-    cashout: [
-      { upTo: 50, flat: 0.5 },
-      { upTo: 1999.99, pct: 0.01 },
-      { upTo: Infinity, flat: 20 },
-    ],
+    fees: { send: null, offnet: null, cashout: null },
+    source: "AT does not publish its Money fees online. Its terms say the fees are in a user guide at AT shops and agents.",
+    check: "Ask at an AT shop or agent, or call AT on 100.",
   },
 ];
 
-type Action = "send" | "cashout";
+const ACTIONS: { id: Action; label: string; short: string }[] = [
+  { id: "send", label: "Send money (same network)", short: "send" },
+  { id: "offnet", label: "Send to another network", short: "send to another network" },
+  { id: "cashout", label: "Cash out (withdraw at agent)", short: "cash out" },
+];
 
 function formatGHS(value: number): string {
   return `GHS ${value.toLocaleString("en-GH", {
@@ -95,20 +127,21 @@ export default function MoMoFeeCalculator() {
   const result = useMemo(() => {
     const provider = PROVIDERS.find((p) => p.id === providerId)!;
     const amt = Math.max(0, parseFloat(amount) || 0);
-    const bands = action === "send" ? provider.send : provider.cashout;
-    const fee = feeFromBands(bands, amt);
-    const total = amt + fee; // sender always pays the fee on top of the amount
-    const effectivePct = amt > 0 ? (fee / amt) * 100 : 0;
+    const bands = provider.fees[action];
+    const fee = bands ? feeFromBands(bands, amt) : null;
+    const total = amt + (fee ?? 0); // sender always pays the fee on top of the amount
+    const effectivePct = amt > 0 && fee !== null ? (fee / amt) * 100 : 0;
     return { provider, amt, fee, total, effectivePct };
   }, [providerId, action, amount]);
+  const actionInfo = ACTIONS.find((x) => x.id === action)!;
 
   return (
     <Layout>
       <SEOHead
-        title="MoMo Fee Calculator Ghana 2026 - MTN & AT Money Charges"
-        description="Calculate the exact MTN MoMo and AT Money transfer and cash-out fees in Ghana for 2026. Correctly updated for the abolished E-Levy — no government levy. Free, accurate, no sign-up."
+        title="MoMo Fee Calculator Ghana 2026 - MTN, Telecel Cash & AT Money Charges"
+        description="Work out MTN MoMo and Telecel Cash fees in Ghana: sending, sending to another network and cash-out at an agent. Fees from the networks' own pages, no E-Levy. Free, no sign-up."
         canonical="/tools/momo-fee-calculator"
-        keywords={["momo fee calculator", "mtn momo charges ghana", "mobile money fees ghana", "at money charges", "cash out fee ghana", "e-levy abolished"]}
+        keywords={["momo fee calculator", "mtn momo charges ghana", "mobile money fees ghana", "telecel cash charges", "at money charges", "cash out fee ghana", "e-levy abolished"]}
       />
 
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
@@ -122,8 +155,8 @@ export default function MoMoFeeCalculator() {
               MoMo Fee Calculator
             </h1>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              See exactly what MTN MoMo and AT Money charge to send money or cash
-              out in Ghana — with the abolished E-Levy correctly set to zero.
+              See what MTN MoMo and Telecel Cash charge to send money or cash out
+              in Ghana. Fees taken from the networks' own pages, with no E-Levy.
             </p>
           </div>
 
@@ -166,8 +199,9 @@ export default function MoMoFeeCalculator() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="send">Send money (same network)</SelectItem>
-                      <SelectItem value="cashout">Cash out (withdraw at agent)</SelectItem>
+                      {ACTIONS.map((x) => (
+                        <SelectItem key={x.id} value={x.id}>{x.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -194,52 +228,68 @@ export default function MoMoFeeCalculator() {
             <CardContent className="pt-6">
               <div className="text-center mb-6">
                 <div className="flex items-center justify-center gap-2 text-muted-foreground mb-1">
-                  {action === "send" ? (
-                    <Smartphone className="w-4 h-4" />
-                  ) : (
+                  {action === "cashout" ? (
                     <ArrowDownToLine className="w-4 h-4" />
+                  ) : (
+                    <Smartphone className="w-4 h-4" />
                   )}
                   <span className="text-sm">
-                    Fee to {action === "send" ? "send" : "cash out"}{" "}
-                    {formatGHS(result.amt)} on {result.provider.name}
+                    Fee to {actionInfo.short} {formatGHS(result.amt)} on {result.provider.name}
                   </span>
                 </div>
-                <div className="text-4xl md:text-5xl font-bold text-primary">
-                  {formatGHS(result.fee)}
-                </div>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {result.fee === 0
-                    ? "Free at this amount 🎉"
-                    : `${result.effectivePct.toFixed(2)}% of the amount`}
-                </p>
-              </div>
-
-              <div className="space-y-2 border-t border-border pt-4 text-sm">
-                <Row label="Amount" value={formatGHS(result.amt)} />
-                <Row label="Provider fee" value={formatGHS(result.fee)} />
-                <Row label="E-Levy (abolished)" value={formatGHS(0)} muted />
-                {action === "send" ? (
-                  <>
-                    <Row label="Recipient receives" value={formatGHS(result.amt)} />
-                    <Row label="Total you pay" value={formatGHS(result.total)} bold />
-                  </>
+                {result.fee === null ? (
+                  <div className="mx-auto max-w-md">
+                    <div className="text-2xl font-bold">Not published</div>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      {result.provider.name} does not show this fee on its website, so we won't guess it.{" "}
+                      {result.provider.check}
+                    </p>
+                  </div>
                 ) : (
                   <>
-                    <Row label="Cash you receive" value={formatGHS(result.amt)} />
-                    <Row label="Total deducted from wallet" value={formatGHS(result.total)} bold />
+                    <div className="text-4xl md:text-5xl font-bold text-primary">
+                      {formatGHS(result.fee)}
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {result.fee === 0
+                        ? "Free at this amount 🎉"
+                        : `${result.effectivePct.toFixed(2)}% of the amount`}
+                    </p>
                   </>
                 )}
               </div>
+
+              {result.fee !== null && (
+                <div className="space-y-2 border-t border-border pt-4 text-sm">
+                  <Row label="Amount" value={formatGHS(result.amt)} />
+                  <Row label="Network fee" value={formatGHS(result.fee)} />
+                  <Row label="E-Levy (abolished)" value={formatGHS(0)} muted />
+                  {action === "cashout" ? (
+                    <>
+                      <Row label="Cash you receive" value={formatGHS(result.amt)} />
+                      <Row label="Total taken from your wallet" value={formatGHS(result.total)} bold />
+                    </>
+                  ) : (
+                    <>
+                      <Row label="The other person gets" value={formatGHS(result.amt)} />
+                      <Row label="Total you pay" value={formatGHS(result.total)} bold />
+                    </>
+                  )}
+                </div>
+              )}
+
+              <p className="mt-4 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+                <strong className="text-foreground">Where this comes from:</strong> {result.provider.source}{" "}
+                {result.fee !== null && result.provider.check}
+              </p>
             </CardContent>
           </Card>
 
           {/* Disclaimer */}
           <p className="text-xs text-muted-foreground mt-4 text-center">
-            Rates as of {RATES_AS_OF}. Covers same-network sends and agent
-            cash-outs for MTN MoMo and AT Money. Cross-network and MoMo-to-bank
-            fees can differ; the bank-transfer fee MTN announced for 1 June 2026
-            was suspended by the Bank of Ghana. Always confirm on <code>*170#</code>{" "}
-            before a large transaction. Telecel Cash coming soon.
+            Fees checked on {RATES_AS_OF}. MoMo-to-bank: the 0.75% fee MTN announced for
+            1 June 2026 was suspended by the Bank of Ghana. Networks can change fees at any
+            time, so always look at the fee on your phone before you confirm.
           </p>
         </div>
 
