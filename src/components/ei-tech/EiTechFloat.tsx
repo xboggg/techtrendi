@@ -18,8 +18,9 @@ import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 //   lifts above it. Hidden on pages where it would get in the way (below).
 // - Sits bottom-LEFT so it never covers the AI chat button (bottom-right).
 
-// /security + /scam-alerts: a joke button does not belong on scam-help pages (owner, 27 Nov 2026).
-const HIDE_ON = ["/ei-tech", "/admin", "/careers", "/data-bundles", "/tools-preview", "/arcade", "/auth", "/security", "/scam-alerts"];
+// /security + /scam-alerts + /blog + /tools + /broadband: keep meme button off money/safety/tool pages
+// so it does not undermine trust or collide with Google's privacy icon and bottom anchor ads.
+const HIDE_ON = ["/ei-tech", "/admin", "/careers", "/data-bundles", "/tools-preview", "/arcade", "/auth", "/security", "/scam-alerts", "/blog", "/tools", "/broadband", "/books", "/store", "/sponsored"];
 const SEEN_KEY = "eitech_fab_seen";
 
 function readSeen(): string {

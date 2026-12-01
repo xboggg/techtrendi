@@ -17,6 +17,9 @@ import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { CommentsBox } from "@/components/article/CommentsBox";
 import { WhatsAppChannelCTA } from "@/components/article/WhatsAppChannelCTA";
 import { ImageCreditLine, ImageSourceBadge } from "@/components/article/CoverAttribution";
+import { HeaderAd, InArticleAd, SidebarAd } from "@/components/ads";
+import { AD_SLOTS } from "@/config/adSlots";
+import { splitHtmlAtHeadings } from "@/lib/splitHtmlForAds";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://db2.techtrendi.com";
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
@@ -520,9 +523,6 @@ export default function BlogArticle() {
             )}
 
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs border border-border">
-                AI-Assisted · Editorially Reviewed
-              </span>
               <span className="flex items-center gap-1">
                 <User className="w-4 h-4" />
                 {article.author || "TechTrendi Editorial"}
@@ -574,51 +574,65 @@ export default function BlogArticle() {
             {article.cover_image && <ImageCreditLine attribution={article} />}
           </figure>
 
-          <div className="lg:grid lg:grid-cols-[1fr_250px] lg:gap-12">
-            {/* Article Content */}
-            <div
-              className="prose max-w-none text-lg article-content
-                prose-headings:text-foreground prose-headings:font-bold
-                prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
-                prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
-                prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-3
-                prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                prose-strong:text-foreground prose-strong:font-semibold
-                prose-ul:my-3 prose-ul:list-disc prose-ul:pl-6
-                prose-ol:my-3 prose-ol:list-decimal prose-ol:pl-6
-                prose-li:text-muted-foreground prose-li:my-0.5 prose-li:leading-normal
-                prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
-                prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
-                prose-pre:bg-muted prose-pre:p-4 prose-pre:rounded-lg
-                prose-img:rounded-xl prose-img:my-4
-                prose-hr:my-6 prose-hr:border-border"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderContent(article.content), { ADD_ATTR: ['target', 'rel', 'class'], ADD_TAGS: ['iframe'] }) }}
-            />
+          <HeaderAd slotId={AD_SLOTS.articleTop} />
 
-            {/* Sidebar - Table of Contents */}
-            {toc.length > 0 && (
-              <aside className="hidden lg:block">
-                <div className="sticky top-24 bg-card rounded-xl border border-border p-6">
-                  <h4 className="flex items-center gap-2 font-semibold text-foreground mb-4">
-                    <List className="w-4 h-4" />
-                    Table of Contents
-                  </h4>
-                  <nav className="space-y-2">
-                    {toc.map((item) => (
-                      <a
-                        key={item.id}
-                        href={`#${item.id}`}
-                        className={`block text-sm text-muted-foreground hover:text-primary transition-colors ${
-                          item.level === 2 ? "pl-0" : item.level === 3 ? "pl-4" : ""
-                        }`}
-                      >
-                        {item.text}
-                      </a>
-                    ))}
-                  </nav>
+          <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-10">
+            {/* Article Content with deterministic In-Article ad breaks */}
+            <div className="min-w-0">
+              {splitHtmlAtHeadings(
+                DOMPurify.sanitize(renderContent(article.content), { ADD_ATTR: ['target', 'rel', 'class'], ADD_TAGS: ['iframe'] })
+              ).map((chunk, idx, arr) => (
+                <div key={idx}>
+                  <div
+                    className="prose max-w-none text-lg article-content
+                      prose-headings:text-foreground prose-headings:font-bold
+                      prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
+                      prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
+                      prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-3
+                      prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                      prose-strong:text-foreground prose-strong:font-semibold
+                      prose-ul:my-3 prose-ul:list-disc prose-ul:pl-6
+                      prose-ol:my-3 prose-ol:list-decimal prose-ol:pl-6
+                      prose-li:text-muted-foreground prose-li:my-0.5 prose-li:leading-normal
+                      prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
+                      prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+                      prose-pre:bg-muted prose-pre:p-4 prose-pre:rounded-lg
+                      prose-img:rounded-xl prose-img:my-4
+                      prose-hr:my-6 prose-hr:border-border"
+                    dangerouslySetInnerHTML={{ __html: chunk }}
+                  />
+                  {idx < arr.length - 1 && <InArticleAd slotId={AD_SLOTS.articleInContent} />}
                 </div>
-              </aside>
-            )}
+              ))}
+            </div>
+
+            {/* Sidebar - Table of Contents + Sticky 300x600 Ad */}
+            <aside className="hidden lg:block">
+              <div className="sticky top-24 space-y-6">
+                {toc.length > 0 && (
+                  <div className="bg-card rounded-xl border border-border p-6">
+                    <h4 className="flex items-center gap-2 font-semibold text-foreground mb-4">
+                      <List className="w-4 h-4" />
+                      Table of Contents
+                    </h4>
+                    <nav className="space-y-2">
+                      {toc.map((item) => (
+                        <a
+                          key={item.id}
+                          href={`#${item.id}`}
+                          className={`block text-sm text-muted-foreground hover:text-primary transition-colors ${
+                            item.level === 2 ? "pl-0" : item.level === 3 ? "pl-4" : ""
+                          }`}
+                        >
+                          {item.text}
+                        </a>
+                      ))}
+                    </nav>
+                  </div>
+                )}
+                <SidebarAd slotId={AD_SLOTS.articleSidebar} size="half-page" />
+              </div>
+            </aside>
           </div>
 
           {/* Tags */}

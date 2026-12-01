@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { isOwnerAdOptOut } from "@/config/adSlots";
 
 // Same address as the backup loader in index.html (keep in sync).
 const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3437377907350211";
@@ -21,6 +22,7 @@ export function AdsenseRestore() {
   useEffect(() => {
     if (!import.meta.env.PROD) return; // dev serves index.html (with the tag) on every route
     if (location.hostname !== "techtrendi.com") return; // previews never load AdSense (see vite.config.ts)
+    if (isOwnerAdOptOut()) return; // owner/tester IVT protection (?no_ads=1)
     const tag = document.querySelector(`script[src^="${ADSENSE_SRC.split("?")[0]}"]`);
 
     if (isAdFreePath(pathname)) {

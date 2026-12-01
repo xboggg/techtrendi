@@ -4,6 +4,7 @@
 import { Head } from 'vite-react-ssg';
 import { useLocation } from 'react-router-dom';
 import { TOOL_OG_IMAGES } from '@/data/toolOgImages';
+import { NOINDEX_TOOL_SLUGS } from '@/config/seoPruning';
 
 interface SEOHeadProps {
   title: string;
@@ -54,8 +55,8 @@ export function SEOHead({
   image,
   imageAlt,
   type = 'website',
-  noindex = false,
-  noindexFollow = false,
+  noindex: rawNoindex = false,
+  noindexFollow: rawNoindexFollow = false,
   keywords = [],
   keywordsOnly = false,
   author = 'TechTrendi Team',
@@ -75,19 +76,22 @@ export function SEOHead({
   // Also strips "| TechTrendi Tools | TechTrendi" (4 tool pages, audit 28 Nov 2026).
   const baseTitle = title.replace(/(\s*\|\s*TechTrendi(\s+Tools)?\s*)+$/i, '').trim();
   const fullTitle = `${baseTitle} | ${SITE_NAME}`;
-  const noindexValue = noindexFollow ? 'noindex, follow' : 'noindex, nofollow';
   // Pages that pass no canonical now get their OWN address (path, no query string),
   // not the homepage: before 28 Nov 2026 ~36 tool pages told Google and WhatsApp
   // that they were the homepage.
   const { pathname } = useLocation();
   const ownPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
+  const toolId = /^\/tools\/([a-z0-9-]+)$/.exec(ownPath)?.[1];
+  const isPrunedTool = Boolean(toolId && NOINDEX_TOOL_SLUGS.has(toolId));
+  const noindex = rawNoindex || isPrunedTool;
+  const noindexFollow = rawNoindexFollow || isPrunedTool;
+  const noindexValue = noindexFollow ? 'noindex, follow' : 'noindex, nofollow';
   const canonicalPath = canonical || canonicalUrl || ownPath;
   const fullUrl = canonicalPath.startsWith('http')
     ? canonicalPath
     : `${SITE_URL}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
   // Tool pages get their own share picture (scripts/og-tools/render.py, 28 Nov 2026)
   // unless the page passes one itself.
-  const toolId = /^\/tools\/([a-z0-9-]+)$/.exec(ownPath)?.[1];
   const toolImage = toolId && TOOL_OG_IMAGES.has(toolId) ? `/og/tools/${toolId}.jpg` : undefined;
   const pickedImage = image || toolImage;
   const imageUrl = pickedImage ? (pickedImage.startsWith('http') ? pickedImage : `${SITE_URL}${pickedImage}`) : `${SITE_URL}${DEFAULT_IMAGE}`;

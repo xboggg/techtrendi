@@ -55,7 +55,15 @@ export function CookieConsent() {
   useEffect(() => {
     const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
     if (!stored) {
-      const timer = setTimeout(() => setIsVisible(true), 1000);
+      // Avoid showing a second competing consent bar when Google's certified IAB TCF CMP is active.
+      const timer = setTimeout(() => {
+        const hasGoogleCmp =
+          typeof (window as unknown as { __tcfapi?: unknown }).__tcfapi === 'function' ||
+          Boolean(document.querySelector('.fc-consent-root, .fc-dialog-container'));
+        if (!hasGoogleCmp) {
+          setIsVisible(true);
+        }
+      }, 1500);
       return () => clearTimeout(timer);
     } else {
       try {

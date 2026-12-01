@@ -11,6 +11,8 @@ import { useIsToolPage } from "@/components/tools/ToolPageContext";
 import { ToolJsonLd } from "@/components/seo/ToolJsonLd";
 import { trackEvents } from "@/lib/gtag";
 import { SponsoredCard } from "@/components/sponsored/SponsoredCard";
+import { ToolBottomAd } from "@/components/ads";
+import { AD_SLOTS } from "@/config/adSlots";
 
 interface LayoutProps {
   children: ReactNode;
@@ -77,6 +79,7 @@ export function Layout({ children }: LayoutProps) {
         {/* Paid "Sponsored" card on the pages listed in src/data/sponsors.ts.
             The homepage places its own, higher up (Index.tsx). */}
         {!isHomepage && <SponsoredCard className="my-8" />}
+        {isIndividualToolPage && <ToolBottomAd slotId={AD_SLOTS.toolBottom} />}
         {tool && ToolContentSection && <ToolContentSection toolId={tool.id} />}
         {/* Comments belong inside the page, above the footer — not bolted
             on after it. Client-only (not prerendered) to keep tool pages'

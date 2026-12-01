@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { AD_SLOTS, isOwnerAdOptOut, isValidAdSlotId } from '@/config/adSlots';
 
 // Ad slot sizes following Google AdSense standards
 type AdSize =
@@ -9,6 +11,7 @@ type AdSize =
   | 'half-banner'     // 234x60
   | 'large-rectangle' // 336x280
   | 'medium-rectangle'// 300x250
+  | 'half-page'       // 300x600
   | 'square'          // 250x250
   | 'small-square'    // 200x200
   | 'skyscraper'      // 120x600
@@ -22,26 +25,28 @@ interface AdSlotProps {
   slotId: string;
   size?: AdSize;
   format?: 'auto' | 'fluid' | 'rectangle' | 'vertical' | 'horizontal';
+  layout?: string;
   className?: string;
   testMode?: boolean;
   lazyLoad?: boolean;
 }
 
-const AD_SIZES: Record<AdSize, { width: number | 'auto'; height: number | 'auto' }> = {
-  responsive: { width: 'auto', height: 'auto' },
-  leaderboard: { width: 728, height: 90 },
-  banner: { width: 468, height: 60 },
-  'half-banner': { width: 234, height: 60 },
-  'large-rectangle': { width: 336, height: 280 },
-  'medium-rectangle': { width: 300, height: 250 },
-  square: { width: 250, height: 250 },
-  'small-square': { width: 200, height: 200 },
-  skyscraper: { width: 120, height: 600 },
-  'wide-skyscraper': { width: 160, height: 600 },
-  'mobile-banner': { width: 320, height: 50 },
-  'large-mobile': { width: 320, height: 100 },
-  'in-article': { width: 'auto', height: 'auto' },
-  'in-feed': { width: 'auto', height: 'auto' },
+const AD_SIZES: Record<AdSize, { width: number | 'auto'; height: number | 'auto'; minHeight: number }> = {
+  responsive: { width: 'auto', height: 'auto', minHeight: 100 },
+  leaderboard: { width: 728, height: 90, minHeight: 90 },
+  banner: { width: 468, height: 60, minHeight: 60 },
+  'half-banner': { width: 234, height: 60, minHeight: 60 },
+  'large-rectangle': { width: 336, height: 280, minHeight: 280 },
+  'medium-rectangle': { width: 300, height: 250, minHeight: 250 },
+  'half-page': { width: 300, height: 600, minHeight: 600 },
+  square: { width: 250, height: 250, minHeight: 250 },
+  'small-square': { width: 200, height: 200, minHeight: 200 },
+  skyscraper: { width: 120, height: 600, minHeight: 600 },
+  'wide-skyscraper': { width: 160, height: 600, minHeight: 600 },
+  'mobile-banner': { width: 320, height: 50, minHeight: 50 },
+  'large-mobile': { width: 320, height: 100, minHeight: 100 },
+  'in-article': { width: 'auto', height: 'auto', minHeight: 250 },
+  'in-feed': { width: 'auto', height: 'auto', minHeight: 120 },
 };
 
 // Placeholder component for development/preview
@@ -53,13 +58,13 @@ function AdPlaceholder({ size, slotId }: { size: AdSize; slotId: string }) {
       className="bg-muted/50 border-2 border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center text-muted-foreground/50 text-sm"
       style={{
         width: dimensions.width === 'auto' ? '100%' : dimensions.width,
-        height: dimensions.height === 'auto' ? 200 : dimensions.height,
-        minHeight: 90,
+        height: dimensions.height === 'auto' ? dimensions.minHeight : dimensions.height,
+        minHeight: dimensions.minHeight,
       }}
     >
       <div className="text-center p-4">
         <p className="font-medium">Ad Space</p>
-        <p className="text-xs">{size} ({slotId})</p>
+        <p className="text-xs">{size} ({slotId || 'unconfigured'})</p>
       </div>
     </div>
   );
@@ -69,23 +74,31 @@ export function AdSlot({
   slotId,
   size = 'responsive',
   format = 'auto',
+  layout,
   className = '',
   testMode = false,
   lazyLoad = true,
 }: AdSlotProps) {
   const adRef = useRef<HTMLDivElement>(null);
+  const pushedRef = useRef(false);
   const [isVisible, setIsVisible] = useState(!lazyLoad);
-  const [adLoaded, setAdLoaded] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { subscription } = useAuth();
+  const { pathname } = useLocation();
 
-  // Don't show ads to premium subscribers
-  if (subscription.subscribed) {
-    return null;
-  }
+  const isDev = testMode || import.meta.env.DEV;
+  const hasValidSlot = isValidAdSlotId(slotId);
+  const isAdFreeRoute = pathname.startsWith('/sponsored/') || pathname.startsWith('/s/');
+  const isLiveHost = typeof window !== 'undefined' && window.location.hostname === 'techtrendi.com';
+  const disabled = subscription.subscribed || isAdFreeRoute || (!isDev && (!hasValidSlot || !isLiveHost || isOwnerAdOptOut()));
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Lazy loading with Intersection Observer
   useEffect(() => {
-    if (!lazyLoad) return;
+    if (disabled || !lazyLoad || isVisible) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -94,7 +107,7 @@ export function AdSlot({
           observer.disconnect();
         }
       },
-      { rootMargin: '200px' }
+      { rootMargin: '250px' }
     );
 
     if (adRef.current) {
@@ -102,27 +115,30 @@ export function AdSlot({
     }
 
     return () => observer.disconnect();
-  }, [lazyLoad]);
+  }, [disabled, lazyLoad, isVisible]);
 
-  // Load AdSense ad
+  // Queue AdSense fill once visible (push works both before and after adsbygoogle.js finishes booting)
   useEffect(() => {
-    if (!isVisible || adLoaded || testMode) return;
+    if (!mounted || disabled || !isVisible || isDev || pushedRef.current) return;
 
-    // Check if AdSense script is loaded
-    if (typeof window !== 'undefined' && (window as any).adsbygoogle) {
-      try {
-        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-        setAdLoaded(true);
-      } catch (error) {
-        console.error('AdSense error:', error);
-      }
+    try {
+      const w = window as unknown as { adsbygoogle?: unknown[] };
+      w.adsbygoogle = w.adsbygoogle || [];
+      w.adsbygoogle.push({});
+      pushedRef.current = true;
+    } catch (error) {
+      console.error('AdSense error:', error);
     }
-  }, [isVisible, adLoaded, testMode]);
+  }, [mounted, disabled, isVisible, isDev]);
+
+  if (!mounted || disabled) {
+    return null;
+  }
 
   const dimensions = AD_SIZES[size];
 
-  // Development/test mode - show placeholder
-  if (testMode || process.env.NODE_ENV === 'development') {
+  // Development/test mode - show placeholder only in dev
+  if (isDev) {
     return (
       <div ref={adRef} className={`ad-container ${className}`}>
         <AdPlaceholder size={size} slotId={slotId} />
@@ -131,19 +147,28 @@ export function AdSlot({
   }
 
   return (
-    <div ref={adRef} className={`ad-container ${className}`}>
-      {isVisible && (
+    <div
+      ref={adRef}
+      className={`ad-container overflow-hidden ${className}`}
+      style={{ minHeight: dimensions.minHeight }}
+    >
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 text-center mb-1">
+        Advertisement
+      </p>
+      {mounted && isVisible && (
         <ins
           className="adsbygoogle"
           style={{
             display: 'block',
+            textAlign: layout === 'in-article' ? 'center' : undefined,
             width: dimensions.width === 'auto' ? '100%' : dimensions.width,
             height: dimensions.height === 'auto' ? 'auto' : dimensions.height,
           }}
           data-ad-client="ca-pub-3437377907350211"
           data-ad-slot={slotId}
           data-ad-format={format}
-          data-full-width-responsive={size === 'responsive' ? 'true' : 'false'}
+          data-ad-layout={layout}
+          data-full-width-responsive={size === 'responsive' || size === 'in-article' ? 'true' : 'false'}
         />
       )}
     </div>
@@ -151,42 +176,54 @@ export function AdSlot({
 }
 
 // Pre-configured ad components for common placements
-export function HeaderAd({ className = '' }: { className?: string }) {
+export function HeaderAd({ className = '', slotId = AD_SLOTS.articleTop }: { className?: string; slotId?: string }) {
   return (
     <AdSlot
-      slotId="header-ad"
-      size="leaderboard"
-      className={`hidden md:block mx-auto ${className}`}
+      slotId={slotId}
+      size="responsive"
+      format="auto"
+      className={`my-6 ${className}`}
       lazyLoad={false}
     />
   );
 }
 
-export function SidebarAd({ className = '' }: { className?: string }) {
+export function SidebarAd({
+  className = '',
+  slotId = AD_SLOTS.articleSidebar,
+  size = 'half-page',
+}: {
+  className?: string;
+  slotId?: string;
+  size?: 'medium-rectangle' | 'half-page' | 'responsive';
+}) {
   return (
     <AdSlot
-      slotId="sidebar-ad"
-      size="medium-rectangle"
+      slotId={slotId}
+      size={size}
+      format="auto"
       className={className}
+      lazyLoad={false}
     />
   );
 }
 
-export function InArticleAd({ className = '' }: { className?: string }) {
+export function InArticleAd({ className = '', slotId = AD_SLOTS.articleInContent }: { className?: string; slotId?: string }) {
   return (
     <AdSlot
-      slotId="in-article-ad"
+      slotId={slotId}
       size="in-article"
       format="fluid"
+      layout="in-article"
       className={`my-8 ${className}`}
     />
   );
 }
 
-export function InFeedAd({ className = '' }: { className?: string }) {
+export function InFeedAd({ className = '', slotId = AD_SLOTS.articleInContent }: { className?: string; slotId?: string }) {
   return (
     <AdSlot
-      slotId="in-feed-ad"
+      slotId={slotId}
       size="in-feed"
       format="fluid"
       className={className}
@@ -194,20 +231,31 @@ export function InFeedAd({ className = '' }: { className?: string }) {
   );
 }
 
-export function FooterAd({ className = '' }: { className?: string }) {
+export function ToolBottomAd({ className = '', slotId = AD_SLOTS.toolBottom }: { className?: string; slotId?: string }) {
   return (
     <AdSlot
-      slotId="footer-ad"
+      slotId={slotId}
+      size="responsive"
+      format="auto"
+      className={`max-w-4xl mx-auto my-8 px-4 ${className}`}
+    />
+  );
+}
+
+export function FooterAd({ className = '', slotId = AD_SLOTS.toolBottom }: { className?: string; slotId?: string }) {
+  return (
+    <AdSlot
+      slotId={slotId}
       size="leaderboard"
       className={`hidden md:block mx-auto ${className}`}
     />
   );
 }
 
-export function MobileBannerAd({ className = '' }: { className?: string }) {
+export function MobileBannerAd({ className = '', slotId = AD_SLOTS.toolBottom }: { className?: string; slotId?: string }) {
   return (
     <AdSlot
-      slotId="mobile-banner-ad"
+      slotId={slotId}
       size="mobile-banner"
       className={`md:hidden mx-auto ${className}`}
     />

@@ -65,6 +65,8 @@ export default function Archive() {
         title={`${heading} — page ${page}${data ? ` of ${totalPages}` : ""}`}
         description={`Every TechTrendi ${label}, newest first. Page ${page}${data ? ` of ${totalPages}` : ""}.`}
         canonical={`${base}/${page}`}
+        noindex
+        noindexFollow
       />
       <div className="container max-w-3xl py-10 md:py-14">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground mb-4">

@@ -19,6 +19,8 @@
  * A browser User-Agent is sent because the Supabase host sits behind an nginx
  * bot-blocker that 403s non-browser requests.
  */
+import { MAX_INDEXED_NEWS, isNoindexNewsSlug } from "../config/seoPruning";
+
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://db2.techtrendi.com";
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
 const BUILD_UA =
@@ -149,12 +151,31 @@ export async function newsStaticPaths(): Promise<string[]> {
   return [...(await getNewsMap()).keys()].map((slug) => `news/${slug}`);
 }
 
+let indexableNewsCache: Set<string> | null = null;
+function getIndexableNewsSlugs(map: Map<string, Row>): Set<string> {
+  if (!indexableNewsCache) {
+    const kept: string[] = [];
+    for (const slug of map.keys()) {
+      if (isNoindexNewsSlug(slug)) continue;
+      kept.push(slug);
+      if (kept.length >= MAX_INDEXED_NEWS) break;
+    }
+    indexableNewsCache = new Set(kept);
+  }
+  return indexableNewsCache;
+}
+
 export async function newsLoader({ params }: { params: { slug?: string } }) {
   if (!import.meta.env.SSR || !params.slug) return null;
   const map = await getNewsMap();
   const row = map.get(params.slug);
   if (!row) return null;
-  return { ...row, _related: nearby([...map.values()], row, 6) };
+  const indexable = getIndexableNewsSlugs(map);
+  return {
+    ...row,
+    _noindex: !indexable.has(params.slug),
+    _related: nearby([...map.values()], row, 6),
+  };
 }
 
 export async function blogStaticPaths(): Promise<string[]> {

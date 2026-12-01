@@ -5,6 +5,7 @@ export {
   SidebarAd,
   InArticleAd,
   InFeedAd,
+  ToolBottomAd,
   FooterAd,
   MobileBannerAd,
 } from './AdSlot';

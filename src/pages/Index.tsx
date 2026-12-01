@@ -1109,12 +1109,17 @@ export default function Index() {
                 ))}
               </div>
             </div>
-          ) : featuredGuides.length > 0 ? (
+          ) : featuredGuides.length > 0 ? (() => {
+            const pickIds = new Set(editorsPicks.map((p) => p.id));
+            const deduped = featuredGuides.filter((g) => !pickIds.has(g.id));
+            const guidesList = deduped.length >= 7 ? deduped : featuredGuides;
+            const topCardsCount = editorsPicks.length > 0 ? 1 : 2;
+            return (
             <div className="space-y-6">
               {/* Top Row: Editor's Pick carousel + 1 big "newest" card */}
               <div className="grid md:grid-cols-2 gap-6">
                 {editorsPicks.length > 0 && <EditorsPickCarousel picks={editorsPicks} />}
-                {featuredGuides.slice(0, editorsPicks.length > 0 ? 1 : 2).map((guide) => (
+                {guidesList.slice(0, topCardsCount).map((guide) => (
                   <Link
                     key={guide.id}
                     to={`/blog/${guide.slug}`}
@@ -1157,13 +1162,10 @@ export default function Index() {
               </div>
 
               {/* Bottom Row: 6 Small Cards in 3x2 Grid — starts right after
-                  whichever guides were used as the second big card above
-                  (index 0 if the Editor's Pick carousel took the first big
-                  slot, otherwise index 2, since both big cards came from
-                  featuredGuides in that case). */}
+                  whichever guides were used as the second big card above. */}
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {featuredGuides
-                  .slice(editorsPicks.length > 0 ? 1 : 2, editorsPicks.length > 0 ? 7 : 8).map((guide) => (
+                {guidesList
+                  .slice(topCardsCount, topCardsCount + 6).map((guide) => (
                   <Link
                     key={guide.id}
                     to={`/blog/${guide.slug}`}
@@ -1215,7 +1217,8 @@ export default function Index() {
                 </Link>
               </Button>
             </div>
-          ) : (
+            );
+          })() : (
             <div className="text-center py-12">
               <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
               <h3 className="text-lg font-semibold text-foreground mb-2">No featured articles yet</h3>

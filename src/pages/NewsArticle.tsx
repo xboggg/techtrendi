@@ -16,6 +16,9 @@ import { CommentsBox } from "@/components/article/CommentsBox";
 import { ImageCreditLine, ImageSourceBadge } from "@/components/article/CoverAttribution";
 import DOMPurify from "isomorphic-dompurify"; // SSG-safe: works in Node build + browser
 import { newsLabel, newsTopicHref } from "@/lib/newsTopic";
+import { HeaderAd, InArticleAd, SidebarAd } from "@/components/ads";
+import { AD_SLOTS } from "@/config/adSlots";
+import { splitHtmlAtHeadings } from "@/lib/splitHtmlForAds";
 
 /**
  * Renders content that may be HTML or Markdown.
@@ -282,6 +285,7 @@ export default function NewsArticle() {
 
   // "The Rundown" daily briefings get the tabloid newspaper layout.
   const isRundown = (news.slug || "").startsWith("the-rundown-");
+  const isNoindexNews = isRundown || Boolean((news as NewsItem & { _noindex?: boolean })._noindex);
 
   return (
     <Layout>
@@ -291,6 +295,8 @@ export default function NewsArticle() {
         canonical={`/news/${news.slug}`}
         image={getNewsImage(news)}
         type="article"
+        noindex={isNoindexNews}
+        noindexFollow={isNoindexNews}
         author={news.author || (isRundown ? "The Rundown" : "TechTrendi News Desk")}
         publishedTime={news.created_at}
         category={news.category}
@@ -333,7 +339,6 @@ export default function NewsArticle() {
             </>
           )}
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs border border-border">AI-Assisted · Editorially Reviewed</span>
             <span className="flex items-center gap-1"><User className="w-4 h-4" />{news.author || (isRundown ? "The Rundown" : "TechTrendi News Desk")}</span>
             <span className="flex items-center gap-1"><Calendar className="w-4 h-4" />{formatDate(news.created_at)}</span>
             <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{news.read_time_minutes || 3} min read</span>
@@ -375,29 +380,36 @@ export default function NewsArticle() {
               {news.cover_image && <ImageCreditLine attribution={news} />}
             </figure>
 
-            {/* Article Content */}
-            <div
-              className="prose max-w-none text-lg article-content
-                prose-headings:text-foreground prose-headings:font-bold
-                prose-h1:text-3xl prose-h1:mt-10 prose-h1:mb-4
-                prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
-                prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
-                prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-3
-                prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                prose-strong:text-foreground prose-strong:font-semibold
-                prose-ul:my-3 prose-ul:list-disc prose-ul:pl-6
-                prose-ol:my-3 prose-ol:list-decimal prose-ol:pl-6
-                prose-li:text-muted-foreground prose-li:my-0.5 prose-li:leading-normal
-                prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic prose-blockquote:text-muted-foreground
-                prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
-                prose-pre:bg-muted prose-pre:p-4 prose-pre:rounded-lg prose-pre:overflow-x-auto
-                prose-img:rounded-xl prose-img:my-4
-                prose-hr:my-6 prose-hr:border-border
-                prose-table:w-full prose-table:my-4
-                prose-th:bg-muted prose-th:p-3 prose-th:text-left prose-th:font-semibold
-                prose-td:p-3 prose-td:border-b prose-td:border-border"
-              dangerouslySetInnerHTML={{ __html: renderContent(news.content) }}
-            />
+            <HeaderAd slotId={AD_SLOTS.newsTop} />
+
+            {/* Article Content with deterministic In-Article ad breaks */}
+            {splitHtmlAtHeadings(renderContent(news.content)).map((chunk, idx, arr) => (
+              <div key={idx}>
+                <div
+                  className="prose max-w-none text-lg article-content
+                    prose-headings:text-foreground prose-headings:font-bold
+                    prose-h1:text-3xl prose-h1:mt-10 prose-h1:mb-4
+                    prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
+                    prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
+                    prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-3
+                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                    prose-strong:text-foreground prose-strong:font-semibold
+                    prose-ul:my-3 prose-ul:list-disc prose-ul:pl-6
+                    prose-ol:my-3 prose-ol:list-decimal prose-ol:pl-6
+                    prose-li:text-muted-foreground prose-li:my-0.5 prose-li:leading-normal
+                    prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic prose-blockquote:text-muted-foreground
+                    prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+                    prose-pre:bg-muted prose-pre:p-4 prose-pre:rounded-lg prose-pre:overflow-x-auto
+                    prose-img:rounded-xl prose-img:my-4
+                    prose-hr:my-6 prose-hr:border-border
+                    prose-table:w-full prose-table:my-4
+                    prose-th:bg-muted prose-th:p-3 prose-th:text-left prose-th:font-semibold
+                    prose-td:p-3 prose-td:border-b prose-td:border-border"
+                  dangerouslySetInnerHTML={{ __html: chunk }}
+                />
+                {idx < arr.length - 1 && <InArticleAd slotId={AD_SLOTS.articleInContent} />}
+              </div>
+            ))}
               </>
             )}
 
@@ -484,25 +496,8 @@ export default function NewsArticle() {
                 </div>
               )}
 
-              {/* Ad Placeholder 1 */}
-              <div className="rounded-xl border-2 border-dashed border-border bg-muted/30 flex flex-col items-center justify-center text-center p-5 min-h-[250px]">
-                <span className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/50 mb-2">Advertisement</span>
-                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-2">
-                  <Zap className="w-4 h-4 text-muted-foreground/40" />
-                </div>
-                <p className="text-xs text-muted-foreground/50">Your ad could be here</p>
-                <p className="text-xs text-muted-foreground/40">300 × 250</p>
-              </div>
-
-              {/* Ad Placeholder 2 */}
-              <div className="rounded-xl border-2 border-dashed border-border bg-muted/30 flex flex-col items-center justify-center text-center p-5 min-h-[250px]">
-                <span className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/50 mb-2">Advertisement</span>
-                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-2">
-                  <Zap className="w-4 h-4 text-muted-foreground/40" />
-                </div>
-                <p className="text-xs text-muted-foreground/50">Your ad could be here</p>
-                <p className="text-xs text-muted-foreground/40">300 × 250</p>
-              </div>
+              {/* Sidebar Ad */}
+              <SidebarAd slotId={AD_SLOTS.newsSidebar} size="half-page" />
             </div>
           </aside>
         </div>

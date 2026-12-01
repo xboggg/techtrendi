@@ -109,6 +109,11 @@ for (const file of files) {
   if (path.startsWith("ei-tech/")) continue;
   // Single tech event pages are noindex (TechEventPage.tsx); only the /tech-events list is listed.
   if (path.startsWith("tech-events/")) continue;
+  // Archive pagination pages are crawl paths only (noindex, follow), never sitemap entries.
+  if (path.startsWith("news/archive/") || path.startsWith("blog/archive/")) continue;
+  // Never advertise pages marked noindex in the sitemap (pruned news & novelty tools).
+  const html = readFileSync(file, "utf8");
+  if (/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)) continue;
   if (seen.has(path)) continue;
   seen.add(path);
   const lastmod = DATES.get(path) || "";
