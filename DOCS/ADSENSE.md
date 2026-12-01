@@ -3,11 +3,31 @@
 How ads are wired, what broke, and what to check first when revenue is zero.
 
 **Publisher ID:** `ca-pub-3437377907350211`
-**Mode:** Auto Ads (Google places units itself — there are no manual ad slots)
+**Mode:** Hybrid — Manual high-viewability units (`src/config/adSlots.ts`) + Auto Ads Overlay formats (Anchor / Vignette)
 
 ---
 
-## How it actually works
+## Update: 1 December 2026 — Manual Units, IVT Opt-Out & Double-CMP Fix
+
+The dead `AdSlot.tsx` scaffolding described below was repaired and wired into production templates on **1 December 2026**:
+
+1. **Central slot config (`src/config/adSlots.ts`):**
+   - `articleTop` / `newsTop`: `4102983140` (`TT-Article-Top`, Display responsive)
+   - `articleInContent`: `5915205371` (`TT-In-Article`, `fluid` + `in-article`)
+   - `articleSidebar` / `newsSidebar`: `5635556667` (`TT-Sidebar-Sticky`, Display responsive)
+   - `toolBottom`: `6373923264` (`TT-Tool-Bottom`, Display Square responsive)
+   - Each slot can also be overridden at build time via `VITE_ADSENSE_SLOT_*`. Invalid/empty IDs safely render `null` in production.
+2. **Placements wired:**
+   - `src/pages/BlogArticle.tsx` & `src/pages/NewsArticle.tsx`: `<HeaderAd />` above content, `<InArticleAd />` placed between `<h2>` sections via `splitHtmlAtHeadings()` (`src/lib/splitHtmlForAds.ts`), and sticky `<SidebarAd />` (`300×600`). Removed the old hardcoded `"Your ad could be here 300 × 250"` placeholder boxes from `NewsArticle.tsx`.
+   - `src/components/layout/Layout.tsx`: `<ToolBottomAd />` on individual tool pages above `ToolContentSection`.
+3. **`AdSlot.tsx` fixes:** fixed a React Rules-of-Hooks bug (early `return` before `useEffect`), added `mounted` guard for zero SSR/hydration mismatch, queued `adsbygoogle.push({})` safely even before `adsbygoogle.js` finishes booting, and reserved `minHeight` to avoid CLS.
+4. **Owner IVT opt-out (`isOwnerAdOptOut`):** opening `https://techtrendi.com/?no_ads=1` saves `tt_no_ads=1` in `localStorage` (`?no_ads=0` clears it), preventing `AdsenseRestore.tsx`, `index.html`, and `AdSlot.tsx` from loading AdSense in the owner's browser.
+5. **Double consent banner fix (`src/components/ui/cookie-consent.tsx`):** suppresses the custom bottom cookie banner when Google's certified IAB TCF CMP (`window.__tcfapi` / `.fc-consent-root`) is active.
+6. **AdSense dashboard recommendations:** exclude `https://techtrendi.com/` (homepage only) from In-page Auto Ads and disable Auto Ads In-page banners so manual units control layout cleanly, while keeping **Anchor** and **Vignette** enabled.
+
+---
+
+## How it actually works (Historical / Base Architecture)
 
 1. The loader is hardcoded in [`index.html`](../index.html) (~line 43) and ends up in the
    `<head>` of every prerendered page:

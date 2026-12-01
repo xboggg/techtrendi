@@ -1,6 +1,6 @@
 # TechTrendi Platform — Complete Technical Documentation
 
-**Version:** 1.0 (written March 12, 2026; latest changes section added 1 Nov 2026)
+**Version:** 1.0 (written March 12, 2026; latest changes section added 1 Dec 2026)
 **Platform:** https://techtrendi.com
 **Stack:** React + Vite + TypeScript + Tailwind CSS + Supabase (self-hosted)
 
@@ -27,6 +27,31 @@
 17. [Environment Variables & Secrets](#17-environment-variables--secrets)
 18. [Free Tools System — Life Progress Bar](#18-free-tools-system--life-progress-bar)
 19. [Troubleshooting](#19-troubleshooting)
+
+---
+
+## ⭐ LATEST CHANGES — 1 December 2026 (READ THIS)
+
+### Manual AdSense Placements, Consent/UX Fixes & Search Index Pruning
+Follows an end-to-end audit of Search Console (1 of ~1,750 pages indexed), AdSense ($0.44 RPM, homepage Auto Ads overlap), and live UX screenshots. See `DOCS/ADSENSE.md` and `DOCS/SEO_INDEXING.md` for full details.
+
+- **Real Manual AdSense Architecture (`src/config/adSlots.ts`, `src/components/ads/AdSlot.tsx`, `src/lib/splitHtmlForAds.ts`):**
+  - Created `src/config/adSlots.ts` with numeric AdSense slot IDs (`4102983140` Top, `5915205371` In-Article, `5635556667` Sidebar, `6373923264` Tool Bottom, overridable via `VITE_ADSENSE_SLOT_*` env vars) and `isValidAdSlotId()` validation (`/^\d{8,14}$/`).
+  - Fixed a React Rules-of-Hooks bug in `AdSlot.tsx` (`useEffect` after conditional return), made initial render hydration-safe (`mounted` starts `false`), queued `adsbygoogle.push({})` safely regardless of script load order, reserved container `minHeight` to prevent CLS, and added `ToolBottomAd`.
+  - Added `splitHtmlAtHeadings()` (`src/lib/splitHtmlForAds.ts`) to insert `<InArticleAd />` cleanly between `<h2>` sections without breaking nested lists/callout boxes.
+  - Wired `<HeaderAd />`, `<InArticleAd />`, and sticky `<SidebarAd />` (`300×600` half-page) into `src/pages/BlogArticle.tsx` and `src/pages/NewsArticle.tsx`; removed the two hardcoded `"Your ad could be here 300 × 250"` dashed placeholder boxes from `NewsArticle.tsx` and the `AI-Assisted · Editorially Reviewed` pill from both article templates.
+  - Wired `<ToolBottomAd />` into `src/components/layout/Layout.tsx` on individual tool pages above `ToolContentSection`.
+- **Owner Invalid-Traffic (IVT) Protection (`src/config/adSlots.ts`, `src/components/ads/AdsenseRestore.tsx`, `index.html`):**
+  - Visiting the site with `?no_ads=1` saves `tt_no_ads=1` in `localStorage` (`?no_ads=0` clears it), disabling AdSense script injection and manual ad slots in that browser so owner testing never generates self-impressions.
+- **Consent, Homepage & Floating Clutter Fixes:**
+  - `src/components/ui/cookie-consent.tsx`: skips displaying the custom bottom cookie banner when Google's certified IAB TCF CMP (`window.__tcfapi` / `.fc-consent-root`) is active, preventing double consent popups while preserving all data-bundle compact banner behaviors.
+  - `src/pages/Index.tsx`: deduplicates `editorsPicks` IDs from `featuredGuides` in `Latest Guides` so the same article does not appear twice.
+  - `src/components/ei-tech/EiTechFloat.tsx`: hides the floating `LOL.exe` button on `/blog`, `/tools`, `/broadband`, `/books`, `/store`, and `/sponsored` pages so guides/calculators stay clean and clear of bottom anchor ads.
+- **`noindex, follow` & Sitemap Pruning (`src/config/seoPruning.ts`, `src/components/seo/SEOHead.tsx`, `src/ssg/news-data.ts`, `src/pages/Archive.tsx`, `scripts/generate-sitemap.mjs`):**
+  - `src/config/seoPruning.ts` + `SEOHead.tsx`: applies `noindex, follow` to 18 novelty/low-value tool slugs (`NOINDEX_TOOL_SLUGS`), keeping them live for visitors while protecting domain topical authority.
+  - `src/ssg/news-data.ts` + `NewsArticle.tsx`: marks all `the-rundown-*` digests (`isNoindexNewsSlug`) and older Africa Tech news beyond the freshest `MAX_INDEXED_NEWS = 220` stories as `noindex, follow` (staying safely above `MIN_NEWS = 200` / `FLOORS.news = 200` deploy guards).
+  - `src/pages/Archive.tsx`: sets `noindex, follow` on `/news/archive/:page` and `/blog/archive/:page`.
+  - `scripts/generate-sitemap.mjs`: excludes archive pagination URLs and any built HTML file containing a `noindex` robots meta tag from `dist/sitemap.xml`.
 
 ---
 

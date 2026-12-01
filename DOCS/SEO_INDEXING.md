@@ -155,3 +155,19 @@ Options discussed but not actioned:
 
 The tax calculator being the single most-visited page (61 entries in 30 days,
 ahead of `/news`) supports the local-utility direction.
+
+---
+
+## Update: 1 December 2026 — Index Pruning & Sitemap Cleanup
+
+With Search Console reporting **1 indexed / 1.75K not indexed** as of 27 Nov 2026 (including 891 `Crawled – currently not indexed`), `noindex, follow` pruning was implemented in code without weakening the `DEPLOY_SAFETY.md` guards:
+
+- **`src/config/seoPruning.ts` + `src/components/seo/SEOHead.tsx`:**
+  - `NOINDEX_TOOL_SLUGS` automatically applies `noindex, follow` to 18 novelty/low-differentiation tool pages (`compatibility-calculator`, `math-tug-of-war`, `meme-generator`, `water-tracker`, `life-progress-bar`, etc.) while keeping them functional for visitors.
+- **`src/ssg/news-data.ts` + `src/pages/NewsArticle.tsx`:**
+  - All `the-rundown-*` digests (`isNoindexNewsSlug`) and older Africa Tech news stories beyond the freshest `MAX_INDEXED_NEWS = 220` are tagged `_noindex: true` and emit `noindex, follow`.
+  - Keeping `220` freshest Africa Tech stories indexable preserves `MIN_NEWS = 200` / `FLOORS.news = 200` in `test-deploy-guard.mjs` even if automated news publishing is paused.
+- **`src/pages/Archive.tsx`:** `/news/archive/:page` and `/blog/archive/:page` now emit `noindex, follow`.
+- **`scripts/generate-sitemap.mjs`:** skips `/news/archive/*`, `/blog/archive/*`, and any built `.html` file containing `<meta ... name="robots" ... content="...noindex">`.
+- **`src/pages/BlogArticle.tsx` & `src/pages/NewsArticle.tsx`:** removed the `AI-Assisted · Editorially Reviewed` pill from article headers.
+- **`src/pages/Index.tsx`:** deduplicated `editorsPicks` IDs from `featuredGuides` in `Latest Guides`.
