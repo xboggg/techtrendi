@@ -71,6 +71,67 @@ def test_jobs_own_based_in_line_beats_the_board_label(line, gh, ng):
     assert (s["GH"], s["NG"]) == (gh, ng)
 
 
+# Real titles from the live board, 6 Dec 2026: all labelled "Anywhere in the World" by We Work Remotely.
+@pytest.mark.parametrize("title", [
+    "Sales Associate - New York",
+    "Junior Software Engineer (Turkey)",
+    "Product Marketing Operations Manager | Germany | Remote",
+    "Strategic Account Executive (Belgium)",
+    "Lifecycle Value Manager (Enterprise Customer Success/ Expansion), UK",
+    "Regional Sales Manager, NYC (Enterprise)",
+    "Major Account Executive - NYC/New Jersey",
+    "Medical Assistant - Hawaii",
+    "Account Executive, Commercial (Westchester County, New York)",
+    "Regional Sales Manager, Switzerland / Austria Territory (Enterprise)",
+    "Core Enterprise Account Executive CST - Remote",
+    "Customer Success Manager (Kenya)",
+    "Sales Lead, South Africa",
+])
+def test_a_place_elsewhere_in_the_title_beats_a_worldwide_label(title):
+    s, _ = states(job(title=title, locations=["Anywhere in the World"]))
+    assert (s["GH"], s["NG"]) == ("excluded", "excluded")
+    v, _ = evaluate(job(title=title, locations=["Anywhere in the World"]))
+    assert "(in the title)" in v["GH"].evidence
+
+
+@pytest.mark.parametrize("title", [
+    "Machine Learning Engineer II (ROA + LTV ML)",      # no place at all
+    "Senior DevOps Engineer, EMEA",                      # EMEA includes Ghana and Nigeria
+    "Customer Support Agent - Africa",
+    "Sales Manager (Ghana or Kenya)",                    # names Ghana itself
+    "Account Executive - Lagos or Remote",
+    "Early Childhood Teacher (PT)",                      # PT = part-time, not Pacific Time
+    "Spanish Speaking Support Specialist",               # a language, not a place
+    "European Markets Analyst",                          # "European" is not "Europe"
+    "Contact us for Customer Support",                   # the word "us", not the US
+    "Global Payroll Specialist",
+    # a language variety or a subject, not where the worker must live (live board, 6 Dec 2026)
+    "Freelance English into Traditional Chinese (Taiwan) Clinical Legal Translator",
+    "English to German (Austria) Medical Devices Linguist",
+    "Freelance Linguist: Punjabi-India/Pakistan (Gurumukhi & Shahmukhi)",
+    "LaTex Specialist (Fluent in Spanish - Spain) - AI Trainer",
+    "Freelance Translator - Thai (Thailand) - Medical Benefits",
+    "Senior English Tutor (UK Curriculum)",
+])
+def test_titles_without_a_place_elsewhere_keep_the_label(title):
+    s, _ = states(job(title=title, locations=["Anywhere in the World"]))
+    assert (s["GH"], s["NG"]) == ("allowed", "allowed")
+
+
+def test_a_place_elsewhere_in_the_title_does_not_override_a_named_country():
+    s, reasons = states(job(title="Sales Executive (UK)", locations=["Accra, Ghana"]))
+    assert s["GH"] == "allowed" and s["NG"] == "excluded" and "eligibility_conflict" in reasons
+
+
+def test_an_only_elsewhere_label_is_not_overruled_by_a_generic_line_in_the_text():
+    # Remote OK, 6 Dec 2026: board label "UK Only", job text "Location: Remote, work from anywhere"
+    s, _ = states(job(locations=["UK Only"], text="About us\nLocation: Remote, work from anywhere\nThe role"))
+    assert (s["GH"], s["NG"]) == ("excluded", "excluded")
+    # a specific line still wins over a broad label (D-032 unchanged)
+    s, _ = states(job(locations=["Remote only"], text="About us\nLocation: Ghana or Nigeria\nThe role"))
+    assert (s["GH"], s["NG"]) == ("allowed", "allowed")
+
+
 def test_named_country_with_conflicting_text_is_kept_but_flagged():
     s, reasons = states(job(locations=["Accra, Ghana"], text="Applicants must be authorized to work in the UK."))
     assert s["GH"] == "allowed" and "eligibility_conflict" in reasons
