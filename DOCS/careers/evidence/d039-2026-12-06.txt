@@ -1,0 +1,32 @@
+D-039 deploy evidence, 6 Dec 2026 (staging Careers service on server 144, owner approved "yes, build it")
+
+Release
+- new release 20261206191206 = previous release 20261110055126 + eligibility.py + test_collect_rules.py
+  (server copies checked equal to GitHub main before replacing)
+- only techtrendi-careers-worker@staging-collect restarted; API /ready = {"status":"ready","database":"ok"}
+- backup before: careers_staging-20261206191206-before-d039.dump (in the server's careers backup folder)
+
+Tests (on the server, new release)
+- tests/test_collect_rules.py --noconftest: 63 passed
+- full suite in a throwaway postgres:15-alpine container on 127.0.0.1:55432 (never the Supabase cluster): 187 passed
+
+Counts (published jobs open to the country)
+- before:                         GH 2,899  NG 3,124  (all published 3,165)
+- after WWR + Remote OK runs:     GH 2,891  NG 3,116  (8 hidden, incl. "Sales Associate - New York")
+
+Gap found
+- We Work Remotely (RSS) and Remote OK list only their latest ~100 jobs and do not expire on absence, so the collector
+  never re-checks older stored jobs with the new rule. Read-only replay of the D-039 title rule over stored jobs:
+  179 still shown (175 WWR, 3 Remote OK, 1 Lever/Welo Global). Only doubtful title: "EU Economic and Financial Policy Specialist".
+
+One-off clean-up (owner chose "Hide all 179 now")
+- 3 hours later the replay found 178: the Lever job had meanwhile been hidden by its own source run (Lever is a complete feed);
+  the other 178 matched the approved list exactly
+- backup before: careers_staging-20261206234120-before-d039-hide.dump; ids kept in d039-hidden-ids-20261206234120.txt
+- one transaction, refuses unless exactly 178 change: status 'hidden', review_reasons {no_longer_open}, decided_by untouched,
+  audit_events row (actor d039-one-off, action jobs.hide, entity D-039). Nothing deleted.
+- after: GH 2,701  NG 2,926  (all published 2,967); public API https://techtrendi.com/api/careers/v1/jobs shows the same totals
+
+Undo
+- jobs: set the saved ids back to 'published' (or pg_restore the backup)
+- code: point /opt/techtrendi-careers/current back to releases/20261110055126 and restart the collect worker
