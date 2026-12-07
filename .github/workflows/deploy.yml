@@ -102,18 +102,58 @@ jobs:
         run: |
           # -O forces legacy scp protocol so SSH_ORIGINAL_COMMAND on the server
           # matches the exact whitelist entry in the ForceCommand wrapper.
-          scp -O -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
-            techtrendi-dist.tar.gz \
-            "$DEPLOY_USER@$DEPLOY_HOST:/tmp/techtrendi-new.tar.gz"
+          #
+          # Retries (7 Dec 2026): bots flooding port 22 make sshd's MaxStartups
+          # guard drop new connections for a few seconds at a time, which failed
+          # the deploy of #90 with "kex_exchange_identification: Connection reset".
+          # Re-uploading is safe: it only replaces /tmp/techtrendi-new.tar.gz.
+          for attempt in 1 2 3 4; do
+            if scp -O -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+                 -o ConnectTimeout=20 \
+                 techtrendi-dist.tar.gz \
+                 "$DEPLOY_USER@$DEPLOY_HOST:/tmp/techtrendi-new.tar.gz"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              pause=$((attempt * 20))
+              echo "::warning::Upload attempt $attempt failed; trying again in ${pause}s"
+              sleep "$pause"
+            fi
+          done
+          echo "::error::Upload failed after 4 attempts"
+          exit 1
 
       - name: Install on server + reload nginx
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
-            "$DEPLOY_USER@$DEPLOY_HOST" \
-            /usr/local/bin/techtrendi-install
+          # Retry ONLY when the connection was refused before login (the same
+          # MaxStartups drops as the upload), because then the install never
+          # started. Any other failure stops here: the install rsyncs with
+          # --delete, so it is never run a second time blind.
+          for attempt in 1 2 3 4; do
+            set +e
+            OUT=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+              -o ConnectTimeout=20 \
+              "$DEPLOY_USER@$DEPLOY_HOST" \
+              /usr/local/bin/techtrendi-install 2>&1)
+            RC=$?
+            set -e
+            printf '%s\n' "$OUT"
+            if [ "$RC" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$RC" -eq 255 ] && [ "$attempt" -lt 4 ] && printf '%s\n' "$OUT" | grep -qE \
+                 'kex_exchange_identification|banner exchange|port [0-9]+: Connection (refused|timed out)'; then
+              pause=$((attempt * 20))
+              echo "::warning::Server refused the connection before login (attempt $attempt); install did not start; trying again in ${pause}s"
+              sleep "$pause"
+              continue
+            fi
+            echo "::error::Install failed (exit $RC); not retried"
+            exit "$RC"
+          done
 
       - name: Smoke test
         env:
