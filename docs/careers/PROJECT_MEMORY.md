@@ -1,6 +1,6 @@
 # TechTrendi Careers — Project Memory (reviewed state summary)
 
-Last updated: 2026-11-07 by Claude (Claude Code, owner session). No secrets, no personal data, no production credentials here.
+Last updated: 2026-12-06 by Claude (Claude Code, owner session). No secrets, no personal data, no production credentials here.
 
 ## Fixed rules (from blueprint, owner-approved)
 - Extension of techtrendi.com at /careers, not a replacement. Keep React/Vite/TS, self-hosted Supabase PG15, Python, Contabo, nginx, Cloudflare, GitHub delivery.
@@ -32,12 +32,13 @@ boards of Moniepoint, Zipline, Jumia, FairMoney, Kuda, M-KOPA, Welo Global. Grou
 Feed jobs: noindex cards, credit + link, NO JobPosting markup (Himalayas/Remotive forbid it).
 
 ## Latest decisions
-D-029–D-033 (7 Nov 2026: Group A, auto_publish off, latest-feed expiry, live-data eligibility rules, scheduler key). D-019 and D-023–D-028 approved 6 Nov 2026. D-003–D-018, D-020–D-022 still proposed (D-016 superseded by D-026, D-003 scope replaced by D-024).
+D-039 (6 Dec 2026, approved, live on staging): a place elsewhere in the job TITLE (New York, Turkey, DACH, US states, US time zones…) limits the job unless the title also names Ghana, Nigeria, Africa, EMEA or worldwide; a board label "<elsewhere> Only" is no longer overruled by a generic "Location:" line. D-029–D-033 (7 Nov 2026: Group A, auto_publish off, latest-feed expiry, live-data eligibility rules, scheduler key). D-019 and D-023–D-028 approved 6 Nov 2026. D-003–D-018, D-020–D-022 still proposed (D-016 superseded by D-026, D-003 scope replaced by D-024).
 
 ## Latest tests
-2026-11-07 on server 144: 81 passed (evidence/collector-2026-11-07.txt). 2026-11-06: 33 passed (throwaway postgres:15-alpine container; NEVER run pytest against the Supabase cluster: conftest drops the cluster-wide careers_* group roles). Staging health/ready/jobs OK; roles not superuser/BYPASSRLS; RLS on all tables; staging login cannot read techtrendi.* . Evidence: evidence/staging-2026-11-06.txt.
+2026-12-06 on server 144 (D-039 release): rule tests 63 passed, full suite 187 passed in a throwaway postgres:15-alpine container (evidence/d039-2026-12-06.txt). 2026-11-07 on server 144: 81 passed (evidence/collector-2026-11-07.txt). 2026-11-06: 33 passed (throwaway postgres:15-alpine container; NEVER run pytest against the Supabase cluster: conftest drops the cluster-wide careers_* group roles). Staging health/ready/jobs OK; roles not superuser/BYPASSRLS; RLS on all tables; staging login cannot read techtrendi.* . Evidence: evidence/staging-2026-11-06.txt.
 
 ## Known blockers / open items
+- T-212: rule changes do not reach stored jobs that "latest N" feeds no longer list (re-check only covers the current fetch). After any stricter rule, run a dry-run replay over stored jobs and ask the owner before hiding.
 - T-019 open database ports (needs owner yes; shared infra).
 - T-010 operating entity / privacy contact (needed before accounts, step 4).
 - Owner to delete the old Groq key at Groq (new one installed 2 Nov).

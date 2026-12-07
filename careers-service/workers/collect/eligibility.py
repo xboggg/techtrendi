@@ -47,6 +47,85 @@ TEXT_LIMITS = [
 ]
 
 
+# A place in the job's TITLE that ties it to somewhere else (6 Dec 2026, live board: We Work Remotely labelled
+# "Sales Associate - New York", "Junior Software Engineer (Turkey)" and "Engineer | Germany | Remote" as
+# "Anywhere in the World"; about 157 of 2,899 jobs). Employers put the place in the title when the job is there.
+# The title is not a limit when it also names Ghana, Nigeria, Africa, EMEA or worldwide (see title_is_open).
+# Ambiguous words are left out on purpose (Chad, Jordan, Jersey, Phoenix, Victoria, Cambridge, Guinea, Niger, SF).
+_TITLE_PLACES = (
+    # countries and parts of countries (African ones too: "(Kenya)" is not open to Ghana or Nigeria)
+    "Albania Algeria Angola Argentina Armenia Australia Austria Azerbaijan Bahrain Bangladesh Belarus Belgium Bolivia "
+    "Bosnia Botswana Brazil Bulgaria Cambodia Cameroon Canada Chile China Colombia Costa_Rica Croatia Cyprus Czechia "
+    "Czech_Republic Denmark Dominican_Republic Ecuador Egypt El_Salvador England Estonia Ethiopia Finland France Germany "
+    "Great_Britain Britain Greece Guatemala Honduras Hong_Kong Hungary Iceland India Indonesia Ireland Northern_Ireland "
+    "Israel Italy Ivory_Coast Jamaica Japan Kazakhstan Kenya Korea South_Korea Kosovo Kuwait Latvia Lebanon Lithuania "
+    "Luxembourg Malaysia Malta Mexico Moldova Mongolia Montenegro Morocco Nepal Netherlands New_Zealand Nicaragua "
+    "North_Macedonia Norway Oman Pakistan Panama Paraguay Peru Philippines Poland Portugal Puerto_Rico Qatar Romania "
+    "Russia Rwanda Saudi_Arabia Scotland Senegal Serbia Singapore Slovakia Slovenia South_Africa Spain Sri_Lanka Sweden "
+    "Switzerland Taiwan Tanzania Thailand Tunisia Turkey Türkiye Uganda Ukraine United_Arab_Emirates United_Kingdom "
+    "United_States Uruguay Uzbekistan Venezuela Vietnam Wales Zambia Zimbabwe "
+    # regions
+    "Europe Latin_America North_America South_America Central_America Americas Asia Asia_Pacific Middle_East Nordics "
+    "Scandinavia Benelux Oceania Caribbean "
+    # US states
+    "Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois "
+    "Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana "
+    "Nebraska Nevada New_Hampshire New_Jersey New_Mexico New_York North_Carolina North_Dakota Ohio Oklahoma Oregon "
+    "Pennsylvania Rhode_Island South_Carolina South_Dakota Tennessee Texas Utah Vermont Virginia Washington "
+    "West_Virginia Wisconsin Wyoming "
+    # big cities
+    "London Manchester Paris Berlin Munich Hamburg Madrid Barcelona Lisbon Amsterdam Dublin Brussels Vienna Zurich "
+    "Geneva Stockholm Copenhagen Oslo Helsinki Warsaw Krakow Prague Budapest Bucharest Athens Milan Rome Istanbul "
+    "Toronto Vancouver Montreal Sydney Melbourne Auckland Tokyo Seoul Shanghai Beijing Bangalore Bengaluru Mumbai Delhi "
+    "Hyderabad Pune Chennai Manila Jakarta Bangkok Dubai Riyadh Doha Tel_Aviv Mexico_City Bogota Bogotá Sao_Paulo "
+    "São_Paulo Buenos_Aires Santiago Lima Nairobi Kigali Kampala Cairo Johannesburg Cape_Town Casablanca "
+    "San_Francisco Los_Angeles San_Diego Chicago Boston Seattle Portland Austin Denver Atlanta Miami Dallas Houston "
+    "Philadelphia Pittsburgh Detroit Minneapolis Nashville Charlotte Raleigh Salt_Lake_City Las_Vegas "
+    "Washington_DC Bay_Area Silicon_Valley Brooklyn Manhattan Westchester"
+).split()
+_TITLE_ABBR = ["USA", "U.S.A.", "U.S.", "US", "UK", "EU", "NYC", "LATAM", "APAC", "ANZ", "DACH", "UAE"]   # case-sensitive
+_US_TIMEZONES = ["EST", "EDT", "PST", "PDT", "CST", "CDT", "MST", "MDT", "AEST", "AEDT"]   # not "PT": that is part-time
+
+
+def _alternation(words: list[str]) -> str:
+    return "|".join(re.escape(w.replace("_", " ")) for w in sorted(words, key=len, reverse=True))
+
+
+TITLE_PLACE = re.compile(
+    r"(?<![A-Za-zÀ-ÿ])(?:(?i:" + _alternation(_TITLE_PLACES) + r")|" + _alternation(_TITLE_ABBR + _US_TIMEZONES) + r")(?![A-Za-zÀ-ÿ])"
+    r"|(?i:\b(?:eastern|central|mountain|pacific) (?:standard )?time\b)"
+)
+TITLE_OPEN = re.compile(r"(?i)\b(emea|worldwide|world ?wide|global(ly)?|anywhere)\b")
+
+
+def title_is_open(title: str) -> bool:
+    """The title itself names a place this board serves (Ghana, Nigeria, Africa as a whole, EMEA or the world)."""
+    if PLACES["GH"].search(title) or PLACES["NG"].search(title) or TITLE_OPEN.search(title):
+        return True
+    return any(not m.group(1) for m in AFRICA.finditer(title))   # "Africa" yes, "South Africa" no
+
+
+# A place that names a language variety or a subject, not where the worker must be (translation and
+# tutoring jobs on the live board, 6 Dec 2026): "English into Traditional Chinese (Taiwan)", "German (Austria)",
+# "Punjabi-India/Pakistan", "Fluent in Spanish - Spain", "Senior English Tutor (UK Curriculum)".
+_LANGUAGES = ("English Chinese Mandarin Cantonese Spanish Portuguese French German Italian Dutch Thai Japanese Korean "
+              "Arabic Hindi Punjabi Urdu Bengali Turkish Polish Swedish Norwegian Danish Finnish Greek Hebrew Russian "
+              "Ukrainian Vietnamese Indonesian Malay Tagalog Filipino Swahili Romanian Czech Hungarian").split()
+LANGUAGE_BEFORE = re.compile(r"(?i)\b(?:" + "|".join(_LANGUAGES) + r")\s*[(\-–]\s*(?:[^()\-–/]{1,30}/\s*)*$")   # "Punjabi-India/Pakistan"
+SUBJECT_AFTER = re.compile(r"(?i)^\s*(?:curriculum|clients?)\b")
+
+
+def title_place(title: str) -> str | None:
+    """A place in the title that ties the job to somewhere else, e.g. "New York" or "(Turkey)"."""
+    if not title or title_is_open(title):
+        return None
+    for m in TITLE_PLACE.finditer(title):
+        if LANGUAGE_BEFORE.search(title[: m.start()]) or SUBJECT_AFTER.match(title[m.end():]):
+            continue
+        return m.group(0)
+    return None
+
+
 # Limits that do not name the countries ("one of the approved countries"). They cancel a
 # generic "worldwide" label but do not contradict a job that names Ghana or Nigeria itself.
 SOFT_LIMITS = [
@@ -60,6 +139,12 @@ SOFT_LIMITS = [
 # board's location labels (Welo Global lists "Remote, Worldwide" on jobs whose text says India).
 STATED = re.compile(r"(?im)^[\s\-*•]*(?:based in|location|locations|job location)\s*:\s*(.{2,120})$")
 REMOTE_ONLY = re.compile(r"(?i)^[\s,/()\-]*(?:fully\s+)?remote[\s,/()\-]*$")
+
+
+def _only_elsewhere(label: str) -> bool:
+    """A board label such as "UK Only" or "USA Only" ("Remote only" says nothing about where)."""
+    m = OTHER_ONLY.search(label)
+    return bool(m) and not re.match(r"(?i)\s*(fully )?remote\s*$", m.group(1))
 
 
 def stated_location(text: str) -> str | None:
@@ -89,7 +174,8 @@ def text_limit(job: Job) -> str | None:
         m = rx.search(hay)
         if m:
             return m.group(0)
-    return None
+    place = title_place(job.title)
+    return f"{place} (in the title)" if place else None
 
 
 def soft_limit(job: Job) -> str | None:
@@ -105,7 +191,9 @@ def evaluate(job: Job) -> tuple[dict[str, Verdict], list[str]]:
     labels = [l for l in job.locations if l]
     stated = stated_location(job.text)
     if stated:
-        labels = [stated]
+        # The job's own line beats the board's broad labels (D-032), but not a board label that says
+        # "<somewhere else> only": Remote OK, 6 Dec 2026, "UK Only" was overruled by an "anywhere" line.
+        labels = [stated] + [l for l in labels if _only_elsewhere(l)]
     joined = " | ".join(labels)
     allowed_list = None if job.allowed_countries is None else {c.strip().lower() for c in job.allowed_countries}
     limit = text_limit(job)
