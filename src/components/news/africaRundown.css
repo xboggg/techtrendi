@@ -1,0 +1,45 @@
+/* "The Rundown: Ghana & Africa" page (AfricaRundown.tsx), 9 Dec 2026.
+ * Light mode: the top banner follows the visitor's clock. 6am-6pm = sun banner, 6pm-6am = night banner.
+ * index.html (before the first paint) and AfricaRundown.tsx set html[data-tt-night] at night.
+ * Dark mode (the site's switch, html.dark) shows the "6PM BULLETIN" look instead; Tailwind dark: classes pick it.
+ * All movement stops for visitors who turn motion off on their device. */
+
+.ar-night { display: none; }
+html[data-tt-night] .ar-night { display: block; }
+html[data-tt-night] .ar-day { display: none; }
+
+@keyframes ar-sun { from { transform: translateY(0); } to { transform: translateY(26px); } }
+@keyframes ar-cloud { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+@keyframes ar-moon { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-8px) rotate(4deg); } }
+@keyframes ar-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes ar-window { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ar-shoot {
+  0%, 82% { opacity: 0; transform: translate(0, 0) rotate(18deg); }
+  86% { opacity: 1; }
+  100% { opacity: 0; transform: translate(260px, 85px) rotate(18deg); }
+}
+@keyframes ar-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.85); } }
+@keyframes ar-bar { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+@keyframes ar-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.ar-sun { animation: ar-sun 6s ease-in-out infinite alternate; }
+.ar-cloud { animation: ar-cloud 16s ease-in-out infinite alternate; }
+.ar-moon { animation: ar-moon 7s ease-in-out infinite alternate; }
+.ar-star { animation: ar-twinkle 3s ease-in-out infinite; }
+.ar-window { animation: ar-window 6s ease-in-out infinite; opacity: 0; }
+.ar-shoot { animation: ar-shoot 9s ease-in infinite 2s; opacity: 0; }
+.ar-lamp { animation: ar-pulse 1.4s ease-in-out infinite; }
+.ar-bar { animation: ar-bar 1s ease-in-out infinite; transform-origin: center; }
+.ar-rise { animation: ar-rise .6s ease-out both; }
+
+/* Story text from the article HTML */
+.ar-body p { margin: 0 0 .6rem; }
+.ar-body p:last-child { margin-bottom: 0; }
+.ar-body a { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.ar-light .ar-body a { color: #c2410c; }
+.ar-dark .ar-body a { color: #fbbf24; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-root *, .ar-root *::before, .ar-root *::after { animation: none !important; }
+  .ar-window, .ar-shoot { display: none; }
+}

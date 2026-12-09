@@ -1,4 +1,4 @@
-import DOMPurify from "isomorphic-dompurify"; // SSG-safe: works in Node build + browser
+import { parseRundownStories as parseStories } from "@/lib/rundownStories";
 
 /**
  * Tabloid-style front-page layout for "The Rundown" daily briefing articles.
@@ -11,20 +11,6 @@ interface RundownTabloidProps {
   excerpt?: string | null;
   content: string;
   createdAt: string;
-}
-
-// Split the article HTML into an intro + array of {heading, html} stories (h3 = story).
-function parseStories(html: string) {
-  const clean = DOMPurify.sanitize(html, { ADD_ATTR: ["target", "rel", "class"] });
-  const parts = clean.split(/<h3[^>]*>/i);
-  const intro = parts[0];
-  const stories = parts.slice(1).map((chunk) => {
-    const end = chunk.indexOf("</h3>");
-    const heading = (end >= 0 ? chunk.slice(0, end) : "").replace(/<[^>]+>/g, "").trim();
-    const body = end >= 0 ? chunk.slice(end + 5) : chunk;
-    return { heading, html: body };
-  });
-  return { intro, stories };
 }
 
 function fmtDate(iso: string) {

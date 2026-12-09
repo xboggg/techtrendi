@@ -12,6 +12,7 @@ import { BookmarkButton } from "@/components/ui/bookmark-system";
 import { useReadingHistory } from "@/components/ui/reading-history";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { RundownTabloid } from "@/components/news/RundownTabloid";
+import { AfricaRundown } from "@/components/news/AfricaRundown";
 import { CommentsBox } from "@/components/article/CommentsBox";
 import { ImageCreditLine, ImageSourceBadge } from "@/components/article/CoverAttribution";
 import DOMPurify from "isomorphic-dompurify"; // SSG-safe: works in Node build + browser
@@ -285,7 +286,10 @@ export default function NewsArticle() {
 
   // "The Rundown" daily briefings get the tabloid newspaper layout.
   const isRundown = (news.slug || "").startsWith("the-rundown-");
-  const isNoindexNews = isRundown || Boolean((news as NewsItem & { _noindex?: boolean })._noindex);
+  // "The Rundown: Ghana & Africa" (6pm daily) gets its own layout: A18 in light mode, A03 in dark mode.
+  const isAfricaRundown = (news.slug || "").startsWith("africa-rundown-");
+  const isBriefing = isRundown || isAfricaRundown;
+  const isNoindexNews = isBriefing || Boolean((news as NewsItem & { _noindex?: boolean })._noindex);
 
   return (
     <Layout>
@@ -297,7 +301,7 @@ export default function NewsArticle() {
         type="article"
         noindex={isNoindexNews}
         noindexFollow={isNoindexNews}
-        author={news.author || (isRundown ? "The Rundown" : "TechTrendi News Desk")}
+        author={news.author || (isBriefing ? "The Rundown" : "TechTrendi News Desk")}
         publishedTime={news.created_at}
         category={news.category}
         tags={news.tags || []}
@@ -321,14 +325,14 @@ export default function NewsArticle() {
           <div className="flex items-center gap-3 mb-4">
             <Badge className="bg-primary/90 text-primary-foreground">
               <Zap className="w-3 h-3 mr-1" />
-              {isRundown ? "The Rundown" : newsLabel(news)}
+              {isBriefing ? "The Rundown" : newsLabel(news)}
             </Badge>
             <span className="text-sm text-muted-foreground">
               {formatRelativeDate(news.created_at)}
             </span>
           </div>
-          {/* Rundown supplies its own masthead + headline in the tabloid body. */}
-          {!isRundown && (
+          {/* Both Rundowns supply their own masthead + headline in the body. */}
+          {!isBriefing && (
             <>
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
                 {news.title}
@@ -339,7 +343,7 @@ export default function NewsArticle() {
             </>
           )}
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1"><User className="w-4 h-4" />{news.author || (isRundown ? "The Rundown" : "TechTrendi News Desk")}</span>
+            <span className="flex items-center gap-1"><User className="w-4 h-4" />{news.author || (isBriefing ? "The Rundown" : "TechTrendi News Desk")}</span>
             <span className="flex items-center gap-1"><Calendar className="w-4 h-4" />{formatDate(news.created_at)}</span>
             <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{news.read_time_minutes || 3} min read</span>
           </div>
@@ -362,6 +366,9 @@ export default function NewsArticle() {
                 content={news.content}
                 createdAt={news.created_at}
               />
+            ) : isAfricaRundown ? (
+              /* The Rundown: Ghana & Africa → sunset/night banner (light) or 6pm bulletin (dark) */
+              <AfricaRundown title={news.title} content={news.content} createdAt={news.created_at} />
             ) : (
               <>
             {/* Cover Image — constrained height */}

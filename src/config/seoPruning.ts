@@ -35,6 +35,7 @@ export const NOINDEX_TOOL_SLUGS = new Set<string>([
  */
 export const MAX_INDEXED_NEWS = 220;
 
+/** Both daily Rundown briefings (world "the-rundown-*" and Ghana & Africa "africa-rundown-*") are noindex. */
 export function isNoindexNewsSlug(slug: string | undefined | null): boolean {
-  return typeof slug === "string" && slug.startsWith("the-rundown-");
+  return typeof slug === "string" && (slug.startsWith("the-rundown-") || slug.startsWith("africa-rundown-"));
 }
