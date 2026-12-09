@@ -62,7 +62,8 @@ export function AfricaRundown({ title, content, createdAt }: AfricaRundownProps)
           </div>
         </div>
 
-        <div className="relative -mt-3 md:-mt-5 px-3 md:px-8 pb-6 md:pb-8 flex flex-col gap-3 md:gap-4">
+        {/* Starts BELOW the banner (no negative margin): an overlap hid the skyline's bottom row (Edmund, 9 Dec). */}
+        <div className="relative mt-4 md:mt-5 px-3 md:px-8 pb-6 md:pb-8 flex flex-col gap-3 md:gap-4">
           {showIntro && (
             <StoryHtml
               html={intro}
