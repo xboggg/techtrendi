@@ -21,6 +21,8 @@
           var db = /^\/(?:tools-preview\/)?data-bundles\/ghana(?:\/(?:at|mtn|telecel))?\/?$/.test(window.location.pathname);
           try { t = window.localStorage.getItem("techtrendi-theme"); big = window.localStorage.getItem("techtrendi-db-text"); } catch (e) {}
           if (db && big === "large") document.documentElement.setAttribute("data-db-text", "large");
+          // "The Rundown: Ghana & Africa": night banner 6pm-6am by the visitor's clock (src/components/news/AfricaRundown.tsx).
+          if (/^\/news\/africa-rundown-/.test(window.location.pathname)) { var hr = new Date().getHours(); if (hr < 6 || hr >= 18) document.documentElement.setAttribute("data-tt-night", ""); }
           if (t !== "light" && t !== "dark" && t !== "system") t = db ? "dark" : null;
           if (!t) return;
           var dark = t === "dark" || (t === "system" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
