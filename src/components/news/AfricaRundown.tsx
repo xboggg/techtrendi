@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, type CSSProperties } from "react";
-import { parseRundownStories } from "@/lib/rundownStories";
+import { africaRundownTheme, parseRundownStories } from "@/lib/rundownStories";
+import { useNightBanner } from "@/hooks/useNightBanner";
+import { DaySky, NightSky } from "./AfricaSky";
 import "./africaRundown.css";
 
 /**
@@ -23,144 +24,13 @@ interface AfricaRundownProps {
   createdAt: string;
 }
 
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-function isNightHour(d: Date) {
-  const h = d.getHours();
-  return h < 6 || h >= 18;
-}
-
-/** Keep html[data-tt-night] in step with the visitor's clock while this page is open. */
-function useNightBanner() {
-  useIsoLayoutEffect(() => {
-    const root = document.documentElement;
-    const apply = () => {
-      if (isNightHour(new Date())) root.setAttribute("data-tt-night", "");
-      else root.removeAttribute("data-tt-night");
-    };
-    apply();
-    const id = window.setInterval(apply, 60_000);
-    return () => {
-      window.clearInterval(id);
-      root.removeAttribute("data-tt-night");
-    };
-  }, []);
-}
-
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra",
   });
 }
 
-/** "The Rundown: Ghana & Africa - December 8: Banks, Towers & AI" -> "Banks, Towers & AI". */
-function dayTheme(title: string) {
-  const rest = title.replace(/^The Rundown\s*:?\s*Ghana\s*(?:&|&amp;|and)\s*Africa\s*[-–—:]\s*/i, "");
-  const theme = rest.replace(/^[A-Z][a-z]+\s+\d{1,2}\s*:\s*/, "").trim();
-  return theme || rest.trim() || title;
-}
-
 const hasText = (html: string) => html.replace(/<[^>]+>/g, "").trim().length > 0;
-
-// ---------- the picture in the banner (same in every render, so the prerendered page matches) ----------
-// [left %, width %, height %]
-const SKYLINE: [number, number, number][] = [
-  [0, 9, 40], [8, 6, 62], [13, 10, 30], [22, 5, 75], [27, 12, 45], [38, 7, 55],
-  [44, 14, 28], [57, 6, 68], [62, 11, 38], [72, 8, 58], [79, 13, 33], [91, 9, 50],
-];
-
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const STARS = (() => {
-  const r = seeded(5);
-  const out: { x: number; y: number; s: number; dur: number; delay: number }[] = [];
-  for (let k = 0; out.length < 48 && k < 400; k++) {
-    const x = r() * 100, y = r() * 70, delay = r() * 3;
-    if (x < 56 && y < 64) continue; // keep the words clear
-    out.push({ x, y, s: 1 + (k % 3), dur: 2.5 + (k % 5) * 0.7, delay });
-  }
-  return out;
-})();
-
-const WINDOWS = (() => {
-  const r = seeded(7);
-  return Array.from({ length: 9 }, (_, k) => {
-    const b = SKYLINE[Math.floor(r() * SKYLINE.length)];
-    return { left: b[0] + 1 + r() * (b[1] - 2), bottom: 6 + r() * (b[2] - 14), dur: 5 + (k % 4), delay: r() * 4 };
-  });
-})();
-
-const pct = (n: number) => `${Math.round(n * 100) / 100}%`;
-
-function Skyline({ night }: { night: boolean }) {
-  const color = night ? "#0b0a1f" : "#3b0764";
-  return (
-    <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-10 md:h-[60px]">
-      {SKYLINE.map(([x, w, h], k) => {
-        const style: CSSProperties = { left: `${x}%`, width: `${w}%`, height: `${h}%`, background: color };
-        if (night) {
-          const a = ["cc", "99", "77", "aa"][k % 4];
-          style.backgroundImage =
-            `repeating-linear-gradient(90deg,transparent 0 3px,${color} 3px 8px),` +
-            `repeating-linear-gradient(0deg,${color} 0 4px,#fcd34d${a} 4px 7px)`;
-          style.backgroundPosition = "2px 3px";
-        }
-        return <span key={k} className="absolute bottom-0" style={style} />;
-      })}
-      {night && WINDOWS.map((w, k) => (
-        <span
-          key={`w${k}`}
-          className="ar-window absolute w-1 h-1 bg-amber-200"
-          style={{ left: pct(w.left), bottom: pct(w.bottom), boxShadow: "0 0 6px #fbbf24", animationDuration: `${w.dur}s`, animationDelay: `${w.delay.toFixed(2)}s` }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function DaySky() {
-  return (
-    <div aria-hidden="true" className="ar-day absolute inset-0" style={{ background: "linear-gradient(180deg,#4338ca 0%,#be185d 42%,#f97316 78%,#fcd34d 100%)" }}>
-      <span className="ar-cloud absolute left-[42%] top-3 w-36 h-10 rounded-full bg-amber-200 opacity-50 blur-md hidden md:block" />
-      <span className="ar-cloud absolute left-[60%] md:left-[52%] top-[120px] w-24 h-7 rounded-full bg-amber-200 opacity-40 blur-md" style={{ animationDuration: "18s", animationDelay: "2s" }} />
-      <span className="ar-cloud absolute left-[80%] top-5 w-28 h-8 rounded-full bg-amber-200 opacity-50 blur-md hidden md:block" style={{ animationDelay: "1s" }} />
-      <span
-        className="ar-sun absolute rounded-full right-[10%] top-[150px] w-11 h-11 md:right-[22%] md:top-10 md:w-[92px] md:h-[92px]"
-        style={{ background: "radial-gradient(circle,#fff7cc,#fbbf24 55%,#f59e0b)", boxShadow: "0 0 60px 10px rgba(251,191,36,.7)" }}
-      />
-      <Skyline night={false} />
-    </div>
-  );
-}
-
-function NightSky() {
-  return (
-    <div aria-hidden="true" className="ar-night absolute inset-0" style={{ background: "linear-gradient(180deg,#020617 0%,#0f1238 45%,#2e1065 82%,#4c1d95 100%)" }}>
-      {STARS.map((s, k) => (
-        <span
-          key={k}
-          className="ar-star absolute rounded-full bg-white"
-          style={{ left: pct(s.x), top: pct(s.y), width: s.s, height: s.s, boxShadow: `0 0 ${s.s * 2}px #fff`, animationDuration: `${s.dur.toFixed(1)}s`, animationDelay: `${s.delay.toFixed(2)}s` }}
-        />
-      ))}
-      <span className="ar-shoot absolute left-1/2 top-3.5 w-[110px] h-0.5 rounded hidden md:block" style={{ background: "linear-gradient(90deg,rgba(255,255,255,0),#fff)" }} />
-      <span
-        className="ar-moon absolute rounded-full right-[8%] top-[150px] w-10 h-10 md:right-[24%] md:top-8 md:w-[74px] md:h-[74px]"
-        style={{ boxShadow: "inset -0.2em 0.08em 0 0 #fef3c7", fontSize: "clamp(40px, 9vw, 74px)", filter: "drop-shadow(0 0 14px rgba(254,243,199,.55))" }}
-      />
-      <Skyline night />
-    </div>
-  );
-}
 
 /** Story text block. `html` must come from parseRundownStories (already cleaned by DOMPurify). */
 function StoryHtml({ html, className }: { html: string; className: string }) {
@@ -171,7 +41,7 @@ function StoryHtml({ html, className }: { html: string; className: string }) {
 export function AfricaRundown({ title, content, createdAt }: AfricaRundownProps) {
   useNightBanner();
   const { intro, stories } = parseRundownStories(content); // DOMPurify-cleaned
-  const theme = dayTheme(title);
+  const theme = africaRundownTheme(title);
   const date = fmtDate(createdAt);
   const count = `${stories.length} ${stories.length === 1 ? "story" : "stories"}`;
   const showIntro = hasText(intro);

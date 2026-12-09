@@ -17,3 +17,10 @@ export function parseRundownStories(html: string) {
   });
   return { intro, stories };
 }
+
+/** "The Rundown: Ghana & Africa - December 8: Banks, Towers & AI" -> "Banks, Towers & AI" (page + homepage box). */
+export function africaRundownTheme(title: string) {
+  const rest = title.replace(/^The Rundown\s*:?\s*Ghana\s*(?:&|&amp;|and)\s*Africa\s*[-–—:]\s*/i, "");
+  const theme = rest.replace(/^[A-Z][a-z]+\s+\d{1,2}\s*:\s*/, "").trim();
+  return theme || rest.trim() || title;
+}
