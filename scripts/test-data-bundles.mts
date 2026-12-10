@@ -3534,6 +3534,10 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
   // in line after the words (SiteMenus.tsx isLive), so it can never cover 'Online Safety'.
   check("header: the Online Safety badge (LIVE) sits in line after the label, not floating over it, on desktop and in the phone menu",
     (hdr.match(/\{item\.isLive && \(/g) ?? []).length === 2 && !/absolute -top-1 -right-1/.test(hdr) && /label: "Online Safety", href: "\/security", icon: Shield, isLive: true/.test(src("src/components/layout/SiteMenus.tsx")));
+  // Codex P2 on #94: the account dropdown is portalled at z-50, under the open phone menu (header z-[60]),
+  // so opening it must close the phone menu first.
+  check("header: opening the signed-in account menu closes the phone menu (otherwise it would open behind it)",
+    hdr.includes("<DropdownMenu onOpenChange={(open) => { if (open) setIsMobileMenuOpen(false); }}>") && hdr.includes('isMobileMenuOpen ? "z-[60]" : "z-50"'));
   const sm = await import("../src/lib/platform");
   const ss = src("src/components/ui/search-modal.tsx");
   check("search: the shortcut hint says 'Ctrl K' (server and non-Apple) and '⌘K' on Apple after mount, in a fixed-width key (no shift); Ctrl+K and ⌘K both open search, Caps Lock too",

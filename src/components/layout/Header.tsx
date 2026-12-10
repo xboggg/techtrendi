@@ -157,7 +157,9 @@ export function Header() {
             <ThemeToggle className={isOverHero ? "text-white hover:text-white/80 hover:bg-white/10" : ""} />
 
             {user ? (
-              <DropdownMenu>
+              // The account menu opens in a layer of its own (z-50), which the open phone menu (z-60)
+              // would cover, so opening it closes the phone menu first (Codex P2, #94).
+              <DropdownMenu onOpenChange={(open) => { if (open) setIsMobileMenuOpen(false); }}>
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Your account"
