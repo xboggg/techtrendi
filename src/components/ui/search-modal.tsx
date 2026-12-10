@@ -4,9 +4,11 @@ import { cn } from '@/lib/utils';
 import { isApplePlatform } from '@/lib/platform';
 import { Search, X, ArrowRight, FileText, Wrench, Newspaper, Clock, TrendingUp, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { searchTools } from '@/data/tools';
 
 // REAL search. As you type it live-queries the actual `articles` and `news`
-// tables in Supabase plus matches the known local tools by keyword. (It used to
+// tables in Supabase plus matches every tool in src/data/tools.ts (the same list
+// and matching as the Tools menu and the homepage tool search). (It used to
 // search a hardcoded sample list with dead pages — now it searches real content.)
 
 interface SearchResult {
@@ -23,17 +25,9 @@ interface SearchModalProps {
   onClose: () => void;
 }
 
-// Flagship local tools — tools aren't in the DB, so match them by keyword.
-const LOCAL_TOOLS: { title: string; description: string; url: string; keywords: string }[] = [
-  { title: 'MoMo Fee Calculator', description: 'MTN MoMo & Telecel Cash fees (no E-Levy)', url: '/tools/momo-fee-calculator', keywords: 'momo mobile money fee charge mtn at money transfer e-levy' },
-  { title: 'ECG Bill Estimator', description: 'Estimate your electricity bill (PURC 2026)', url: '/tools/ecg-bill-estimator', keywords: 'ecg electricity bill light prepaid power purc tariff' },
-  { title: 'Ghana Tax Calculator', description: 'PAYE, SSNIT & take-home pay (2026 GRA)', url: '/tools/ghana-tax-calculator', keywords: 'tax paye ssnit salary take home pay gra income' },
-  { title: 'Ghana Scam Checker', description: 'Check a suspicious message before you reply', url: '/tools/ghana-scam-checker', keywords: 'scam fraud check message suspicious fake phishing 419' },
-  { title: 'Password Generator', description: 'Generate secure passwords', url: '/tools/password-generator', keywords: 'password generate secure strong random' },
-  { title: 'Password Checker', description: 'Check password strength', url: '/tools/password-checker', keywords: 'password strength check weak strong' },
-  { title: 'QR Code Generator', description: 'Create QR codes instantly', url: '/tools/qr-generator', keywords: 'qr code generate scan link' },
-  { title: 'Image Compressor', description: 'Optimize and compress images', url: '/tools/image-compressor', keywords: 'image compress optimize photo reduce size' },
-];
+
+// A row from the articles / news tables (only the columns the search asks for).
+type ContentRow = { title: string; slug: string; category: string | null; excerpt: string | null };
 
 const typeIcons = {
   article: FileText,
@@ -80,11 +74,9 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       return;
     }
 
-    const ql = q.toLowerCase();
-    const toolHits: SearchResult[] = LOCAL_TOOLS
-      .filter((t) => `${t.title} ${t.keywords}`.toLowerCase().includes(ql))
+    const toolHits: SearchResult[] = searchTools(q)
       .slice(0, 4)
-      .map((t) => ({ id: t.url, title: t.title, description: t.description, url: t.url, type: 'tool' as const, category: 'Tool' }));
+      .map((t) => ({ id: t.href, title: t.title, description: t.description, url: t.href, type: 'tool' as const, category: 'Tool' }));
     setResults(toolHits);
 
     setLoading(true);
@@ -96,10 +88,10 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           supabase.from('news').select('title, slug, category, excerpt').eq('is_published', true).ilike('title', pattern).limit(5),
         ]);
 
-        const articleHits: SearchResult[] = (a.data || []).map((r: any) => ({
+        const articleHits: SearchResult[] = ((a.data || []) as ContentRow[]).map((r) => ({
           id: `/blog/${r.slug}`, title: r.title, description: r.excerpt || undefined, url: `/blog/${r.slug}`, type: 'article' as const, category: r.category,
         }));
-        const newsHits: SearchResult[] = (n.data || []).map((r: any) => ({
+        const newsHits: SearchResult[] = ((n.data || []) as ContentRow[]).map((r) => ({
           id: `/news/${r.slug}`, title: r.title, description: r.excerpt || undefined, url: `/news/${r.slug}`, type: 'news' as const, category: r.category,
         }));
 

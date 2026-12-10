@@ -20,7 +20,7 @@ import { useAssistantOutOfWay } from "@/components/careers/useAssistantOutOfWay"
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
-  CAREERS_BASE, CAREERS_NOINDEX, COUNTRY_NAME, EMPTY_STATE, FIELDS, JOB_TYPES, LEVELS, POSTED, SKILLS,
+  CAREERS_BASE, CAREERS_NOINDEX, COUNTRY_CHANGE_EVENT, COUNTRY_NAME, EMPTY_STATE, FIELDS, JOB_TYPES, LEVELS, POSTED, SKILLS,
   evidenceText, fieldLabel, filterCount, isJobId, isNew, jobTypeLabel, jobsByIdUrl, jobsUrl, levelLabel, pageItems, postedAgo,
   rankedSkills, readSaved, readState, safeLink, shareText, shareUrl, shortDate, skillLabel, telegramUrl, toggleSaved,
   whatsappUrl, workModeLabel, writeSaved, writeState,
@@ -613,6 +613,18 @@ export default function CareersBoard() {
 
   const name = COUNTRY_NAME[country];
   const pickCountry = (c: Country) => { setCountry(c); saveCountry(c); update({}); };
+  // The site menu's Jobs dropdown changed the country while this page is open: follow it at once
+  // (it has already saved the choice), back to page 1, like picking it here.
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const c = (e as CustomEvent<unknown>).detail;
+      if (c !== "GH" && c !== "NG") return;
+      setCountry(c);
+      update({});
+    };
+    window.addEventListener(COUNTRY_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(COUNTRY_CHANGE_EVENT, onChange);
+  }, [update]);
   const nFilters = filterCount(state);
   const total = data?.total ?? null;
   const jobs = data?.items ?? [];

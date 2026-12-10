@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown, User, LogOut, Crown, Shield, Sparkles, Flame, Smartphone, Lock, Cpu, Lightbulb, BookOpen, DollarSign, ShoppingBag, LayoutDashboard, Newspaper, Gamepad2, Watch, Briefcase, HeartPulse, Wifi, Leaf, Zap, Star, Globe, CalendarDays } from "lucide-react";
+import { Menu, X, ChevronDown, User, LogOut, Crown, Shield, LayoutDashboard, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { SearchButton } from "@/components/ui/search-modal";
 import { ThemeToggleSimple as ThemeToggle } from "@/components/ui/theme-toggle";
+import { DesktopMenu, PhoneMenu, SITE_NAV, type NavKey } from "@/components/layout/SiteMenus";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,63 +17,50 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Mega menu categories
-const exploreCategories = [
-  { label: "Phones", href: "/phones", icon: Smartphone, description: "Latest smartphones & mobile tech" },
-  { label: "AI Tech", href: "/ai-tech", icon: Cpu, description: "Artificial intelligence trends" },
-  { label: "Productivity", href: "/productivity", icon: Lightbulb, description: "Apps & tools to boost workflow" },
-  { label: "How-To", href: "/how-to", icon: BookOpen, description: "Step-by-step tutorials" },
-  { label: "Smart Income", href: "/smart-income", icon: DollarSign, description: "Digital skills & entrepreneurship" },
-  { label: "Gaming", href: "/gaming", icon: Gamepad2, description: "Games, consoles & PC builds" },
-  { label: "Accessories", href: "/accessories", icon: Watch, description: "Gadgets, wearables & peripherals" },
-  { label: "Career in Tech", href: "/career-in-tech", icon: Briefcase, description: "Jobs, interviews & career growth" },
-  { label: "Health Tech", href: "/health-tech", icon: HeartPulse, description: "Wellness devices & health apps" },
-  { label: "Remote Work", href: "/remote-work", icon: Wifi, description: "WFH tools, tips & productivity" },
-  { label: "Green Tech", href: "/green-tech", icon: Leaf, description: "Sustainable tech & eco innovation" },
-];
+// Site-wide header. Menu (owner, 10 Dec 2026): Guides · Online Safety · Tools · Data & Deals · Jobs,
+// with the dropdowns from src/components/layout/SiteMenus.tsx. Events, DigiStore, LOL.exe and the
+// smaller topic pages (Gaming, Health Tech, …) are linked from the footer on every page.
+// Height stays h-16 / md:h-20: Layout.tsx pads every page by that much (pt-16 md:pt-20).
 
-interface NavLink {
-  label: string;
-  href: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  isHot?: boolean;
-  isMegaMenu?: boolean;
-  submenu?: { label: string; href: string }[];
-}
-
-// Pillar-aligned: News (Africa Tech) → Online Safety → Tools → Jobs, then Blog + Store.
-const navLinks: NavLink[] = [
-  { label: "Africa Tech", href: "/news", icon: Globe },
-  { label: "Online Safety", href: "/security", icon: Shield, isHot: true },
-  { label: "Tools", href: "/tools", icon: Zap },
-  { label: "Jobs", href: "/careers", icon: Briefcase },
-  // Tech events across Africa (25 Nov 2026), src/data/techEvents.ts.
-  { label: "Events", href: "/tech-events", icon: CalendarDays },
-  {
-    label: "Blog",
-    href: "/blog",
-    isMegaMenu: true,
-    icon: BookOpen,
-  },
-  { label: "DigiStore", href: "/store", icon: ShoppingBag },
-];
+// The last two dropdowns open towards the left so they never run off the right edge of the screen.
+const OPENS_LEFT: NavKey[] = ["deals", "jobs"];
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<NavKey | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, subscription, signOut } = useAuth();
   const { isAdmin } = useAdminCheck();
   const isHomepage = location.pathname === "/";
-  const isOverHero = isHomepage && !isScrolled;
+  const isOverHero = isHomepage && !isScrolled && !isMobileMenuOpen;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // A new page closes any open menu.
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setOpenMenu(null);
+  }, [location.pathname]);
+
+  // Escape closes whichever menu is open.
+  useEffect(() => {
+    if (!openMenu && !isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openMenu, isMobileMenuOpen]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -82,16 +71,16 @@ export function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "glass-nav shadow-glass border-b border-white/10"
-          : isHomepage
-            ? "bg-transparent border-b border-transparent"
-            : "glass-nav shadow-glass border-b border-white/10"
-      }`}
+      className={cn(
+        // While the phone menu is open the header sits one level above the round AI chat button
+        // (z-50, later in the page), so the button can never cover menu links (owner, 5 Dec 2026).
+        "fixed top-0 left-0 right-0 transition-all duration-300",
+        isMobileMenuOpen ? "z-[60]" : "z-50",
+        isOverHero ? "bg-transparent border-b border-transparent" : "glass-nav shadow-glass border-b border-white/10"
+      )}
     >
       <div className="container mx-auto">
-        <nav className="flex items-center justify-between h-16 md:h-20">
+        <nav className="flex items-center justify-between gap-3 h-16 md:h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-0.5 group">
             <img
@@ -115,84 +104,46 @@ export function Header() {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* Desktop menu (1280px and wider, as before: below that the five items do not fit on one line
+              beside the search box): hover or keyboard focus opens a dropdown */}
           <div className="hidden xl:flex items-center gap-0.5">
-            {navLinks.map((link) => (
+            {SITE_NAV.map((item) => (
               <div
-                key={link.label}
+                key={item.key}
                 className="relative"
-                onMouseEnter={() => (link.isMegaMenu || link.submenu) && setOpenDropdown(link.label)}
-                onMouseLeave={() => setOpenDropdown(null)}
+                onMouseEnter={() => item.hasMenu && setOpenMenu(item.key)}
+                onMouseLeave={() => setOpenMenu(null)}
+                onFocus={() => item.hasMenu && setOpenMenu(item.key)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenMenu(null);
+                }}
               >
                 <Link
-                  to={link.href}
-                  // px-3 below 1536px: with Jobs added (10 Nov 2026) six links must fit on one line at 1280px.
-                  className={`flex items-center gap-1.5 whitespace-nowrap px-3 2xl:px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                    isActive(link.href)
+                  to={item.href}
+                  aria-haspopup={item.hasMenu ? "true" : undefined}
+                  aria-expanded={item.hasMenu ? openMenu === item.key : undefined}
+                  className={cn(
+                    "flex items-center gap-1.5 whitespace-nowrap px-2.5 xl:px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
+                    isActive(item.href)
                       ? isOverHero ? "text-white bg-white/20 shadow-sm" : "text-primary bg-primary/10 shadow-sm"
-                      : isOverHero ? "text-white/80 hover:text-white hover:bg-white/10" : "text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5"
-                  } ${link.isHot ? "relative pr-9" : ""}`}
-                  // pr-9: the HOT badge sits in this extra right padding, clear of the label at every width.
+                      : isOverHero ? "text-white/85 hover:text-white hover:bg-white/10" : "text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5"
+                  )}
                 >
-                  {/* Icons only from 1440px: with Events added (25 Nov 2026) seven links must fit on one line at 1280px. */}
-                  {link.icon && <link.icon className="hidden min-[1440px]:block w-4 h-4 text-orange-500" />}
-                  {link.label}
-                  {link.isHot && (
-                    <span className="absolute -top-1 -right-1 px-1.5 py-0.5 text-[10px] font-bold bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full animate-pulse">
-                      HOT
+                  <item.icon className="w-4 h-4 shrink-0 text-amber-500" />
+                  {item.label}
+                  {item.isLive && (
+                    <span className="ml-0.5 px-1.5 py-0.5 text-[9px] leading-none font-bold rounded-full bg-red-500 text-white">
+                      LIVE
                     </span>
                   )}
-                  {(link.isMegaMenu || link.submenu) && <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === link.label ? 'rotate-180' : ''}`} />}
+                  {item.hasMenu && (
+                    <ChevronDown className={cn("w-3.5 h-3.5 opacity-60 transition-transform duration-200", openMenu === item.key && "rotate-180")} />
+                  )}
                 </Link>
 
-                {/* Mega Menu for Explore */}
-                {link.isMegaMenu && openDropdown === link.label && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 animate-scale-in">
-                    <div className="glass-strong rounded-2xl shadow-elevated p-4 min-w-[700px] border border-white/20 dark:border-white/10">
-                      <div className="grid grid-cols-3 gap-2">
-                        {exploreCategories.map((category) => (
-                          <Link
-                            key={category.label}
-                            to={category.href}
-                            className="flex items-start gap-3 p-3 rounded-xl hover:bg-primary/5 transition-all duration-200 group"
-                          >
-                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center group-hover:from-primary/20 group-hover:to-secondary/20 transition-all">
-                              <category.icon className="w-5 h-5 text-primary" />
-                            </div>
-                            <div>
-                              <p className="font-medium text-foreground group-hover:text-primary transition-colors">{category.label}</p>
-                              <p className="text-xs text-muted-foreground mt-0.5">{category.description}</p>
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                      <div className="mt-3 pt-3 border-t border-border/50">
-                        <Link
-                          to="/blog"
-                          className="flex items-center justify-center gap-2 py-2 text-sm text-primary hover:text-primary/80 font-medium transition-colors"
-                        >
-                          View All Articles
-                          <ChevronDown className="w-4 h-4 rotate-[-90deg]" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Regular submenu */}
-                {link.submenu && openDropdown === link.label && (
-                  <div className="absolute top-full left-0 pt-2 animate-scale-in">
-                    <div className="glass-strong rounded-2xl shadow-elevated p-2 min-w-[220px] border border-white/20 dark:border-white/10">
-                      {link.submenu.map((sublink) => (
-                        <Link
-                          key={sublink.label}
-                          to={sublink.href}
-                          className="block px-4 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-all duration-200"
-                        >
-                          {sublink.label}
-                        </Link>
-                      ))}
-                    </div>
+                {item.hasMenu && openMenu === item.key && (
+                  <div className={cn("absolute top-full pt-2 z-50", OPENS_LEFT.includes(item.key) ? "right-0" : "left-0")}>
+                    <DesktopMenu navKey={item.key} onPick={() => setOpenMenu(null)} />
                   </div>
                 )}
               </div>
@@ -200,15 +151,20 @@ export function Header() {
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <SearchButton className="flex" isOverHero={isOverHero} />
 
             <ThemeToggle className={isOverHero ? "text-white hover:text-white/80 hover:bg-white/10" : ""} />
 
             {user ? (
-              <DropdownMenu>
+              // The account menu opens in a layer of its own (z-50), which the open phone menu (z-60)
+              // would cover, so opening it closes the phone menu first (Codex P2, #94).
+              <DropdownMenu onOpenChange={(open) => { if (open) setIsMobileMenuOpen(false); }}>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-200">
+                  <button
+                    aria-label="Your account"
+                    className="flex items-center gap-2 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-200"
+                  >
                     <div className="relative w-9 h-9 rounded-full bg-gradient-primary flex items-center justify-center shadow-sm">
                       <span className="text-primary-foreground text-sm font-semibold">
                         {user.email?.charAt(0).toUpperCase()}
@@ -261,23 +217,16 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <>
-                <Button variant="ghost" size="sm" asChild className={`hidden xl:inline-flex rounded-xl ${isOverHero ? "text-white hover:bg-white/10" : "hover:bg-white/50 dark:hover:bg-white/5"}`}>
-                  <Link to="/auth">Sign In</Link>
-                </Button>
-                <Button size="sm" asChild className="hidden xl:inline-flex rounded-xl">
-                  <Link to="/auth" className="flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4" />
-                    Sign Up
-                  </Link>
-                </Button>
-              </>
+              <Button size="sm" asChild className="hidden sm:inline-flex rounded-xl font-semibold">
+                <Link to="/auth">Sign In</Link>
+              </Button>
             )}
 
-            {/* Mobile Menu Button */}
+            {/* Phone/tablet menu button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
               className={`xl:hidden p-2.5 rounded-xl transition-all duration-200 ${isOverHero ? "text-white hover:bg-white/10" : "text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5"}`}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -286,96 +235,42 @@ export function Header() {
         </nav>
       </div>
 
-      {/* Mobile Menu — Colorful, Animated, Compact */}
-      <div
-        className={`xl:hidden fixed inset-0 top-16 z-40 transition-all duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
-          isMobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-      >
-        {/* Backdrop */}
-        <div
-          className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-500 ${isMobileMenuOpen ? "opacity-100" : "opacity-0"}`}
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-
-        {/* Menu panel */}
-        <div
-          className={`relative h-[calc(100dvh-4rem)] overflow-y-auto bg-card/95 backdrop-blur-xl border-t border-border/50 transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
-            isMobileMenuOpen ? "translate-y-0" : "-translate-y-4"
-          }`}
-        >
-          <div className="container py-5 space-y-3">
-            {/* Primary nav — colorful icon grid (wider on tablet so it fits without scrolling) */}
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-              {navLinks.map((link, i) => {
-                const colors = [
-                  "from-blue-500 to-indigo-600",
-                  "from-orange-500 to-red-500",
-                  "from-emerald-500 to-teal-600",
-                  "from-purple-500 to-pink-500",
-                  "from-amber-500 to-orange-500",
-                ];
-                return (
+      {/* Phone/tablet menu: the same five items, each with the phone version of its dropdown under it.
+          The height is set from the screen on purpose: the header's glass effect (backdrop-filter) makes
+          "fixed" children measure from the header itself, so inset/bottom-0 would give a 0px-high panel. */}
+      {isMobileMenuOpen && (
+        <div className="xl:hidden fixed inset-x-0 top-16 md:top-20 z-40 h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)]">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+          <div className="relative max-h-full overflow-y-auto overscroll-contain bg-background border-t border-border shadow-xl">
+            <div className="container max-w-2xl py-3 space-y-1">
+              {SITE_NAV.map((item) => (
+                <div key={item.key}>
                   <Link
-                    key={link.label}
-                    to={link.href}
+                    to={item.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all duration-300 ${
-                      isActive(link.href)
-                        ? "bg-primary/10 ring-1 ring-primary/30"
-                        : "hover:bg-muted/60 active:scale-95"
-                    }`}
-                    style={{ animationDelay: `${i * 50}ms` }}
+                    className={cn(
+                      "flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold hover:bg-muted",
+                      isActive(item.href) ? "text-primary" : "text-foreground"
+                    )}
                   >
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${colors[i % colors.length]} flex items-center justify-center shadow-md`}>
-                      {link.icon ? (
-                        <link.icon className="w-5 h-5 text-white" />
-                      ) : link.label === "Blog" ? (
-                        <BookOpen className="w-5 h-5 text-white" />
-                      ) : link.label === "Tools" ? (
-                        <Zap className="w-5 h-5 text-white" />
-                      ) : (
-                        <Sparkles className="w-5 h-5 text-white" />
+                    <span className="flex items-center gap-2">
+                      <item.icon className="w-4 h-4 text-amber-500" />
+                      {item.label}
+                      {item.isLive && (
+                        <span className="px-1.5 py-0.5 text-[9px] leading-none font-bold rounded-full bg-red-500 text-white">LIVE</span>
                       )}
-                    </div>
-                    <span className={`text-xs font-medium ${isActive(link.href) ? "text-primary" : "text-foreground"}`}>
-                      {link.label}
                     </span>
+                    <ArrowRight className="w-4 h-4 opacity-50" />
                   </Link>
-                );
-              })}
-            </div>
+                  {item.hasMenu && <PhoneMenu navKey={item.key} onPick={() => setIsMobileMenuOpen(false)} />}
+                </div>
+              ))}
 
-            {/* Divider */}
-            <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+              <div className="h-px bg-border my-2" />
 
-            {/* Explore categories — compact 2-column */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 px-1">Explore Topics</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
-                {exploreCategories.map((category) => (
-                  <Link
-                    key={category.label}
-                    to={category.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-muted/60 active:scale-[0.98] transition-all duration-200"
-                  >
-                    <category.icon className="w-4 h-4 text-primary shrink-0" />
-                    <span className="text-foreground/80 truncate">{category.label}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-            {/* User actions */}
-            <div className="space-y-2">
+              {/* Account */}
               {user ? (
-                <>
+                <div className="space-y-2 px-1 pb-2">
                   <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-muted/40">
                     <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-sm">
                       <span className="text-white text-sm font-semibold">{user.email?.charAt(0).toUpperCase()}</span>
@@ -415,30 +310,22 @@ export function Header() {
                   >
                     Sign Out
                   </button>
-                </>
+                </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="px-1 pb-3">
                   <Link
                     to="/auth"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center px-3 py-2.5 rounded-xl border border-border bg-muted/30 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                    className="flex items-center justify-center px-3 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                   >
                     Sign In
-                  </Link>
-                  <Link
-                    to="/auth"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-sm font-medium text-white shadow-sm"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    Sign Up
                   </Link>
                 </div>
               )}
             </div>
           </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }
