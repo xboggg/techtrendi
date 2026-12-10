@@ -26,6 +26,7 @@ import {
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 import { allTools, getToolById, searchTools } from "@/data/tools";
 import {
+  COUNTRY_CHANGE_EVENT,
   COUNTRY_NAME,
   EMPTY_STATE,
   FIELDS as CAREER_FIELDS,
@@ -338,12 +339,15 @@ export function JobsMenu({ onPick, phone = false }: { onPick?: () => void; phone
     return () => { live = false; };
   }, [country]);
   const pick = (c: Country) => {
+    if (c === country) return;
     setCountry(c);
     try {
       window.localStorage.setItem(JOBS_COUNTRY_KEY, c);
     } catch {
       /* private mode: just not remembered */
     }
+    // If the Jobs page is already open, it switches too (it reads the saved choice only on opening).
+    window.dispatchEvent(new CustomEvent(COUNTRY_CHANGE_EVENT, { detail: c }));
   };
   const c = counts[country];
   return (

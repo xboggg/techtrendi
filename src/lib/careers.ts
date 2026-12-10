@@ -122,6 +122,11 @@ export interface JobPage {
   skill_counts?: Record<string, number> | null;
 }
 
+/** Sent on `window` (detail: "GH" | "NG") when the country is changed outside the Jobs page, e.g. in
+ *  the site menu's Jobs dropdown, so a Jobs page that is already open switches at once. The Jobs
+ *  page only reads the remembered country when it first opens. */
+export const COUNTRY_CHANGE_EVENT = "tt:careers-country";
+
 /** Everything the reader has chosen, apart from the country (remembered in the browser). */
 export interface BoardState {
   kind: JobKind;

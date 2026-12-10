@@ -118,5 +118,20 @@ if (!CAREERS_LAUNCHED) {
   ok(mentions.length === 0, `no page links the preview${mentions.length ? ` (found in ${mentions.join(", ")})` : ""}`);
 }
 
+// Site menu (PR #94, Codex P2): switching Ghana | Nigeria in the menu's Jobs dropdown while the Jobs
+// page is open must switch the page too. The menu saves the choice AND sends COUNTRY_CHANGE_EVENT;
+// the board listens for it (it reads the saved choice only when it first opens).
+{
+  const menu = readFileSync("src/components/layout/SiteMenus.tsx", "utf8");
+  const board = readFileSync("src/pages/careers/CareersBoard.tsx", "utf8");
+  ok(readFileSync("src/lib/careers.ts", "utf8").includes('export const COUNTRY_CHANGE_EVENT = "tt:careers-country";'), "lib names the country-change event");
+  ok(/window\.localStorage\.setItem\(JOBS_COUNTRY_KEY, c\)[\s\S]{0,300}window\.dispatchEvent\(new CustomEvent\(COUNTRY_CHANGE_EVENT, \{ detail: c \}\)\)/.test(menu)
+    && menu.includes('const JOBS_COUNTRY_KEY = "tt_careers_country";') && board.includes('const COUNTRY_KEY = "tt_careers_country";'),
+    "menu saves the country under the board's key, then sends the change event");
+  ok(board.includes("window.addEventListener(COUNTRY_CHANGE_EVENT, onChange)") && board.includes("window.removeEventListener(COUNTRY_CHANGE_EVENT, onChange)")
+    && /if \(c !== "GH" && c !== "NG"\) return;\s*setCountry\(c\);\s*update\(\{\}\);/.test(board),
+    "board follows the menu's country change (GH/NG only), back to page 1");
+}
+
 console.log(failed ? `\n${failed} FAILED` : "\nall careers checks passed");
 process.exit(failed ? 1 : 0);
