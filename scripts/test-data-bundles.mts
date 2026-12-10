@@ -3530,8 +3530,10 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
   const adv = src("src/components/data-bundles/Advice.tsx");
   check("tips: the cards are visible at once (no fade-in, no opacity animation on content)", /<article\s+key=\{t\.id\}/.test(adv) && !/opacity|whileInView|motion\./.test(adv.split("export function Advice")[1]));
   const hdr = src("src/components/layout/Header.tsx");
-  check("header: the HOT badge sits in the link's own extra right padding (pr-9), clear of 'Online Safety' at every desktop width (badge unchanged)",
-    /\$\{link\.isHot \? "relative pr-9" : ""\}/.test(hdr) && /absolute -top-1 -right-1 px-1\.5 py-0\.5 text-\[10px\] font-bold/.test(hdr));
+  // 10 Dec 2026: the owner's new 5-item menu replaced the floating HOT badge with a LIVE badge that sits
+  // in line after the words (SiteMenus.tsx isLive), so it can never cover 'Online Safety'.
+  check("header: the Online Safety badge (LIVE) sits in line after the label, not floating over it, on desktop and in the phone menu",
+    (hdr.match(/\{item\.isLive && \(/g) ?? []).length === 2 && !/absolute -top-1 -right-1/.test(hdr) && /label: "Online Safety", href: "\/security", icon: Shield, isLive: true/.test(src("src/components/layout/SiteMenus.tsx")));
   const sm = await import("../src/lib/platform");
   const ss = src("src/components/ui/search-modal.tsx");
   check("search: the shortcut hint says 'Ctrl K' (server and non-Apple) and '⌘K' on Apple after mount, in a fixed-width key (no shift); Ctrl+K and ⌘K both open search, Caps Lock too",

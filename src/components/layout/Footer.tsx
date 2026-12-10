@@ -60,12 +60,21 @@ const footerLinks = {
     { label: "TechTrendi DigiStore", href: "/store" },
     { label: "Reading List", href: "/reading-list" },
   ],
+  // Every guide topic page is linked here, on every page. Since the 10 Dec 2026 menu (Header.tsx)
+  // the top menu no longer lists the smaller topics, so this is their site-wide link.
   topics: [
     { label: "Online Safety", href: "/security" },
     { label: "AI Tech", href: "/ai-tech" },
-    { label: "How-To", href: "/how-to" },
+    { label: "Phones", href: "/phones" },
+    { label: "Remote Work", href: "/remote-work" },
     { label: "Smart Income", href: "/smart-income" },
+    { label: "How-To", href: "/how-to" },
     { label: "Productivity", href: "/productivity" },
+    { label: "Career in Tech", href: "/career-in-tech" },
+    { label: "Gaming", href: "/gaming" },
+    { label: "Accessories", href: "/accessories" },
+    { label: "Health Tech", href: "/health-tech" },
+    { label: "Green Tech", href: "/green-tech" },
     { label: "LOL.exe (Tech Jokes)", href: "/ei-tech" },
   ],
   company: [
