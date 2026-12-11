@@ -29,6 +29,7 @@ import staticFeaturedGuides from "@/data/featured-guides.json";
 import { allTools } from "@/data/tools";
 import type { HomeData } from "@/ssg/news-data";
 import type { TapeFacts } from "@/components/home/HeroTapeFacts";
+import HeroTape from "@/components/home/HeroTape";
 
 // The gold strip's data-price and tech-event facts need large code (the data prices toolkit and the
 // events list), so they load just after the page opens; see HeroTapeFacts.tsx.
@@ -452,29 +453,10 @@ export default function Index() {
             <HeroTapeFacts onChange={onFacts} />
           </Suspense>
         )}
-        {/* Gold strip at the foot of the hero: slow, pauses on hover/focus, stops for "reduce motion";
-            every item is a normal link (CSS: .hp-tape in index.css). */}
+        {/* Gold strip at the foot of the hero: slides slowly by itself, can be pushed by finger or mouse,
+            then slides on again 3 s later; every item is a normal link (HeroTape.tsx, CSS .hp-tape). */}
         <div className="relative z-10 mt-4">
-          <div className="hp-tape w-full overflow-hidden bg-amber-400 text-slate-950">
-            <div className="hp-tape-run">
-              {[0, 1].map((copy) => (
-                <ul
-                  key={copy}
-                  aria-hidden={copy === 1 ? true : undefined}
-                  className="flex items-center gap-8 pr-8 py-3 text-sm md:text-[15px] font-extrabold uppercase tracking-wide whitespace-nowrap"
-                >
-                  {tapeItems.map((item, i) => (
-                    <li key={i} className="flex items-center gap-8">
-                      <Link to={item.to} tabIndex={copy === 1 ? -1 : undefined} className="hover:underline underline-offset-4">
-                        {item.text}
-                      </Link>
-                      <span aria-hidden="true">★</span>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
+          <HeroTape items={tapeItems} />
         </div>
       </section>
 

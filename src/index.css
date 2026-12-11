@@ -948,11 +948,11 @@ body {
 @media (min-width: 768px) { .hero-layer { background-image: var(--hero-img); } }
 .hero-layer.is-active { opacity: 1; }
 /* Homepage hero (new design, 10 Dec 2026): the gold strip of live facts and the scam-alert radar
-   (src/pages/Index.tsx). The strip pauses on hover/focus; with "reduce motion" nothing moves and
-   the strip can be scrolled by hand instead. */
-@keyframes hp-tape { to { transform: translateX(-50%); } }
-.hp-tape-run { display: flex; width: max-content; animation: hp-tape 45s linear infinite; }
-.hp-tape:hover .hp-tape-run, .hp-tape:focus-within .hp-tape-run { animation-play-state: paused; }
+   (src/pages/Index.tsx). The strip is moved by HeroTape.tsx (11 Dec 2026): it slides by itself and
+   can be pushed sideways by finger or mouse; pan-y keeps up/down page scrolling for the browser. */
+.hp-tape { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
+.hp-tape.is-dragging { cursor: grabbing; }
+.hp-tape-run { display: flex; width: max-content; will-change: transform; }
 @keyframes hp-sweep { to { transform: rotate(360deg); } }
 .hp-sweep { animation: hp-sweep 6s linear infinite; }
 /* The radar dots' pulse grows a ring with transform + opacity only (drawn by the graphics chip, not
@@ -961,9 +961,8 @@ body {
 .hp-ping { position: relative; }
 .hp-ping::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: rgba(248,113,113,.75); animation: hp-ping 2s infinite; animation-delay: inherit; }
 @media (prefers-reduced-motion: reduce) {
-  .hp-tape-run, .hp-sweep, .hp-ping::after { animation: none; }
+  .hp-sweep, .hp-ping::after { animation: none; }
   .hp-ping::after { opacity: 0; }
-  .hp-tape { overflow-x: auto; }
 }
 /* Homepage sections below the first screens: the browser skips drawing them until the reader scrolls
    near (content-visibility), so the page is ready sooner on phones. 720px is only a first guess at

@@ -3684,6 +3684,13 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       const hts = src("src/components/home/HeroToolSearch.tsx");
       check("homepage search: guide matches belong to the search that found them (old guides are never shown or opened by Enter after the text changes)",
         /const guideHits = guideResult\.q === q \? guideResult\.hits : NO_HITS;/.test(hts) && /setGuideResult\(\{ q, hits: /.test(hts) && !/setGuideHits/.test(hts));
+      // Owner, 11 Dec 2026: the gold strip can be pushed by finger and slides on again by itself.
+      const ht = src("src/components/home/HeroTape.tsx"), css = src("src/index.css");
+      check("homepage strip: a finger can push it either way, it slides on again 3 s after the finger lifts, a tap after a swipe still opens the item, and up/down swipes still scroll the page",
+        /<HeroTape items=\{tapeItems\} \/>/.test(home) && /const RESUME_AFTER_MS = 3_000;/.test(ht) && /resumeAt = scrolledAway \? 0 : performance\.now\(\) \+ RESUME_AFTER_MS;/.test(ht) &&
+        /swallowUntil = performance\.now\(\) \+ 400;/.test(ht) && /swallowUntil = 0; \/\/ a fresh press/.test(ht) && !/swallowClick/.test(ht) &&
+        /wrap\.setPointerCapture\(e\.pointerId\);/.test(ht) && /\.hp-tape \{ touch-action: pan-y;/.test(css) && !/animation: hp-tape/.test(css) &&
+        /keyboard = link\.matches\(":focus-visible"\)/.test(ht) && /window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)/.test(ht));
     }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
