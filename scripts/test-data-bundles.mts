@@ -3691,6 +3691,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /swallowUntil = performance\.now\(\) \+ 400;/.test(ht) && /swallowUntil = 0; \/\/ a fresh press/.test(ht) && !/swallowClick/.test(ht) &&
         /wrap\.setPointerCapture\(e\.pointerId\);/.test(ht) && /\.hp-tape \{ touch-action: pan-y;/.test(css) && !/animation: hp-tape/.test(css) &&
         /keyboard = link\.matches\(":focus-visible"\)/.test(ht) && /window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)/.test(ht));
+      check("homepage strip (Codex, PR #97): letting go of the mouse outside the strip still ends the press, and keyboard focus on the first item never wraps it off screen",
+        /window\.addEventListener\("pointerup", up\);/.test(ht) && /window\.addEventListener\("pointercancel", up\);/.test(ht) && !/wrap\.addEventListener\("pointerup"/.test(ht) &&
+        /if \(e\.pointerType === "mouse" && e\.buttons === 0\) return up\(e\);/.test(ht) && /offset = wrapAround\(Math\.max\(0, inRun - 16\)\);/.test(ht));
     }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&

@@ -95,10 +95,12 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       swallowUntil = 0; // a fresh press is never part of the last drag
-      press ={ id: e.pointerId, startX: e.clientX, startOffset: offset, dragging: false };
+      press = { id: e.pointerId, startX: e.clientX, startOffset: offset, dragging: false };
     };
     const move = (e: PointerEvent) => {
       if (!press || e.pointerId !== press.id) return;
+      // The mouse button was let go somewhere we never heard about (e.g. outside the browser): end it.
+      if (e.pointerType === "mouse" && e.buttons === 0) return up(e);
       const dx = e.clientX - press.startX;
       if (!press.dragging) {
         if (Math.abs(dx) < DRAG_START_PX) return;
@@ -110,7 +112,9 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
       offset = wrapAround(press.startOffset - dx);
       draw();
     };
-    const up = (e: PointerEvent) => {
+    // Listened for on the whole window (Codex, PR #97): a press that leaves the strip up/down before
+    // it turns into a push is never captured, and letting go outside must still end it.
+    function up(e: PointerEvent) {
       if (!press || e.pointerId !== press.id) return;
       if (press.dragging) {
         swallowUntil = performance.now() + 400; // a push is not a tap: don't open the link under it
@@ -120,7 +124,7 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
       const scrolledAway = e.type === "pointercancel" && !press.dragging;
       resumeAt = scrolledAway ? 0 : performance.now() + RESUME_AFTER_MS;
       press = null;
-    };
+    }
     const click = (e: MouseEvent) => {
       if (performance.now() > swallowUntil) return;
       swallowUntil = 0;
@@ -147,7 +151,9 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
       // Keyboard users: slide the focused item into view.
       if (keyboard && run.contains(link)) {
         const inRun = link.getBoundingClientRect().left - run.getBoundingClientRect().left;
-        offset = wrapAround(inRun - 16);
+        // Never below 0 (Codex, PR #97): wrapping -16 would show the hidden copy of the first item
+        // and push the focused one off screen.
+        offset = wrapAround(Math.max(0, inRun - 16));
         draw();
       }
     };
@@ -158,8 +164,8 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
 
     wrap.addEventListener("pointerdown", down);
     wrap.addEventListener("pointermove", move);
-    wrap.addEventListener("pointerup", up);
-    wrap.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
     wrap.addEventListener("click", click, true);
     wrap.addEventListener("pointerenter", enter);
     wrap.addEventListener("pointerleave", leave);
@@ -175,8 +181,8 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
       motion.removeEventListener("change", onMotion);
       wrap.removeEventListener("pointerdown", down);
       wrap.removeEventListener("pointermove", move);
-      wrap.removeEventListener("pointerup", up);
-      wrap.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       wrap.removeEventListener("click", click, true);
       wrap.removeEventListener("pointerenter", enter);
       wrap.removeEventListener("pointerleave", leave);
