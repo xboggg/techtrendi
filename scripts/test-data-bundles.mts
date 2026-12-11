@@ -3678,6 +3678,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /if \(error \|\| !data\) return;\s*const fresh = \(data as ScamAlertPreview\[\]\)\.map\(homeAlert\);/.test(home) &&
         (home.match(/if \(!error && data\) set(Rundown|Africa)Editions/g) ?? []).length === 2 &&
         !/if \(data && data\[0\]\)/.test(home) && !/if \(data && data\.length > 0\) set(Rundown|Africa)Editions/.test(home));
+      check("homepage: a title or date corrected after the build still reaches the page (the live list is kept only when slugs, titles and dates all match)",
+        /x\.slug === b\[i\]\.slug && x\.title === b\[i\]\.title && x\.created_at === b\[i\]\.created_at/.test(home) &&
+        (home.match(/sameShown\(old, /g) ?? []).length === 3 && !/sameSlugs/.test(home));
     }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&

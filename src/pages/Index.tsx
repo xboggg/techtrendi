@@ -67,8 +67,12 @@ function homeAlert(a: ScamAlertPreview): ScamAlertPreview {
   return { slug: a.slug, title: label };
 }
 
-const sameSlugs = (a: { slug: string }[], b: { slug: string }[]) =>
-  a.length === b.length && a.every((x, i) => x.slug === b[i].slug);
+// Same list as far as the visitor can see: same links, same titles, same dates. A title corrected
+// after the build (same slug) must still reach the page (Codex, PR #95).
+type Shown = { slug: string; title: string; created_at?: string };
+const sameShown = (a: Shown[], b: Shown[]) =>
+  a.length === b.length &&
+  a.every((x, i) => x.slug === b[i].slug && x.title === b[i].title && x.created_at === b[i].created_at);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-11-28" → "28 Nov". */
@@ -290,7 +294,7 @@ export default function Index() {
         ({ data, error }) => {
           // A successful answer is the truth, even an empty one (an edition taken down after the
           // build must go); only a failed request keeps the baked list (Codex, PR #95).
-          if (!error && data) setRundownEditions((old) => (sameSlugs(old, data) ? old : (data as RundownEdition[])));
+          if (!error && data) setRundownEditions((old) => (sameShown(old, data) ? old : (data as RundownEdition[])));
           setLoadingRundown(false);
         },
         () => setLoadingRundown(false)
@@ -306,7 +310,7 @@ export default function Index() {
       .limit(5)
       .then(
         ({ data, error }) => {
-          if (!error && data) setAfricaEditions((old) => (sameSlugs(old, data) ? old : (data as RundownEdition[])));
+          if (!error && data) setAfricaEditions((old) => (sameShown(old, data) ? old : (data as RundownEdition[])));
         },
         () => {}
       );
@@ -339,7 +343,7 @@ export default function Index() {
           // successful answer clears it; only a failed request keeps the baked alerts (Codex, PR #95).
           if (error || !data) return;
           const fresh = (data as ScamAlertPreview[]).map(homeAlert);
-          setRadarAlerts((old) => (sameSlugs(old, fresh) ? old : fresh));
+          setRadarAlerts((old) => (sameShown(old, fresh) ? old : fresh));
         },
         () => {}
       );
