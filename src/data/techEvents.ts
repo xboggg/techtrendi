@@ -75,12 +75,14 @@ const okRow = (r: TechEvent) => r && /^[a-z0-9-]{3,100}$/.test(r.slug) && /^\d{4
 
 /** Every live event, soonest first: the baked list at first (matches the prerendered page),
  *  then the live list from the database after mount. Second value: the live list answered. */
-export function useTechEventsLive(): [TechEvent[], boolean] {
+export function useTechEventsLive({ upcomingOnly = false }: { upcomingOnly?: boolean } = {}): [TechEvent[], boolean] {
   const [events, setEvents] = useState<TechEvent[]>(TECH_EVENTS);
   const [done, setDone] = useState(false);
   useEffect(() => {
     let alive = true;
-    const since = addDays(todayISO(), -120);
+    // upcomingOnly (the homepage's gold strip, 10 Dec 2026): only events that have not ended, so it does
+    // not download four months of past events to show one line.
+    const since = upcomingOnly ? todayISO() : addDays(todayISO(), -120);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- techtrendi schema table is not in the generated types (same as eiTech.ts)
     (supabase as any).from("tech_events").select(COLS).gte("ends_on", since)
       .order("starts_on", { ascending: true }).order("slug", { ascending: true }).limit(1000)
@@ -91,7 +93,7 @@ export function useTechEventsLive(): [TechEvent[], boolean] {
         setDone(true);
       }, () => { if (alive) setDone(true); });
     return () => { alive = false; };
-  }, []);
+  }, [upcomingOnly]);
   return [events, done];
 }
 

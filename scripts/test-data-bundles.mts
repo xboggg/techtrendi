@@ -3658,6 +3658,33 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       baked.length > 0 && hs.FALLBACK_HERO_SLIDES.length > 0 && /cleanHeroSlides\(bakedHeroSlides\)/.test(home) && /from\("hero_slides"\)/.test(home) &&
       /backgroundPosition: `\$\{s\.focus_x\}% \$\{s\.focus_y\}%`/.test(home) && !/HERO_IMAGES/.test(home) &&
       /\.hero-layer \{[^}]*var\(--hero-img-phone/.test(src("src/index.css")) && /@media \(min-width: 768px\) \{ \.hero-layer \{ background-image: var\(--hero-img\); \} \}/.test(src("src/index.css")));
+    check("homepage (new design, 10 Dec 2026): indexable at '/', same title, WebSite + Organization JSON-LD without the retired SearchAction, newest alerts and Rundowns baked in by homeLoader (a failed fetch never fails the build)",
+      /canonical="\/"/.test(home) && !/noindex/.test(home) && /title="Ghana's Tech News, Tools & Digital Insights"/.test(home) &&
+      /"@type": "WebSite"/.test(home) && /"@type": "Organization"/.test(home) && !/"SearchAction"/.test(home) &&
+      /useLoaderData\(\) as HomeData \| null/.test(home) && /\{ index: true, element: <Index \/>, loader: homeLoader \}/.test(src("src/ssg/routes.tsx")) &&
+      /const tryFetch = \(q: string\) => sbFetch\(q\)\.catch\(\(\) => \[\] as Row\[\]\);/.test(src("src/ssg/news-data.ts")) &&
+      /<SponsoredCard className="py-8" \/>/.test(home) && /<Layout>/.test(home));
+    {
+      // Codex, PR #95: the gold strip's "Best GH₵20 data" obeys the data prices page's own winner
+      // rules, and the baked Rundown dates are in Ghana time so they match in every browser.
+      const tape = src("src/components/home/HeroTapeFacts.tsx");
+      const rl = src("src/components/home/RundownLive.tsx"), ar = src("src/components/home/AfricaRundownBox.tsx");
+      const dateCalls = [...rl.matchAll(/toLocaleDateString\([^)]*\)/g), ...ar.matchAll(/toLocaleDateString\([^)]*\)/g)].map((x) => x[0]);
+      check("homepage: the strip's best GH₵20 deal is an all-day bundle the data prices page would name a winner (isAllDay + canWin on model.bundles, network by name)",
+        /model\.bundles\.filter\(\(b\) => b\.price === 20 && isAllDay\(b\) && canWin\(b\)\)/.test(tape) && /model\.networkInfo\(best\.network\)/.test(tape) && !/model\.doc/.test(tape));
+      check("homepage: every Rundown date is printed in Ghana time (no day mismatch between the baked page and the visitor's browser)",
+        dateCalls.length === 4 && dateCalls.every((c) => c.includes('timeZone: "Africa/Accra"')), dateCalls.join(" | "));
+      check("homepage: a successful empty answer clears the baked scam alerts and Rundown lists (withdrawn items leave); only a failed request keeps them",
+        /if \(error \|\| !data\) return;\s*const fresh = \(data as ScamAlertPreview\[\]\)\.map\(homeAlert\);/.test(home) &&
+        (home.match(/if \(!error && data\) set(Rundown|Africa)Editions/g) ?? []).length === 2 &&
+        !/if \(data && data\[0\]\)/.test(home) && !/if \(data && data\.length > 0\) set(Rundown|Africa)Editions/.test(home));
+      check("homepage: a title or date corrected after the build still reaches the page (the live list is kept only when slugs, titles and dates all match)",
+        /x\.slug === b\[i\]\.slug && x\.title === b\[i\]\.title && x\.created_at === b\[i\]\.created_at/.test(home) &&
+        (home.match(/sameShown\(old, /g) ?? []).length === 3 && !/sameSlugs/.test(home));
+      const hts = src("src/components/home/HeroToolSearch.tsx");
+      check("homepage search: guide matches belong to the search that found them (old guides are never shown or opened by Enter after the text changes)",
+        /const guideHits = guideResult\.q === q \? guideResult\.hits : NO_HITS;/.test(hts) && /setGuideResult\(\{ q, hits: /.test(hts) && !/setGuideHits/.test(hts));
+    }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&

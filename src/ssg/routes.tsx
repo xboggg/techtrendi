@@ -11,7 +11,7 @@ import { CAREERS_ROUTE } from "@/lib/careers";
 import { SPONSORS } from "@/data/sponsors";
 import { EI_TECH_MEMES } from "@/data/eiTech";
 import { TECH_EVENTS } from "@/data/techEvents";
-import { newsLoader, newsStaticPaths, blogLoader, blogStaticPaths, blogListLoader, newsListLoader, productsListLoader, securityPageLoader, newsArchiveLoader, newsArchivePaths, blogArchiveLoader, blogArchivePaths, scamAlertLoader, scamAlertStaticPaths } from "./news-data";
+import { newsLoader, newsStaticPaths, blogLoader, blogStaticPaths, blogListLoader, newsListLoader, productsListLoader, securityPageLoader, newsArchiveLoader, newsArchivePaths, blogArchiveLoader, blogArchivePaths, scamAlertLoader, scamAlertStaticPaths, homeLoader } from "./news-data";
 
 // Adapt our default-export pages to vite-react-ssg's lazy ({ Component }).
 // Also recover from stale-deploy chunk failures: after a deploy, a tab holding
@@ -53,7 +53,7 @@ export const routes: RouteRecord[] = [
     element: <RootLayout />,
     entry: "src/ssg/RootLayout.tsx",
     children: [
-      { index: true, element: <Index /> },
+      { index: true, element: <Index />, loader: homeLoader },
       { path: "auth", lazy: d(() => import("../pages/Auth")) },
       { path: "profile", lazy: d(() => import("../pages/Profile")) },
       { path: "dashboard", lazy: d(() => import("../pages/Dashboard")) },
