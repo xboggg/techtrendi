@@ -3681,6 +3681,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       check("homepage: a title or date corrected after the build still reaches the page (the live list is kept only when slugs, titles and dates all match)",
         /x\.slug === b\[i\]\.slug && x\.title === b\[i\]\.title && x\.created_at === b\[i\]\.created_at/.test(home) &&
         (home.match(/sameShown\(old, /g) ?? []).length === 3 && !/sameSlugs/.test(home));
+      const hts = src("src/components/home/HeroToolSearch.tsx");
+      check("homepage search: guide matches belong to the search that found them (old guides are never shown or opened by Enter after the text changes)",
+        /const guideHits = guideResult\.q === q \? guideResult\.hits : NO_HITS;/.test(hts) && /setGuideResult\(\{ q, hits: /.test(hts) && !/setGuideHits/.test(hts));
     }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&

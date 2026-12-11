@@ -49,10 +49,14 @@ function findTools(q: string): Hit[] {
   return scored.sort((a, b) => a.score - b.score).map((s) => s.hit);
 }
 
+const NO_HITS: Hit[] = [];
+
 export function HeroToolSearch() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [guideHits, setGuideHits] = useState<Hit[]>([]);
+  // Guide matches carry the search they answer: after the text changes, the old guides are never
+  // shown or opened by Enter while the new search is still on its way (Codex, PR #95).
+  const [guideResult, setGuideResult] = useState<{ q: string; hits: Hit[] }>({ q: "", hits: [] });
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -60,6 +64,7 @@ export function HeroToolSearch() {
 
   const q = query.trim();
   const toolHits = useMemo(() => (q.length >= 2 ? findTools(q).slice(0, 4) : []), [q]);
+  const guideHits = guideResult.q === q ? guideResult.hits : NO_HITS;
   const hits = useMemo(() => [...toolHits, ...guideHits].slice(0, 8), [toolHits, guideHits]);
 
   // Close the dropdown when clicking outside.
@@ -75,7 +80,7 @@ export function HeroToolSearch() {
   useEffect(() => {
     setActive(0);
     if (q.length < 2) {
-      setGuideHits([]);
+      setGuideResult({ q: "", hits: [] });
       setLoading(false);
       return;
     }
@@ -90,10 +95,10 @@ export function HeroToolSearch() {
           .ilike("title", `%${q}%`)
           .limit(4);
         if (!cancelled) {
-          setGuideHits((data || []).map((r) => ({ title: r.title, url: `/blog/${r.slug}`, type: "guide" as const })));
+          setGuideResult({ q, hits: (data || []).map((r) => ({ title: r.title, url: `/blog/${r.slug}`, type: "guide" as const })) });
         }
       } catch {
-        if (!cancelled) setGuideHits([]); // tools still show
+        if (!cancelled) setGuideResult({ q, hits: [] }); // tools still show
       } finally {
         if (!cancelled) setLoading(false);
       }
