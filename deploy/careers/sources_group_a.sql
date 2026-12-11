@@ -4,13 +4,16 @@
 -- Safe to run twice: existing sources and approved rights are left as they are.
 -- auto_publish ON (owner, 7 Nov 2026: "go live by itself", D-034): clean jobs publish themselves;
 -- jobs with scam signs or conflicting eligibility still wait as 'review'.
+-- Himalayas quota 400 (was 260; owner yes 11 Dec 2026): GH 2,681 + NG 2,888 jobs = 280 search pages of 20,
+-- so every run since 10 Nov ran out of requests and stored nothing. Still once a day, 1.5 s apart.
+-- This file never changes an existing source, so the live row was updated by hand the same day.
 
 BEGIN;
 
 CREATE TEMP TABLE seed (key text, name text, adapter text, base_url text, mins int, quota int, gap int,
                         settings jsonb, terms_url text, attribution text) ON COMMIT DROP;
 INSERT INTO seed VALUES
- ('himalayas', 'Himalayas', 'himalayas', 'https://himalayas.app', 1440, 260, 1500,
+ ('himalayas', 'Himalayas', 'himalayas', 'https://himalayas.app', 1440, 400, 1500,
   '{"countries": ["GH", "NG"]}', 'https://himalayas.app/docs/remote-jobs-api', 'Job from Himalayas'),
  ('jobicy', 'Jobicy', 'jobicy', 'https://jobicy.com', 360, 10, 2000,
   '{"geo": "anywhere", "absence_expiry": false, "default_valid_days": 30}', 'https://jobicy.com/jobs-rss-feed', 'Job via Jobicy'),
