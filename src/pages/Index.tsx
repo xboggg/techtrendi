@@ -287,8 +287,10 @@ export default function Index() {
       .order("created_at", { ascending: false })
       .limit(5)
       .then(
-        ({ data }) => {
-          if (data && data.length > 0) setRundownEditions((old) => (sameSlugs(old, data) ? old : (data as RundownEdition[])));
+        ({ data, error }) => {
+          // A successful answer is the truth, even an empty one (an edition taken down after the
+          // build must go); only a failed request keeps the baked list (Codex, PR #95).
+          if (!error && data) setRundownEditions((old) => (sameSlugs(old, data) ? old : (data as RundownEdition[])));
           setLoadingRundown(false);
         },
         () => setLoadingRundown(false)
@@ -303,8 +305,8 @@ export default function Index() {
       .order("created_at", { ascending: false })
       .limit(5)
       .then(
-        ({ data }) => {
-          if (data && data.length > 0) setAfricaEditions((old) => (sameSlugs(old, data) ? old : (data as RundownEdition[])));
+        ({ data, error }) => {
+          if (!error && data) setAfricaEditions((old) => (sameSlugs(old, data) ? old : (data as RundownEdition[])));
         },
         () => {}
       );
@@ -332,11 +334,12 @@ export default function Index() {
       .order("created_at", { ascending: false })
       .limit(4)
       .then(
-        ({ data }) => {
-          if (data && data[0]) {
-            const fresh = (data as ScamAlertPreview[]).map(homeAlert);
-            setRadarAlerts((old) => (sameSlugs(old, fresh) ? old : fresh));
-          }
+        ({ data, error }) => {
+          // An alert switched off or unpublished after the build must leave the radar, so an empty
+          // successful answer clears it; only a failed request keeps the baked alerts (Codex, PR #95).
+          if (error || !data) return;
+          const fresh = (data as ScamAlertPreview[]).map(homeAlert);
+          setRadarAlerts((old) => (sameSlugs(old, fresh) ? old : fresh));
         },
         () => {}
       );

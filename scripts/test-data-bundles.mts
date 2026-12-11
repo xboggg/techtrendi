@@ -3674,6 +3674,10 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /model\.bundles\.filter\(\(b\) => b\.price === 20 && isAllDay\(b\) && canWin\(b\)\)/.test(tape) && /model\.networkInfo\(best\.network\)/.test(tape) && !/model\.doc/.test(tape));
       check("homepage: every Rundown date is printed in Ghana time (no day mismatch between the baked page and the visitor's browser)",
         dateCalls.length === 4 && dateCalls.every((c) => c.includes('timeZone: "Africa/Accra"')), dateCalls.join(" | "));
+      check("homepage: a successful empty answer clears the baked scam alerts and Rundown lists (withdrawn items leave); only a failed request keeps them",
+        /if \(error \|\| !data\) return;\s*const fresh = \(data as ScamAlertPreview\[\]\)\.map\(homeAlert\);/.test(home) &&
+        (home.match(/if \(!error && data\) set(Rundown|Africa)Editions/g) ?? []).length === 2 &&
+        !/if \(data && data\[0\]\)/.test(home) && !/if \(data && data\.length > 0\) set(Rundown|Africa)Editions/.test(home));
     }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
