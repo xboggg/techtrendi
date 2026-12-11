@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useBundleData } from "@/hooks/useBundleData";
 import { scheduleShown } from "@/components/data-bundles/meta";
 import { hoursSince } from "@/components/data-bundles/shared";
+import { canWin, fmtMb, isAllDay } from "@/lib/dataBundles";
 import { eventPath, MON, parts, useTechEventsLive, useToday } from "@/data/techEvents";
 
 export interface TapeFacts {
@@ -25,18 +26,22 @@ function shortDay(iso: string): string {
   return p.d && p.m ? `${p.d} ${MON[p.m - 1]}` : "";
 }
 
-type BundleRow = { label: string; price: number; mb: number | null; kind: string; network: string };
-
 export default function HeroTapeFacts({ onChange }: { onChange: (facts: TapeFacts) => void }) {
   // Data prices: the same live prices the data prices page uses (latest check).
   const bundleData = useBundleData("ghana");
   const deal = useMemo(() => {
-    const list = ((bundleData?.model.doc as { bundles?: BundleRow[] } | undefined)?.bundles ?? []).filter(
-      (b) => b.price === 20 && b.mb && (b.kind === "anytime" || b.kind === "noexpiry")
-    );
-    // The highest-GB all-day GH₵20 bundle.
-    list.sort((a, b) => (b.mb ?? 0) - (a.mb ?? 0));
-    return list[0] ? `Best GH₵20 data: ${list[0].network} ${list[0].label}` : null;
+    const model = bundleData?.model;
+    if (!model) return null;
+    // The model's own bundles and the data prices page's own rules (Codex, PR #95): only an
+    // all-day bundle that the page itself would name a winner. Pending, conditional,
+    // unconfirmed, disputed or time-limited bundles are never advertised here.
+    const list = model.bundles.filter((b) => b.price === 20 && isAllDay(b) && canWin(b));
+    // The most data for GH₵20.
+    list.sort((a, b) => b.mb - a.mb || a.network.localeCompare(b.network) || a.name.localeCompare(b.name));
+    const best = list[0];
+    if (!best) return null;
+    const name = model.networkInfo(best.network)?.name ?? best.network;
+    return `Best GH₵20 data: ${name} ${best.label ?? fmtMb(best.mb)}`;
   }, [bundleData]);
 
   // "Checked every 3 hours" only while it is true: live answer, and no older than two checks

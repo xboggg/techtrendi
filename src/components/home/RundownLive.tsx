@@ -92,7 +92,7 @@ export function RundownLive({ editions, tabs }: { editions: RundownEdition[]; ta
 
   if (!today) return null;
   const when = new Date(today.created_at);
-  const dayLabel = when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const dayLabel = when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Accra" });
 
   return (
     <div
@@ -174,7 +174,7 @@ export function RundownLive({ editions, tabs }: { editions: RundownEdition[]; ta
                     style={{ "--d": `${400 + topics.length * 70 + i * 90}ms` } as React.CSSProperties}
                   >
                     <span className="text-emerald-300 shrink-0">
-                      {new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      {new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Accra" })}
                     </span>
                     <span className="text-white/40">·</span>
                     <span className="truncate">{cleanTitle(e.title)}</span>

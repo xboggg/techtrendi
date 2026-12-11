@@ -3664,6 +3664,17 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       /useLoaderData\(\) as HomeData \| null/.test(home) && /\{ index: true, element: <Index \/>, loader: homeLoader \}/.test(src("src/ssg/routes.tsx")) &&
       /const tryFetch = \(q: string\) => sbFetch\(q\)\.catch\(\(\) => \[\] as Row\[\]\);/.test(src("src/ssg/news-data.ts")) &&
       /<SponsoredCard className="py-8" \/>/.test(home) && /<Layout>/.test(home));
+    {
+      // Codex, PR #95: the gold strip's "Best GH₵20 data" obeys the data prices page's own winner
+      // rules, and the baked Rundown dates are in Ghana time so they match in every browser.
+      const tape = src("src/components/home/HeroTapeFacts.tsx");
+      const rl = src("src/components/home/RundownLive.tsx"), ar = src("src/components/home/AfricaRundownBox.tsx");
+      const dateCalls = [...rl.matchAll(/toLocaleDateString\([^)]*\)/g), ...ar.matchAll(/toLocaleDateString\([^)]*\)/g)].map((x) => x[0]);
+      check("homepage: the strip's best GH₵20 deal is an all-day bundle the data prices page would name a winner (isAllDay + canWin on model.bundles, network by name)",
+        /model\.bundles\.filter\(\(b\) => b\.price === 20 && isAllDay\(b\) && canWin\(b\)\)/.test(tape) && /model\.networkInfo\(best\.network\)/.test(tape) && !/model\.doc/.test(tape));
+      check("homepage: every Rundown date is printed in Ghana time (no day mismatch between the baked page and the visitor's browser)",
+        dateCalls.length === 4 && dateCalls.every((c) => c.includes('timeZone: "Africa/Accra"')), dateCalls.join(" | "));
+    }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&

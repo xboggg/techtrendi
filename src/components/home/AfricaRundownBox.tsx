@@ -26,8 +26,8 @@ function topicsFrom(html: string): string[] {
 }
 
 const dayLabel = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Accra" });
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Accra" });
 
 function Topics({ items, slug, num, text, pending }: { items: string[]; slug: string; num: string; text: string; pending: string }) {
   return (
