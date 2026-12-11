@@ -133,7 +133,7 @@ export default function AdminTicker() {
             <Megaphone className="w-6 h-6 text-primary" />
             <div>
               <h1 className="text-2xl font-bold">Ticker / Announcements</h1>
-              <p className="text-sm text-muted-foreground">The scrolling strip on the homepage. {activeCount} active item{activeCount !== 1 ? "s" : ""}.</p>
+              <p className="text-sm text-muted-foreground">{activeCount} active item{activeCount !== 1 ? "s" : ""}.</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -141,6 +141,10 @@ export default function AdminTicker() {
             <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add item</Button>
           </div>
         </div>
+        {/* The new homepage (Dec 2026) replaced this strip with the gold strip of live facts (Index.tsx). */}
+        <p role="note" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+          Not shown on the site any more: since the new homepage (December 2026), the gold strip there shows live facts instead. Changes here have no effect.
+        </p>
 
         {loading || !settings ? (
           <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>

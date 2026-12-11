@@ -38,7 +38,9 @@ function topicsFrom(html: string): string[] {
     .slice(0, MAX_TOPICS);
 }
 
-export function RundownLive({ editions }: { editions: RundownEdition[] }) {
+// `tabs` (optional, 9 Dec 2026): the World / Ghana & Africa switch from RundownTabs, shown at the
+// top of the box. Without it the box is exactly as before (the live homepage passes none).
+export function RundownLive({ editions, tabs }: { editions: RundownEdition[]; tabs?: React.ReactNode }) {
   const [today, ...earlier] = editions;
   const [topics, setTopics] = useState<string[]>([]);
   const [spot, setSpot] = useState(0);
@@ -75,11 +77,9 @@ export function RundownLive({ editions }: { editions: RundownEdition[] }) {
     return () => clearInterval(id);
   }, [shown, paused, topics.length]);
 
-  // Ticker: on computers the box is pinned to the news column's height, so the
-  // topic list may be taller than its space. Glide the list so the spotlit
-  // topic sits in the middle. Scrolls ONLY the list box (never the page —
-  // scrollIntoView would move the whole page). On phones the list is not
-  // clipped, so there is nothing to scroll and this does nothing.
+  // Ticker: since 10 Dec 2026 the box grows to fit its list (no scroll inside the page), so
+  // there is normally nothing to scroll and this does nothing. Kept as a safety net: if the
+  // list is ever clipped, it glides ONLY the list box (never the page) to the spotlit topic.
   const tickerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = tickerRef.current;
@@ -111,6 +111,7 @@ export function RundownLive({ editions }: { editions: RundownEdition[] }) {
         <div aria-hidden="true" className="rl-scan pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-emerald-300/10 to-transparent" />
 
         <div className="relative flex flex-col h-full">
+          {tabs && <div className="mb-4 shrink-0">{tabs}</div>}
           <div className="flex items-center gap-3">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
@@ -131,7 +132,7 @@ export function RundownLive({ editions }: { editions: RundownEdition[] }) {
             {cleanTitle(today.title)}
           </Link>
 
-          <div ref={tickerRef} className="rl-ticker relative mt-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+          <div ref={tickerRef} className="rl-ticker relative mt-4 lg:flex-1">
           <ol className="relative flex flex-col gap-0.5 lg:py-3" aria-label="Today's topics">
             {topics.length === 0
               ? [0, 1, 2, 3, 4].map((i) => <li key={i} className="h-6 my-0.5 rounded bg-white/5 animate-pulse" />)

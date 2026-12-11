@@ -947,6 +947,28 @@ body {
 .hero-layer { opacity: 0; transition: opacity 1.2s ease-in-out; background-image: var(--hero-img-phone, var(--hero-img)); }
 @media (min-width: 768px) { .hero-layer { background-image: var(--hero-img); } }
 .hero-layer.is-active { opacity: 1; }
+/* Homepage hero (new design, 10 Dec 2026): the gold strip of live facts and the scam-alert radar
+   (src/pages/Index.tsx). The strip pauses on hover/focus; with "reduce motion" nothing moves and
+   the strip can be scrolled by hand instead. */
+@keyframes hp-tape { to { transform: translateX(-50%); } }
+.hp-tape-run { display: flex; width: max-content; animation: hp-tape 45s linear infinite; }
+.hp-tape:hover .hp-tape-run, .hp-tape:focus-within .hp-tape-run { animation-play-state: paused; }
+@keyframes hp-sweep { to { transform: rotate(360deg); } }
+.hp-sweep { animation: hp-sweep 6s linear infinite; }
+/* The radar dots' pulse grows a ring with transform + opacity only (drawn by the graphics chip, not
+   repainted every frame); the dot's inline animation-delay staggers them. */
+@keyframes hp-ping { 0% { transform: scale(1); opacity: .75; } 70%, 100% { transform: scale(3.6); opacity: 0; } }
+.hp-ping { position: relative; }
+.hp-ping::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: rgba(248,113,113,.75); animation: hp-ping 2s infinite; animation-delay: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-tape-run, .hp-sweep, .hp-ping::after { animation: none; }
+  .hp-ping::after { opacity: 0; }
+  .hp-tape { overflow-x: auto; }
+}
+/* Homepage sections below the first screens: the browser skips drawing them until the reader scrolls
+   near (content-visibility), so the page is ready sooner on phones. 720px is only a first guess at
+   their height; the browser then remembers the real one (auto). */
+.home-lazy { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 /* Sheen sweep for primary CTAs (signature touch) */
 @keyframes ctaSheen { 0% { transform: translateX(-150%); } 60%,100% { transform: translateX(250%); } }
 .cta-sheen { position: relative; overflow: hidden; }

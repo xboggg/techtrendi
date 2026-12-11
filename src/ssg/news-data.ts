@@ -306,6 +306,34 @@ export async function scamAlertLoader({ params }: { params: { slug?: string } })
   return { alert: row, others };
 }
 
+// Homepage (new design, 10 Dec 2026): the newest scam alerts (the hero radar) and The Rundown
+// editions (the box beside the guides) are baked into the page, so they are in the first HTML and the
+// radar never starts on old placeholder alerts. A failed fetch here NEVER fails the build: the list is
+// then empty and the browser loads it after the page opens, as before.
+export interface HomeData {
+  alerts: { slug: string; title: string }[];
+  world: { id: string; title: string; slug: string; created_at: string }[];
+  africa: { id: string; title: string; slug: string; created_at: string }[];
+}
+
+export async function homeLoader(): Promise<HomeData | null> {
+  if (!import.meta.env.SSR) return null;
+  const tryFetch = (q: string) => sbFetch(q).catch(() => [] as Row[]);
+  const editions = (prefix: string) =>
+    tryFetch(`news?select=id,title,slug,created_at&is_published=eq.true&slug=like.${prefix}*&order=created_at.desc&limit=5`);
+  const [alerts, world, africa] = await Promise.all([
+    tryFetch("security_scam_alerts?select=slug,title&is_published=eq.true&is_active=eq.true&order=created_at.desc&limit=4"),
+    editions("the-rundown-"),
+    editions("africa-rundown-"),
+  ]);
+  const ok = (r: Row) => typeof r.slug === "string" && typeof r.title === "string";
+  return {
+    alerts: alerts.filter(ok).map((r) => ({ slug: r.slug as string, title: r.title as string })),
+    world: world.filter(ok) as unknown as HomeData["world"],
+    africa: africa.filter(ok) as unknown as HomeData["africa"],
+  };
+}
+
 // Same fix for /security — the "Scams going round in Ghana" hub fetched its
 // scam-alert cards, threat-level banner, and related articles entirely
 // client-side via three separate useEffect calls, so none of it existed in

@@ -3658,6 +3658,12 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       baked.length > 0 && hs.FALLBACK_HERO_SLIDES.length > 0 && /cleanHeroSlides\(bakedHeroSlides\)/.test(home) && /from\("hero_slides"\)/.test(home) &&
       /backgroundPosition: `\$\{s\.focus_x\}% \$\{s\.focus_y\}%`/.test(home) && !/HERO_IMAGES/.test(home) &&
       /\.hero-layer \{[^}]*var\(--hero-img-phone/.test(src("src/index.css")) && /@media \(min-width: 768px\) \{ \.hero-layer \{ background-image: var\(--hero-img\); \} \}/.test(src("src/index.css")));
+    check("homepage (new design, 10 Dec 2026): indexable at '/', same title, WebSite + Organization JSON-LD without the retired SearchAction, newest alerts and Rundowns baked in by homeLoader (a failed fetch never fails the build)",
+      /canonical="\/"/.test(home) && !/noindex/.test(home) && /title="Ghana's Tech News, Tools & Digital Insights"/.test(home) &&
+      /"@type": "WebSite"/.test(home) && /"@type": "Organization"/.test(home) && !/"SearchAction"/.test(home) &&
+      /useLoaderData\(\) as HomeData \| null/.test(home) && /\{ index: true, element: <Index \/>, loader: homeLoader \}/.test(src("src/ssg/routes.tsx")) &&
+      /const tryFetch = \(q: string\) => sbFetch\(q\)\.catch\(\(\) => \[\] as Row\[\]\);/.test(src("src/ssg/news-data.ts")) &&
+      /<SponsoredCard className="py-8" \/>/.test(home) && /<Layout>/.test(home));
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&

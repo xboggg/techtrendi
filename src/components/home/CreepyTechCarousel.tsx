@@ -51,11 +51,21 @@ const cyberCatColors: Record<string, string> = {
   "Everyday Safety Habits": "from-teal-500/20 to-teal-900/10 border-teal-500/20",
 };
 
-function CardItem({ post, colorMap, onClick }: { post: Post; colorMap: Record<string, string>; onClick: () => void }) {
+function CardItem({
+  post,
+  colorMap,
+  onClick,
+  className = "w-[300px] md:w-[320px]",
+}: {
+  post: Post;
+  colorMap: Record<string, string>;
+  onClick: () => void;
+  className?: string;
+}) {
   const colorClass = colorMap[post.category] || "from-zinc-700/20 to-zinc-900/10 border-zinc-700/20";
   return (
     <div
-      className="shrink-0 w-[300px] md:w-[320px] cursor-pointer"
+      className={cn("shrink-0 cursor-pointer", className)}
       onClick={onClick}
     >
       <div
@@ -75,6 +85,76 @@ function CardItem({ post, colorMap, onClick }: { post: Post; colorMap: Record<st
         <p className="text-zinc-400 text-sm leading-relaxed line-clamp-4">
           {plainTextExcerpt(post.content, 220)}
         </p>
+      </div>
+    </div>
+  );
+}
+
+// Phones: ONE full-width card at a time, no peek (owner's rule), swiped or moved with the arrows below.
+function PhoneRow({
+  posts,
+  colorMap,
+  onCardClick,
+}: {
+  posts: Post[];
+  colorMap: Record<string, string>;
+  onCardClick: (post: Post) => void;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const n = posts.length;
+
+  const goTo = (i: number) => {
+    const el = scrollerRef.current;
+    if (!el || n === 0) return;
+    const next = ((i % n) + n) % n;
+    el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+  };
+
+  const onScroll = () => {
+    const el = scrollerRef.current;
+    if (!el || el.clientWidth === 0) return;
+    setIndex(Math.min(n - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))));
+  };
+
+  return (
+    <div>
+      <div
+        ref={scrollerRef}
+        onScroll={onScroll}
+        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
+      >
+        {posts.map((post) => (
+          <CardItem
+            key={post.id}
+            post={post}
+            colorMap={colorMap}
+            onClick={() => onCardClick(post)}
+            className="w-full snap-start snap-always"
+          />
+        ))}
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-4">
+        <button
+          type="button"
+          onClick={() => goTo(index - 1)}
+          aria-label="Previous"
+          className="w-10 h-10 rounded-full bg-white/5 border border-white/20 flex items-center justify-center text-white hover:bg-white/10 transition-colors"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <span className="text-sm font-medium text-zinc-400 tabular-nums min-w-[4rem] text-center" aria-live="polite">
+          {index + 1} / {n}
+        </span>
+        <button
+          type="button"
+          onClick={() => goTo(index + 1)}
+          aria-label="Next"
+          className="w-10 h-10 rounded-full bg-white/5 border border-white/20 flex items-center justify-center text-white hover:bg-white/10 transition-colors"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
       </div>
     </div>
   );
@@ -146,13 +226,7 @@ function CarouselRow({
     if (!hintScroll || !trackRef.current) return;
 
     const track = trackRef.current;
-    const halfWidth = track.scrollWidth / 2;
-    halfWidthRef.current = halfWidth;
-
-    // Start right-scrolling from the halfway point so it scrolls into view
-    if (scrollDirection === "right") {
-      offsetRef.current = halfWidth;
-    }
+    let halfWidth = 0;
 
     const animate = () => {
       if (!pausedRef.current) {
@@ -175,6 +249,12 @@ function CarouselRow({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          // Measured here, not at mount: on phones this row is hidden, so it would measure 0.
+          halfWidth = track.scrollWidth / 2;
+          halfWidthRef.current = halfWidth;
+          if (halfWidth <= 0) return;
+          // Start right-scrolling from the halfway point so it scrolls into view
+          if (scrollDirection === "right") offsetRef.current = halfWidth;
           rafRef.current = requestAnimationFrame(animate);
           observer.disconnect();
         }
@@ -207,11 +287,16 @@ function CarouselRow({
     );
   }
 
-  // For infinite auto-scroll: render cards twice in a track, use translateX
+  // For infinite auto-scroll: render cards twice in a track, use translateX.
+  // Laptops/tablets only; phones get PhoneRow (one full-width card, no peek).
   return (
+    <>
+    <div className="md:hidden">
+      <PhoneRow posts={posts} colorMap={colorMap} onCardClick={onCardClick} />
+    </div>
     <div
       ref={containerRef}
-      className="relative overflow-hidden touch-pan-y"
+      className="hidden md:block relative overflow-hidden touch-pan-y"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -219,16 +304,20 @@ function CarouselRow({
     >
       {/* Arrow buttons — always visible */}
       <button
+        type="button"
+        aria-label="Previous"
         onClick={(e) => { e.stopPropagation(); manualScroll("left"); }}
         className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/70 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-black/90 transition-colors"
       >
-        <ChevronLeft className="w-5 h-5" />
+        <ChevronLeft className="w-5 h-5" aria-hidden="true" />
       </button>
       <button
+        type="button"
+        aria-label="Next"
         onClick={(e) => { e.stopPropagation(); manualScroll("right"); }}
         className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/70 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-black/90 transition-colors"
       >
-        <ChevronRight className="w-5 h-5" />
+        <ChevronRight className="w-5 h-5" aria-hidden="true" />
       </button>
 
       <div
@@ -241,6 +330,7 @@ function CarouselRow({
         ))}
       </div>
     </div>
+    </>
   );
 }
 
@@ -334,7 +424,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
               to="/creepy-tech"
               className="group inline-flex items-center gap-2 self-start sm:self-auto px-5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm font-medium text-white hover:bg-white/10 hover:border-white/30 transition-all"
             >
-              Explore all 50
+              See them all
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
