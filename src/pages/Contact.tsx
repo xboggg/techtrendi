@@ -409,7 +409,7 @@ export default function Contact() {
                   </svg>
                 </a>
                 <a
-                  href="https://whatsapp.com/channel/0029VbCB3R6H5JLt1aJYIT2d"
+                  href="https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-3 rounded-lg bg-muted hover:bg-primary hover:text-primary-foreground transition-colors"

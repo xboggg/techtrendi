@@ -12,7 +12,7 @@ import { MessageCircle } from "lucide-react";
 
 // Same channel used in Footer.tsx, Contact.tsx and NewsletterArchive.tsx.
 export const WHATSAPP_CHANNEL_URL =
-  "https://whatsapp.com/channel/0029VbCB3R6H5JLt1aJYIT2d";
+  "https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T";
 
 interface WhatsAppChannelCTAProps {
   className?: string;

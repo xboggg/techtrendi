@@ -3712,6 +3712,18 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         !/fonts\.googleapis\.com\/css2\?family=Inter/.test(src("src/index.css") + indexHtml) && !/fonts\.(googleapis|gstatic)\.com/.test(seoHead) && !/fonts\.(googleapis|gstatic)\.com/.test(indexHtml),
         `urls=${fontUrls.length} preloads=${preloads.join(",")}`);
     }
+    {
+      // 12 Dec 2026: the owner moved TechTrendi to a new WhatsApp channel. Every "join" link on the
+      // site must use it, and the old channel address must not come back.
+      const NEW_CHANNEL = "https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T", OLD_ID = "0029VbCB3R6H5JLt1aJYIT2d";
+      const linkFiles = ["src/components/article/WhatsAppChannelCTA.tsx", "src/components/layout/Footer.tsx", "src/pages/Contact.tsx", "src/pages/NewsletterArchive.tsx"];
+      const all = linkFiles.map(src).join("\n") + src("src/components/home/WhatsAppSection.tsx") + src("index.html");
+      const channelLinks = [...all.matchAll(/https:\/\/whatsapp\.com\/channel\/[A-Za-z0-9]+/g)].map((m) => m[0]);
+      check("WhatsApp channel: the article box, homepage section, footer, contact page and newsletter page all link to the new channel, and the old channel address is gone",
+        linkFiles.every((f) => src(f).includes(NEW_CHANNEL)) && /import \{ WHATSAPP_CHANNEL_URL \} from "@\/components\/article\/WhatsAppChannelCTA";/.test(src("src/components/home/WhatsAppSection.tsx")) &&
+        channelLinks.length >= 4 && channelLinks.every((u) => u === NEW_CHANNEL) && !all.includes(OLD_ID),
+        channelLinks.join(" "));
+    }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&
