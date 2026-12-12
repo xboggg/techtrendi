@@ -29,8 +29,8 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<NavKey | null>(null);
-  // Phone menu: which of the five rows is open (one at a time; all closed each time the menu opens).
-  const [phoneOpen, setPhoneOpen] = useState<NavKey | null>(null);
+  // Phone menu (owner, 12 Dec 2026, design Q04): which card shows above the floating bar.
+  const [phoneSel, setPhoneSel] = useState<NavKey | "account">("guides");
   const location = useLocation();
   const navigate = useNavigate();
   const { user, subscription, signOut } = useAuth();
@@ -45,9 +45,14 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Each time the phone menu opens it shows the section of the page you are on (Guides elsewhere),
+  // so there is always a card in view, not just a bar at the bottom of the screen.
   useEffect(() => {
-    if (!isMobileMenuOpen) setPhoneOpen(null);
-  }, [isMobileMenuOpen]);
+    if (!isMobileMenuOpen) return;
+    const path = location.pathname;
+    const here = SITE_NAV.find((i) => path === i.href || path.startsWith(i.href + "/"));
+    setPhoneSel(here ? here.key : "guides");
+  }, [isMobileMenuOpen, location.pathname]);
 
   // A new page closes any open menu.
   useEffect(() => {
@@ -241,72 +246,34 @@ export function Header() {
         </nav>
       </div>
 
-      {/* Phone/tablet menu (owner, 12 Dec 2026, board PhoneMenu1): the same five items as big rows, all
-          closed, so the whole menu fits one screen. Tapping a row opens its links underneath (one row at a
-          time); each section ends with a "See all ..." line (SiteMenus.tsx PhonePanel).
-          The height is set from the screen on purpose: the header's glass effect (backdrop-filter) makes
-          "fixed" children measure from the header itself, so inset/bottom-0 would give a 0px-high panel. */}
+      {/* Phone/tablet menu (owner, 12 Dec 2026, design Q04 "Floating bar + card"): the page stays in
+          view behind a light shade. A floating bar at the bottom holds the five sections and Sign in
+          (Account when signed in); the chosen section's links show in a card just above it. The card
+          scrolls on its own if a section is taller than the space left.
+          Both sit above the cookie bar while it shows (--cookie-bar-h, set by cookie-consent.tsx) and
+          above the phone's home bar (safe area). The height is set from the screen on purpose: the
+          header's glass effect (backdrop-filter) makes "fixed" children measure from the header itself,
+          so inset/bottom-0 would give a 0px-high panel. */}
       {isMobileMenuOpen && (
         <div className="xl:hidden fixed inset-x-0 top-16 md:top-20 z-40 h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)]">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
-          <div className="relative max-h-full overflow-y-auto overscroll-contain bg-background border-t border-border shadow-xl">
-            <div className="container max-w-2xl px-3 py-3">
-              <div className="rounded-2xl border border-border bg-card overflow-hidden">
-                {SITE_NAV.map((item) => {
-                  const open = phoneOpen === item.key;
-                  const look = PHONE_ROWS[item.key];
-                  return (
-                    <div key={item.key} className="border-b border-border last:border-b-0">
-                      <button
-                        type="button"
-                        onClick={() => setPhoneOpen(open ? null : item.key)}
-                        aria-expanded={open}
-                        aria-controls={open ? `phone-nav-${item.key}` : undefined}
-                        className="w-full flex items-center gap-3 min-h-[66px] px-3.5 py-2 text-left hover:bg-muted/50 transition-colors"
-                      >
-                        <span className={cn("w-[42px] h-[42px] shrink-0 rounded-xl flex items-center justify-center", look.tile)}>
-                          <item.icon className="w-[21px] h-[21px]" />
-                        </span>
-                        <span className="flex-1 min-w-0">
-                          <span className={cn("flex items-center gap-2 text-[17px] font-extrabold", isActive(item.href) ? "text-primary" : "text-foreground")}>
-                            {item.label}
-                            {item.isLive && (
-                              <span className="px-1.5 py-0.5 text-[10px] leading-none font-bold rounded-full bg-red-600 text-white">LIVE</span>
-                            )}
-                          </span>
-                          <span className="block mt-0.5 text-[13px] leading-snug text-muted-foreground">{look.line}</span>
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "w-[34px] h-[34px] shrink-0 rounded-full flex items-center justify-center transition-colors",
-                            open ? look.open : "bg-muted text-muted-foreground"
-                          )}
-                        >
-                          <ChevronDown className={cn("w-[18px] h-[18px] transition-transform", open && "rotate-180")} />
-                        </span>
-                      </button>
-                      {open && (
-                        <div id={`phone-nav-${item.key}`} className="pl-[69px] pr-3.5 pb-2">
-                          <PhonePanel navKey={item.key} onPick={() => setIsMobileMenuOpen(false)} />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="h-4" />
-
-              {/* Account */}
-              {user ? (
-                <div className="space-y-2 px-1 pb-2">
-                  <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-muted/40">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-sm">
+          <div className="absolute inset-0 bg-black/35" onClick={() => setIsMobileMenuOpen(false)} />
+          <div
+            className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2.5 px-2.5 pt-3"
+            style={{ paddingBottom: "calc(var(--cookie-bar-h, 0px) + max(12px, env(safe-area-inset-bottom, 0px)))" }}
+          >
+            <div
+              id="phone-nav-card"
+              key={phoneSel}
+              className="pointer-events-auto w-full max-w-lg mx-auto min-h-0 overflow-y-auto overscroll-contain rounded-[22px] border border-border bg-card shadow-2xl px-4 pt-3.5 pb-1.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+            >
+              {phoneSel === "account" && user ? (
+                <div className="space-y-2 pb-2">
+                  <div className="flex items-center gap-3 px-1 py-1.5">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-sm">
                       <span className="text-white text-sm font-semibold">{user.email?.charAt(0).toUpperCase()}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">{user.email}</p>
+                      <p className="text-sm font-semibold text-foreground truncate">{user.email}</p>
                       {subscription.subscribed && (
                         <p className="text-xs text-amber-500 font-medium flex items-center gap-1">
                           <Crown className="w-3 h-3" /> Premium
@@ -319,7 +286,7 @@ export function Header() {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-muted/50 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                        className="flex items-center justify-center gap-1.5 min-h-[46px] px-3 rounded-xl bg-muted/60 text-[15px] font-semibold text-foreground hover:bg-muted transition-colors"
                       >
                         <Shield className="w-4 h-4" />
                         Admin
@@ -328,7 +295,7 @@ export function Header() {
                     <Link
                       to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-muted/50 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                      className="flex items-center justify-center gap-1.5 min-h-[46px] px-3 rounded-xl bg-muted/60 text-[15px] font-semibold text-foreground hover:bg-muted transition-colors"
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       Dashboard
@@ -336,23 +303,79 @@ export function Header() {
                   </div>
                   <button
                     onClick={() => { handleSignOut(); setIsMobileMenuOpen(false); }}
-                    className="w-full px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors text-center"
+                    className="w-full min-h-[46px] px-3 rounded-xl text-[15px] text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors text-center"
                   >
                     Sign Out
                   </button>
                 </div>
               ) : (
-                <div className="px-1 pb-3">
-                  <Link
-                    to="/auth"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center h-12 rounded-2xl border-[1.5px] border-blue-600 text-blue-600 dark:border-amber-400 dark:text-amber-400 text-base font-extrabold hover:bg-muted transition-colors"
-                  >
-                    Sign in
-                  </Link>
-                </div>
+                SITE_NAV.filter((item) => item.key === phoneSel).map((item) => (
+                  <div key={item.key}>
+                    <p className={cn("flex items-center gap-2 text-lg font-extrabold leading-tight", isActive(item.href) ? "text-primary" : "text-foreground")}>
+                      {item.label}
+                      {item.isLive && (
+                        <span className="px-1.5 py-0.5 text-[10px] leading-none font-bold rounded-full bg-red-600 text-white">LIVE</span>
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{PHONE_ROWS[item.key].line}</p>
+                    <div className="mt-1">
+                      <PhonePanel navKey={item.key} onPick={() => setIsMobileMenuOpen(false)} />
+                    </div>
+                  </div>
+                ))
               )}
             </div>
+
+            <nav
+              aria-label="Menu"
+              className="pointer-events-auto shrink-0 w-full max-w-lg mx-auto flex gap-0.5 p-1.5 rounded-3xl border border-border bg-card shadow-2xl"
+            >
+              {SITE_NAV.map((item) => {
+                const on = phoneSel === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setPhoneSel(item.key)}
+                    aria-expanded={on}
+                    aria-controls={on ? "phone-nav-card" : undefined}
+                    className={cn(
+                      "flex-1 min-w-0 flex flex-col items-center justify-center gap-1 min-h-[58px] px-0.5 py-1.5 rounded-2xl transition-colors",
+                      on ? PHONE_ROWS[item.key].tile : "text-muted-foreground hover:bg-muted/60"
+                    )}
+                  >
+                    <item.icon className="w-[21px] h-[21px] shrink-0" />
+                    <span className={cn("text-[10px] leading-[1.1] font-extrabold text-center", !on && "text-foreground/75")}>{item.label}</span>
+                  </button>
+                );
+              })}
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => setPhoneSel("account")}
+                  aria-expanded={phoneSel === "account"}
+                  aria-controls={phoneSel === "account" ? "phone-nav-card" : undefined}
+                  className={cn(
+                    "flex-1 min-w-0 flex flex-col items-center justify-center gap-1 min-h-[58px] px-0.5 py-1.5 rounded-2xl transition-colors",
+                    phoneSel === "account" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/60"
+                  )}
+                >
+                  <span className="w-[22px] h-[22px] shrink-0 rounded-full bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center text-white text-[11px] font-bold">
+                    {user.email?.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="text-[10px] leading-[1.1] font-extrabold text-center">Account</span>
+                </button>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 min-h-[58px] px-0.5 py-1.5 rounded-2xl text-blue-600 dark:text-amber-400 hover:bg-muted/60 transition-colors"
+                >
+                  <User className="w-[21px] h-[21px] shrink-0" />
+                  <span className="text-[10px] leading-[1.1] font-extrabold text-center">Sign in</span>
+                </Link>
+              )}
+            </nav>
           </div>
         </div>
       )}
