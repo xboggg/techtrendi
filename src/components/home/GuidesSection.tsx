@@ -8,11 +8,14 @@
 //
 // Tech first: the big picture is the newest guide that is NOT a money/how-to post, and the two medium
 // ones hold at most one money/how-to post, so the top of the page reads as "tech", not "finance".
+// Stars first (12 Dec 2026): guides ticked "Feature on Homepage" in admin take the picture spots
+// before that rule. The order lives in src/lib/orderGuides.ts.
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RundownEdition } from "@/components/home/RundownLive";
 import { RundownTabs } from "@/components/home/RundownTabs";
+import { orderGuides } from "@/lib/orderGuides";
 
 export interface GuideCard {
   id: string;
@@ -22,6 +25,8 @@ export interface GuideCard {
   category: string;
   cover_image: string | null;
   read_time_minutes: number | string | null;
+  /** Ticked "Feature on Homepage" in admin. */
+  is_featured?: boolean;
 }
 
 // Badge colours per real guide category. Small white words need a deep enough colour to read (WCAG AA):
@@ -40,29 +45,6 @@ const CATEGORY_COLOURS: Record<string, string> = {
   Gaming: "bg-pink-600",
   "Green Tech": "bg-emerald-700",
 };
-
-// Categories that make the homepage look like a money site when they lead.
-const MONEY_OR_HOWTO = new Set(["Smart Income", "How-To"]);
-
-function orderGuides<T extends GuideCard>(list: T[]): T[] {
-  if (list.length === 0) return [];
-  const leadIdx = list.findIndex((g) => !MONEY_OR_HOWTO.has(g.category));
-  const lead = list[leadIdx < 0 ? 0 : leadIdx];
-  const rest = list.filter((g) => g !== lead);
-  // The two medium pictures: at most one money/how-to guide.
-  const medium: T[] = [];
-  let moneyTaken = false;
-  for (const g of rest) {
-    if (medium.length === 2) break;
-    if (MONEY_OR_HOWTO.has(g.category)) {
-      if (moneyTaken) continue;
-      moneyTaken = true;
-    }
-    medium.push(g);
-  }
-  const others = rest.filter((g) => !medium.includes(g));
-  return [lead, ...medium, ...others];
-}
 
 function readTime(g: GuideCard) {
   const n = Number(g.read_time_minutes);
