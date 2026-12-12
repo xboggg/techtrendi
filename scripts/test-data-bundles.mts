@@ -21,6 +21,7 @@ import {
 } from "../src/lib/dataBundles";
 import { validateDataset, compareToBaseline, contentKey, compareBundles, isStrictlyNewer, captureTime, MAX_NETWORK_DROP, VOLATILE_FIELDS, REQUIRED_MB_PER_GB } from "../src/lib/dataBundleSchema.js";
 import { resolveSnapshot } from "../src/lib/bundleSnapshot";
+import { orderGuides } from "../src/lib/orderGuides";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DATA_FILE = join(ROOT, "src/data/ghanaDataBundles.json");
@@ -3750,6 +3751,32 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /<span className="md:hidden">Data &amp; Deals, Online Safety, Tools, Guides and Jobs, made for Ghana\.<\/span>/.test(home) &&
         /<span className="hidden md:inline">\s*Live Ghana data deals, instant scam checks/.test(home) && /text-\[2\.5rem\] sm:text-6xl/.test(home) &&
         home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
+    }
+    {
+      // 12 Dec 2026 (owner): the Rundown tab you are not reading glows until a tab is tapped, and the
+      // admin star "Feature on Homepage" now really puts a guide in the homepage's 3 picture spots.
+      const tabs = src("src/components/home/RundownTabs.tsx"), css = src("src/index.css");
+      check("Rundown tabs: only the tab you are NOT reading glows (rt-nudge), only until a tab is tapped; slow 2.6 s glow, a still outline under reduced motion",
+        /nudge && !on && "rt-nudge"/.test(tabs) && /nudge=\{chosen === null\}/.test(tabs) &&
+        /\.rt-nudge \{ animation: rt-nudge 2\.6s ease-in-out infinite; \}/.test(css) &&
+        /@media \(prefers-reduced-motion: reduce\) \{\s*\.rt-nudge \{ animation: none; box-shadow: inset 0 0 0 1px/.test(css));
+      const g = (id: string, category: string, is_featured = false) => ({ id, category, is_featured });
+      const ids = (l: { id: string }[]) => l.map((x) => x.id).join();
+      const newest = [g("m1", "Smart Income"), g("t1", "Phones"), g("m2", "How-To"), g("t2", "Security"), g("t3", "AI Tech"), g("t4", "Gaming")];
+      check("guides: no stars -> exactly the old order (newest non-money guide leads, at most one money/how-to picture)",
+        ids(orderGuides(newest)) === "t1,m1,t2,m2,t3,t4", ids(orderGuides(newest)));
+      const starredOld = [...newest, g("s1", "Health Tech", true), g("s2", "Smart Income", true)];
+      check("guides: starred guides take the picture spots first (newest star first, even money ones), the rest fill from the newest with no second money picture, headlines stay newest-first",
+        ids(orderGuides(starredOld)) === "s1,s2,t1,m1,m2,t2,t3,t4", ids(orderGuides(starredOld)));
+      const fourStars = [g("a", "Phones", true), g("b", "Phones", true), g("c", "Phones", true), g("d", "Phones", true), g("e", "Phones")];
+      check("guides: at most 3 stars take picture spots; a 4th star is an ordinary headline in date order",
+        ids(orderGuides(fourStars)) === "a,b,c,d,e", ids(orderGuides(fourStars)));
+      const idx = src("src/pages/Index.tsx"), bake = src("scripts/fetch-featured-guides.mjs");
+      check("guides: the page and the build both read up to 3 published starred guides, add them AFTER the newest (so the newest guide stays first), and the section uses orderGuides",
+        /\.eq\("is_published", true\)\.eq\("is_featured", true\)\.order\("created_at", \{ ascending: false \}\)\.limit\(3\)/.test(idx) &&
+        /setFeaturedGuides\(\[\.\.\.marked, \.\.\.stars\.filter/.test(idx) && /get\("is_featured=eq\.true&limit=3"\)/.test(bake) &&
+        /const rows = \[\.\.\.list, \.\.\.stars\.filter/.test(bake) && /finally\(\(\) => process\.exit\(0\)\)/.test(bake) &&
+        /const ordered = orderGuides\(guides\)\.slice\(0, 9\);/.test(src("src/components/home/GuidesSection.tsx")));
     }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&

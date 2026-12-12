@@ -50,6 +50,8 @@ interface FeaturedGuide {
   read_time_minutes: number | null;
   updated_at?: string | null;
   created_at?: string | null;
+  /** Starred in admin ("Feature on Homepage"): takes one of the 3 picture spots. */
+  is_featured?: boolean;
 }
 
 // Homepage only (owner's choice, 5 Dec 2026): scams that use a politician's name stay on the
@@ -365,19 +367,27 @@ export default function Index() {
         () => {}
       );
 
-    // Newest published guides (the build copy shows first).
-    supabase
-      .from("articles")
-      .select("id,title,slug,excerpt,category,cover_image,read_time_minutes,updated_at,created_at")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false })
-      .limit(12)
-      .then(
-        ({ data }) => {
-          if (data && data.length > 0) setFeaturedGuides(data as FeaturedGuide[]);
-        },
-        () => {}
-      );
+    // Newest published guides (the build copy shows first), plus up to 3 guides starred in admin
+    // ("Feature on Homepage", owner 12 Dec 2026): the stars take the 3 picture spots (GuidesSection).
+    // The list stays newest-first; stars that are not among the newest are added at the END, so
+    // featuredGuides[0] is still the newest guide (the WhatsApp phone picture uses it).
+    const GUIDE_COLS = "id,title,slug,excerpt,category,cover_image,read_time_minutes,updated_at,created_at,is_featured";
+    Promise.all([
+      supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).order("created_at", { ascending: false }).limit(12),
+      supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).eq("is_featured", true).order("created_at", { ascending: false }).limit(3),
+    ]).then(
+      ([newest, starred]) => {
+        const list = (newest.data ?? []) as FeaturedGuide[];
+        if (list.length === 0) return;
+        // If the star lookup fails, show the newest guides only (no stars) rather than nothing.
+        const stars = starred.error ? [] : ((starred.data ?? []) as FeaturedGuide[]);
+        const starIds = new Set(stars.map((g) => g.id));
+        const marked = list.map((g) => ({ ...g, is_featured: starIds.has(g.id) }));
+        const shown = new Set(list.map((g) => g.id));
+        setFeaturedGuides([...marked, ...stars.filter((g) => !shown.has(g.id)).map((g) => ({ ...g, is_featured: true }))]);
+      },
+      () => {}
+    );
 
     // Newest scam alerts (the same filter as /security: published and still active).
     supabase
