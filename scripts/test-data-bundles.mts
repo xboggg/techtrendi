@@ -3779,26 +3779,41 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /const ordered = orderGuides\(guides\)\.slice\(0, 9\);/.test(src("src/components/home/GuidesSection.tsx")));
     }
     {
-      // 12 Dec 2026 (owner, board PhoneMenu1): the phone menu opened with every section spread out
-      // (about two screens long). Now 5 closed rows fit one screen; tap a row to open its links.
+      // 12 Dec 2026 (owner, board PhoneMenu1 -> #104): the phone menu used to open with every section
+      // spread out. Then (owner, board PhoneMenu6, design Q04 "Floating bar + card"): the menu must not
+      // cover the whole phone. A floating bar at the bottom holds the five sections and Sign in; the
+      // chosen section's links show in a card above it; the page stays in view behind a light shade.
       const hdr = src("src/components/layout/Header.tsx"), menus = src("src/components/layout/SiteMenus.tsx");
-      check("phone menu: every row starts closed, opens one at a time, and all close again when the menu shuts",
-        /const \[phoneOpen, setPhoneOpen\] = useState<NavKey \| null>\(null\);/.test(hdr) &&
-        /if \(!isMobileMenuOpen\) setPhoneOpen\(null\);/.test(hdr) &&
-        /onClick=\{\(\) => setPhoneOpen\(open \? null : item\.key\)\}/.test(hdr) &&
-        /aria-expanded=\{open\}/.test(hdr) && /aria-controls=\{open \? `phone-nav-\$\{item\.key\}` : undefined\}/.test(hdr) &&
-        /\{open && \(\s*<div id=\{`phone-nav-\$\{item\.key\}`\}/.test(hdr) &&
-        /<PhonePanel navKey=\{item\.key\} onPick=\{\(\) => setIsMobileMenuOpen\(false\)\} \/>/.test(hdr));
-      check("phone menu: each closed row shows its icon, name and one plain line (the site's real names, \"Is it a scam?\")",
+      check("phone menu (Q04): a floating bar at the bottom with the five sections (one chosen at a time) and a card above it with that section's links",
+        /const \[phoneSel, setPhoneSel\] = useState<NavKey \| "account">\("guides"\);/.test(hdr) &&
+        /<nav\s+aria-label="Menu"/.test(hdr) && /onClick=\{\(\) => setPhoneSel\(item\.key\)\}/.test(hdr) &&
+        /aria-expanded=\{on\}/.test(hdr) && /aria-controls=\{on \? "phone-nav-card" : undefined\}/.test(hdr) &&
+        /id="phone-nav-card"/.test(hdr) && /SITE_NAV\.filter\(\(item\) => item\.key === phoneSel\)/.test(hdr) &&
+        /<PhonePanel navKey=\{item\.key\} onPick=\{\(\) => setIsMobileMenuOpen\(false\)\} \/>/.test(hdr) &&
+        hdr.indexOf('id="phone-nav-card"') < hdr.indexOf('aria-label="Menu"') && !/phoneOpen/.test(hdr));
+      check("phone menu (Q04): it opens on the section of the page you are on (Guides elsewhere), so a card is always in view",
+        /const here = SITE_NAV\.find\(\(i\) => path === i\.href \|\| path\.startsWith\(i\.href \+ "\/"\)\);/.test(hdr) &&
+        /setPhoneSel\(here \? here\.key : "guides"\);/.test(hdr));
+      check("phone menu (Q04): the page stays visible (light shade, no blur, no full-screen panel); tapping the shade closes it; the card scrolls on its own if a section is tall",
+        /<div className="absolute inset-0 bg-black\/35" onClick=\{\(\) => setIsMobileMenuOpen\(false\)\} \/>/.test(hdr) &&
+        !/bg-black\/40 backdrop-blur-sm/.test(hdr) && !/relative max-h-full overflow-y-auto overscroll-contain bg-background/.test(hdr) &&
+        /pointer-events-none absolute inset-0 flex flex-col justify-end/.test(hdr) && /min-h-0 overflow-y-auto overscroll-contain rounded-\[22px\]/.test(hdr));
+      check("phone menu (Q04): the bar and card sit above the cookie bar while it shows and above the phone's home bar",
+        /paddingBottom: "calc\(var\(--cookie-bar-h, 0px\) \+ max\(12px, env\(safe-area-inset-bottom, 0px\)\)\)"/.test(hdr) &&
+        /root\.style\.setProperty\('--cookie-bar-h'/.test(src("src/components/ui/cookie-consent.tsx")));
+      check("phone menu (Q04): 'Sign in' is the last place on the bar (goes to /auth); signed in, 'Account' shows the email, Admin, Dashboard and Sign Out in the card",
+        /to="\/auth"\s+onClick=\{\(\) => setIsMobileMenuOpen\(false\)\}[\s\S]{0,400}>Sign in<\/span>/.test(hdr) &&
+        /onClick=\{\(\) => setPhoneSel\("account"\)\}/.test(hdr) && />Account<\/span>/.test(hdr) &&
+        /phoneSel === "account" && user \?/.test(hdr) && /to="\/dashboard"/.test(hdr) && />\s*Sign Out\s*</.test(hdr));
+      check("phone menu: each section's card shows its one plain line (the site's real names, \"Is it a scam?\")",
         /line: "Plain-words help with money, work, AI and phones"/.test(menus) && /line: "Scam alerts and how to stay safe"/.test(menus) &&
         /line: `\$\{allTools\.length\} free tools, no sign-up`/.test(menus) && /line: "Compare MTN, Telecel and AT bundles"/.test(menus) &&
-        /line: "Jobs open to people in Ghana and Nigeria"/.test(menus) && /\{look\.line\}/.test(hdr) &&
+        /line: "Jobs open to people in Ghana and Nigeria"/.test(menus) && /\{PHONE_ROWS\[item\.key\]\.line\}/.test(hdr) &&
         />\s*Is it a scam\?\s*</.test(menus) && !/Check a message/.test(menus + hdr));
-      check("phone menu: Online Safety now has links (scam checker, scam alerts) and every section ends with a 'See all' line",
+      check("phone menu: Online Safety has links (scam checker, scam alerts) and every section ends with a 'See all' line",
         /<Link to="\/tools\/ghana-scam-checker" onClick=\{onPick\}/.test(menus) && /<Link to="\/scam-alerts" onClick=\{onPick\}/.test(menus) &&
         ["/blog", "/security", "/tools", "/data-bundles/ghana", "/careers"].every((to) => menus.includes(`<PhoneSeeAll to="${to}" onPick={onPick}>`)));
-      check("phone menu: one blue/gold outlined 'Sign in' button (no black buttons); the jobs country switch is shared with the desktop menu",
-        /border-\[1\.5px\] border-blue-600 text-blue-600 dark:border-amber-400 dark:text-amber-400/.test(hdr) && />\s*Sign in\s*</.test(hdr) &&
+      check("phone menu: the jobs country switch is shared with the desktop menu",
         !/phone\?: boolean/.test(menus) && !/function DataDealsPhone/.test(menus) &&
         (menus.match(/<CountrySwitch country=\{country\} pick=\{pick\} \/>/g) ?? []).length === 2);
     }
