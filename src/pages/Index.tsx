@@ -183,9 +183,10 @@ function useFloatsOutOfTheWay() {
 // Scam radar (design 25): rings + slow sweep + up to 4 live alerts, each a link.
 function ScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; className?: string }) {
   // Spread round the whole circle like design 25: upper-left, right of centre, lower-left,
-  // bottom-middle. Numbers are % of the radar box.
+  // bottom-middle. Numbers are % of the radar box. Every dot sits inside the outer ring
+  // (the first one used to be at left 2%, just outside it; owner, 12 Dec 2026).
   const spots = [
-    { left: 2, top: 22 },
+    { left: 14, top: 24 },
     { left: 44, top: 43 },
     { left: 7, top: 65 },
     { left: 33, top: 86 },
@@ -215,6 +216,54 @@ function ScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; classNam
             <span className="hp-ping w-3 h-3 rounded-full bg-rose-400 flex-none" style={{ animationDelay: `${-i * 0.5}s` }} />
             <span className="min-w-0 max-w-[14rem] md:max-w-[16rem] rounded-lg border border-white/15 bg-slate-900/60 px-2.5 py-1.5 text-xs md:text-sm font-semibold leading-snug text-white hover:bg-slate-800/80">
               {/* Up to 3 short lines so long alerts aren't cut. */}
+              <span className="line-clamp-3">{a.title}</span>
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+// Phones only (owner's pick "R01", 12 Dec 2026): the same radar, centred and 300px wide, with the
+// 3 newest alerts. Each dot sits well inside the rings and its box opens away from the edge
+// (right, left, right). Spots are px from the radar's centre, so the dots stay inside on any phone width.
+const PHONE_SPOTS = [
+  { dx: -100, dy: -84, side: "right" },
+  { dx: 95, dy: 0, side: "left" },
+  { dx: -75, dy: 88, side: "right" },
+] as const;
+
+function PhoneScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; className?: string }) {
+  return (
+    <div className={cn("relative h-[268px] -mx-6 overflow-hidden", className)}>
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 w-[300px] h-[300px] -ml-[150px] -mt-[150px] rounded-full"
+        style={{ background: "repeating-radial-gradient(circle closest-side, transparent 0 24.4%, rgba(248,113,113,0.3) 24.4% 25%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="hp-sweep absolute left-1/2 top-1/2 w-[300px] h-[300px] -ml-[150px] -mt-[150px] rounded-full"
+        style={{ background: "conic-gradient(from 0deg, rgba(248,113,113,0.42), rgba(248,113,113,0) 70deg)" }}
+      />
+      {alerts.slice(0, 3).map((a, i) => {
+        const spot = PHONE_SPOTS[i];
+        // The dot's centre is at (50% + dx, 50% + dy); the dot is 12px, so its edge is 6px from the centre.
+        const pos: React.CSSProperties =
+          spot.side === "right"
+            ? { left: `calc(50% + ${spot.dx - 6}px)` }
+            : { right: `calc(50% - ${spot.dx + 6}px)`, flexDirection: "row-reverse" };
+        return (
+          <Link
+            key={a.slug}
+            to={`/scam-alerts/${a.slug}`}
+            title={a.title}
+            className="absolute flex items-center gap-2 -translate-y-1/2"
+            style={{ ...pos, top: `calc(50% + ${spot.dy}px)` }}
+          >
+            <span className="hp-ping w-3 h-3 rounded-full bg-rose-400 flex-none" style={{ animationDelay: `${-i * 0.5}s` }} />
+            <span className="w-[200px] rounded-lg border border-white/15 bg-slate-900/70 px-2.5 py-1.5 text-[12.5px] font-bold leading-snug text-white">
               <span className="line-clamp-3">{a.title}</span>
             </span>
           </Link>
@@ -394,7 +443,10 @@ export default function Index() {
           over-hero look), so the hero starts under the header's height. */}
       {/* No overflow-hidden on the section: the tool search's results list may hang below the hero on short
           laptop screens (it showed cut off at 1280x720). The pictures clip themselves in their own box. */}
-      <section className="relative bg-slate-950 text-white border-b border-white/10 flex flex-col pt-16 md:pt-20 lg:min-h-[min(100svh,780px)]">
+      {/* Phones (owner, 12 Dec 2026): the hero fills the first screen and the gold strip sits on its bottom
+          edge (max-md:min-h-[100svh] + the strip last in this flex column). On a very short phone the
+          content is taller than the screen and the strip simply follows it, never covering it. */}
+      <section className="relative bg-slate-950 text-white border-b border-white/10 flex flex-col pt-16 md:pt-20 max-md:min-h-[100svh] lg:min-h-[min(100svh,780px)]">
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden opacity-55">
           {heroSlides.map((s, i) => (
             <div
@@ -416,15 +468,19 @@ export default function Index() {
           style={{ background: "linear-gradient(105deg, rgba(2,6,23,0.95) 0%, rgba(2,6,23,0.84) 48%, rgba(2,6,23,0.52) 100%)" }}
         />
 
-        <div className="container relative z-20 flex-1 flex items-center py-8 lg:py-10">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="container relative z-20 flex-1 flex items-start md:items-center pt-4 pb-2 md:py-8 lg:py-10">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 items-center">
             <div className="lg:col-span-7">
-              <h1 className="text-5xl sm:text-6xl xl:text-[5rem] font-black tracking-[-0.03em] leading-[0.95] mb-4">
+              <h1 className="text-[2.5rem] sm:text-6xl xl:text-[5rem] font-black tracking-[-0.03em] leading-[0.98] sm:leading-[0.95] mb-3 md:mb-4">
                 What&apos;s trending <span className="block text-amber-400">in tech.</span>
               </h1>
-              <p className="text-sm md:text-base text-white/80 max-w-xl mb-5 leading-relaxed">
-                Live Ghana data deals, instant scam checks, GRA tax &amp; ECG estimators, tech, AI &amp; fintech guides, and
-                remote jobs.
+              {/* Phones get one short line with the menu's own names; bigger screens keep the long line. */}
+              <p className="text-sm md:text-base text-white/80 max-w-xl mb-3 md:mb-5 leading-relaxed">
+                <span className="md:hidden">Data &amp; Deals, Online Safety, Tools, Guides and Jobs, made for Ghana.</span>
+                <span className="hidden md:inline">
+                  Live Ghana data deals, instant scam checks, GRA tax &amp; ECG estimators, tech, AI &amp; fintech guides, and
+                  remote jobs.
+                </span>
               </p>
               <HeroToolSearch />
             </div>
@@ -443,7 +499,8 @@ export default function Index() {
                   See all alerts <ArrowRight className="w-3 h-3" aria-hidden="true" />
                 </Link>
               </div>
-              <ScamRadar alerts={radarAlerts} className="max-w-[300px] sm:max-w-[400px] xl:max-w-[440px]" />
+              <PhoneScamRadar alerts={radarAlerts} className="md:hidden" />
+              <ScamRadar alerts={radarAlerts} className="hidden md:block max-w-[400px] xl:max-w-[440px]" />
             </div>
           </div>
         </div>
@@ -455,7 +512,7 @@ export default function Index() {
         )}
         {/* Gold strip at the foot of the hero: slides slowly by itself, can be pushed by finger or mouse,
             then slides on again 3 s later; every item is a normal link (HeroTape.tsx, CSS .hp-tape). */}
-        <div className="relative z-10 mt-4">
+        <div className="relative z-10 mt-2 md:mt-4">
           <HeroTape items={tapeItems} />
         </div>
       </section>
