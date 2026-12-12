@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown, User, LogOut, Crown, Shield, LayoutDashboard, ArrowRight } from "lucide-react";
+import { Menu, X, ChevronDown, User, LogOut, Crown, Shield, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { SearchButton } from "@/components/ui/search-modal";
 import { ThemeToggleSimple as ThemeToggle } from "@/components/ui/theme-toggle";
-import { DesktopMenu, PhoneMenu, SITE_NAV, type NavKey } from "@/components/layout/SiteMenus";
+import { DesktopMenu, PHONE_ROWS, PhonePanel, SITE_NAV, type NavKey } from "@/components/layout/SiteMenus";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -29,6 +29,8 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<NavKey | null>(null);
+  // Phone menu: which of the five rows is open (one at a time; all closed each time the menu opens).
+  const [phoneOpen, setPhoneOpen] = useState<NavKey | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, subscription, signOut } = useAuth();
@@ -42,6 +44,10 @@ export function Header() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) setPhoneOpen(null);
+  }, [isMobileMenuOpen]);
 
   // A new page closes any open menu.
   useEffect(() => {
@@ -235,38 +241,62 @@ export function Header() {
         </nav>
       </div>
 
-      {/* Phone/tablet menu: the same five items, each with the phone version of its dropdown under it.
+      {/* Phone/tablet menu (owner, 12 Dec 2026, board PhoneMenu1): the same five items as big rows, all
+          closed, so the whole menu fits one screen. Tapping a row opens its links underneath (one row at a
+          time); each section ends with a "See all ..." line (SiteMenus.tsx PhonePanel).
           The height is set from the screen on purpose: the header's glass effect (backdrop-filter) makes
           "fixed" children measure from the header itself, so inset/bottom-0 would give a 0px-high panel. */}
       {isMobileMenuOpen && (
         <div className="xl:hidden fixed inset-x-0 top-16 md:top-20 z-40 h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)]">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
           <div className="relative max-h-full overflow-y-auto overscroll-contain bg-background border-t border-border shadow-xl">
-            <div className="container max-w-2xl py-3 space-y-1">
-              {SITE_NAV.map((item) => (
-                <div key={item.key}>
-                  <Link
-                    to={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold hover:bg-muted",
-                      isActive(item.href) ? "text-primary" : "text-foreground"
-                    )}
-                  >
-                    <span className="flex items-center gap-2">
-                      <item.icon className="w-4 h-4 text-amber-500" />
-                      {item.label}
-                      {item.isLive && (
-                        <span className="px-1.5 py-0.5 text-[9px] leading-none font-bold rounded-full bg-red-500 text-white">LIVE</span>
+            <div className="container max-w-2xl px-3 py-3">
+              <div className="rounded-2xl border border-border bg-card overflow-hidden">
+                {SITE_NAV.map((item) => {
+                  const open = phoneOpen === item.key;
+                  const look = PHONE_ROWS[item.key];
+                  return (
+                    <div key={item.key} className="border-b border-border last:border-b-0">
+                      <button
+                        type="button"
+                        onClick={() => setPhoneOpen(open ? null : item.key)}
+                        aria-expanded={open}
+                        aria-controls={open ? `phone-nav-${item.key}` : undefined}
+                        className="w-full flex items-center gap-3 min-h-[66px] px-3.5 py-2 text-left hover:bg-muted/50 transition-colors"
+                      >
+                        <span className={cn("w-[42px] h-[42px] shrink-0 rounded-xl flex items-center justify-center", look.tile)}>
+                          <item.icon className="w-[21px] h-[21px]" />
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className={cn("flex items-center gap-2 text-[17px] font-extrabold", isActive(item.href) ? "text-primary" : "text-foreground")}>
+                            {item.label}
+                            {item.isLive && (
+                              <span className="px-1.5 py-0.5 text-[10px] leading-none font-bold rounded-full bg-red-600 text-white">LIVE</span>
+                            )}
+                          </span>
+                          <span className="block mt-0.5 text-[13px] leading-snug text-muted-foreground">{look.line}</span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "w-[34px] h-[34px] shrink-0 rounded-full flex items-center justify-center transition-colors",
+                            open ? look.open : "bg-muted text-muted-foreground"
+                          )}
+                        >
+                          <ChevronDown className={cn("w-[18px] h-[18px] transition-transform", open && "rotate-180")} />
+                        </span>
+                      </button>
+                      {open && (
+                        <div id={`phone-nav-${item.key}`} className="pl-[69px] pr-3.5 pb-2">
+                          <PhonePanel navKey={item.key} onPick={() => setIsMobileMenuOpen(false)} />
+                        </div>
                       )}
-                    </span>
-                    <ArrowRight className="w-4 h-4 opacity-50" />
-                  </Link>
-                  {item.hasMenu && <PhoneMenu navKey={item.key} onPick={() => setIsMobileMenuOpen(false)} />}
-                </div>
-              ))}
+                    </div>
+                  );
+                })}
+              </div>
 
-              <div className="h-px bg-border my-2" />
+              <div className="h-4" />
 
               {/* Account */}
               {user ? (
@@ -316,9 +346,9 @@ export function Header() {
                   <Link
                     to="/auth"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center px-3 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                    className="flex items-center justify-center h-12 rounded-2xl border-[1.5px] border-blue-600 text-blue-600 dark:border-amber-400 dark:text-amber-400 text-base font-extrabold hover:bg-muted transition-colors"
                   >
-                    Sign In
+                    Sign in
                   </Link>
                 </div>
               )}
