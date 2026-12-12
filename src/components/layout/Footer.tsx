@@ -44,7 +44,7 @@ const socialLinks = [
   { icon: FacebookIcon, href: "https://facebook.com/techtrendi", label: "Facebook", brand: "#1877F2" },
   { icon: XIcon, href: "https://twitter.com/techtrendi", label: "X (Twitter)", brand: "#000000" },
   { icon: InstagramIcon, href: "https://instagram.com/techtrendi", label: "Instagram", brand: "linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)" },
-  { icon: WhatsAppIcon, href: "https://whatsapp.com/channel/0029VbCB3R6H5JLt1aJYIT2d", label: "WhatsApp", brand: "#25D366" },
+  { icon: WhatsAppIcon, href: "https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T", label: "WhatsApp", brand: "#25D366" },
   { icon: TikTokIcon, href: "https://tiktok.com/@tech.trendi", label: "TikTok", brand: "linear-gradient(135deg,#25F4EE,#000000 45%,#FE2C55)" },
 ];
 

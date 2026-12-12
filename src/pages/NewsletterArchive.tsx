@@ -83,7 +83,7 @@ export default function NewsletterArchive() {
             <Link to="/blog" className="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-full text-sm hover:border-primary hover:text-primary transition-all">
               <Mail className="w-3.5 h-3.5" /> Blog Articles
             </Link>
-            <a href="https://whatsapp.com/channel/0029VbCB3R6H5JLt1aJYIT2d" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-full text-sm hover:border-primary hover:text-primary transition-all">
+            <a href="https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-full text-sm hover:border-primary hover:text-primary transition-all">
               WhatsApp Channel
             </a>
           </div>
