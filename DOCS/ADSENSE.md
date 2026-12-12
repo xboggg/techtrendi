@@ -7,6 +7,28 @@ How ads are wired, what broke, and what to check first when revenue is zero.
 
 ---
 
+## Update: 12 December 2026 — Google Analytics hits blocked by the CSP (fixed)
+
+Not an ads change, but it sits next to the Consent Mode notes below.
+
+- **What was wrong:** the nginx CSP `connect-src` allowed `www.google-analytics.com` and
+  `analytics.google.com` only. Google's tag picks the reporting address per visitor from a location answer
+  written into gtag.js by Google's server; for visitors it places in Germany that is
+  `region1.google-analytics.com`, so all their GA4 hits were blocked (0 delivered, CSP errors in the console).
+  The owner's own phone on Ghana mobile data is placed in Germany by Google
+  (`https://www.google.com/ccm/geo` showed `"0":"DE"`, `"4":"region1"`).
+- **Fix:** `https://*.google-analytics.com` added to `connect-src` in `/etc/nginx/sites-enabled/techtrendi.com`
+  (Google's CSP guide value for GA4). Afterwards: 0 blocked, hits delivered (204). Backup
+  `/root/nginx-backups/techtrendi.com.bak.ga-region1-20261212020534`; `xboggg/server-ops` commit `9807f12`.
+- **Numbers:** GA4 has only sent data since 8 Nov 2026 (commit `c40b1a0`). From then until 12 Dec, visits from
+  anyone Google placed in Germany are missing.
+- **Testing trap:** the test PC also reaches the internet through Germany, so Google's tag behaves as for a
+  European visitor there. A CSP block shows nothing on the page — read the browser console.
+
+Full write-up: `TECHTRENDI-DOCUMENTATION.md` section 21.4.
+
+---
+
 ## Update: 1 December 2026 — Manual Units, IVT Opt-Out & Double-CMP Fix
 
 The dead `AdSlot.tsx` scaffolding described below was repaired and wired into production templates on **1 December 2026**:

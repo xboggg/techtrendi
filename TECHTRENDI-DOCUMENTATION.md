@@ -1,6 +1,6 @@
 # TechTrendi Platform — Complete Technical Documentation
 
-**Version:** 1.0 (written March 12, 2026; latest changes section added 1 Dec 2026)
+**Version:** 1.0 (written March 12, 2026; latest changes section added 12 Dec 2026)
 **Platform:** https://techtrendi.com
 **Stack:** React + Vite + TypeScript + Tailwind CSS + Supabase (self-hosted)
 
@@ -27,6 +27,8 @@
 17. [Environment Variables & Secrets](#17-environment-variables--secrets)
 18. [Free Tools System — Life Progress Bar](#18-free-tools-system--life-progress-bar)
 19. [Troubleshooting](#19-troubleshooting)
+20. [Recent Additions & Changes (April–May 2026)](#20-recent-additions--changes-aprilmay-2026)
+21. [Recent Changes (December 2026)](#21-recent-changes-december-2026)
 
 ---
 
@@ -1666,6 +1668,15 @@ VITE_SUPABASE_SERVICE_ROLE_KEY=eyJhbG... (service role key)
 
 Both the main analytics page and the performance tab offer **CSV export** of all data.
 
+### Google Analytics 4 (separate from the dashboard above)
+
+- Measurement ID `G-3BEQ4KP5CD` (`src/lib/gtag.ts`); the tag is added by `src/components/analytics/GoogleAnalytics.tsx`.
+- Consent Mode defaults are set in `src/lib/gtag.ts` — see `DOCS/ADSENSE.md`.
+- GA4 has only sent data since **8 Nov 2026** (commit `c40b1a0`; before it, gtag pushed arrays and sent nothing).
+- The CSP must allow `https://*.google-analytics.com` in `connect-src`: Google picks the reporting address per
+  visitor (e.g. `region1.google-analytics.com`). Until 12 Dec 2026 it did not, and visitors Google places in
+  Germany were never counted — see **21.4**.
+
 ---
 
 ## 17. Environment Variables & Secrets
@@ -2121,4 +2132,76 @@ Before reapplying for AdSense (rejected previously):
 - **Block AI Scrapers and Crawlers:** Disabled at the global toggle
 - **Cache:** Standard Cloudflare caching. Manual purge required after deploys that change `index.html` content (visit Caching → Configuration → Purge Everything in Cloudflare dashboard)
 
+---
 
+## 21. Recent Changes (December 2026)
+
+### 21.1 New homepage (11 Dec 2026, PR #95)
+
+The homepage design from the hero redesign is live (squash commit `b450844`). Rollback: revert that commit.
+- The old admin ticker (`ticker_items`, `/admin/ticker`) is **no longer shown** on the homepage; the gold
+  strip of live facts at the foot of the hero replaced it.
+- The newest scam alerts and Rundown editions are baked into the page at build time by `homeLoader`
+  (`src/ssg/news-data.ts`); a failed fetch never fails the build.
+
+### 21.2 Homepage gold strip can be swiped (12 Dec 2026, PR #97)
+
+`src/components/home/HeroTape.tsx` (CSS `.hp-tape` in `src/index.css`):
+- Slides by itself (45 s per loop). A finger or mouse can push it either way; it slides on by itself
+  3 s after the finger lifts. A tap on an item still opens it; a push never does.
+- Up/down swipes on it still scroll the page (`touch-action: pan-y`).
+- A mouse resting on it, or keyboard focus inside it, pauses it; a keyboard-focused item is slid into view.
+- Phones set to "reduce motion": it never moves by itself but can be pushed by hand.
+- Only animates while on screen.
+
+Before this, it was a CSS animation that paused on `:hover`; on phones a touch counts as hover, so one
+touch left it stopped until the reader tapped elsewhere.
+
+### 21.3 Site font served from our own site (12 Dec 2026, PR #98)
+
+**Why:** on phones the hero quick links ("Tax calculator"…) jumped about 0.5 s after opening (about 5 s on
+slow mobile data). The page first showed in the phone's own font; Inter then arrived from Google (our CSS →
+Google's CSS via `@import` → the font file, one after another) and the wider letters pushed a link onto the
+next row. Measured on a phone over Slow 4G, 3 runs each: layout-shift score 0.043 → 0.002.
+
+**How it works now:**
+- `public/fonts/inter/inter-v21-*.woff2`: the same 7 files Google serves (Inter 4.001, one variable file
+  per alphabet group covering every weight), plus `OFL.txt` (SIL Open Font License 1.1).
+- `src/styles/inter.css`: one `@font-face` per file with Google's own `unicode-range`, so a page only
+  downloads the groups it uses. The cedi sign (₵, U+20B5) is in **latin-ext**.
+- Only **latin** is preloaded, in `index.html` (with `crossorigin`).
+- The files must stay in `public/`, **not** `src/assets/`: vite-react-ssg adds a preload for every asset the
+  CSS imports, which would make every page download all 7 files (~218 KB).
+- ⚠️ The live server answers a **missing** file with the homepage (200, `text/html`, cached for a year), so
+  every font address must match a real file. `scripts/test-data-bundles.mts` checks this ("site font: …").
+- Public files are cached for a year (not "immutable"): if the fonts are ever replaced, give them a new name
+  (`inter-v22-…`).
+- The Rundown preview (Playfair Display) and sponsor pages (Orbitron) still load their own fonts from
+  Google on purpose.
+
+### 21.4 CSP: Google Analytics regional address allowed (12 Dec 2026, nginx on 144)
+
+**Problem (proven):** the CSP `connect-src` allowed `www.google-analytics.com` and `analytics.google.com` but
+not `region1.google-analytics.com`. Google's tag (gtag.js) picks the reporting address per visitor from a
+location answer Google's server writes into the script (setting `"4"`). For visitors Google places in Germany
+that address is `region1`, so **every GA4 hit from them was blocked** (0 delivered). The owner's own phone on
+Ghana mobile data is placed in Germany by Google (checked at `https://www.google.com/ccm/geo`). How many other
+visitors get the same answer is unknown.
+
+**Fix:** `https://*.google-analytics.com` added to `connect-src` (the value Google's CSP guide gives for GA4) in
+`/etc/nginx/sites-enabled/techtrendi.com`. After the fix: 0 blocked, hits delivered (204). Backup:
+`/root/nginx-backups/techtrendi.com.bak.ga-region1-20261212020534`; copy in `xboggg/server-ops` commit `9807f12`.
+
+**What it means for the numbers:** GA4 only started sending at all on 8 Nov 2026 (commit `c40b1a0`: before it, `src/lib/gtag.ts` pushed arrays and GA4 sent nothing for anyone).
+Between 8 Nov and 12 Dec, visits from anyone Google placed in Germany were not counted.
+
+**How to check a CSP change from outside:** read the browser's console, not just the page — a CSP block shows
+nothing on the page and nothing in the server logs (the browser stops the request before it leaves). Test
+behind Cloudflare with a browser, and remember a test machine's location changes what Google's tag does.
+
+### 21.5 Careers: Himalayas request limit (11 Dec 2026, PR #96)
+
+Himalayas grew to more search pages (Ghana + Nigeria, 20 jobs a page) than its `request_quota_per_run` (260),
+so every run from 10 Nov ran out of requests and stored nothing. The live row in `careers.sources` was raised
+to **400** (still once a day, 1.5 s apart) and `deploy/careers/sources_group_a.sql` updated to match. If the
+two countries pass about 7,000 jobs (350 pages), raise it again.
