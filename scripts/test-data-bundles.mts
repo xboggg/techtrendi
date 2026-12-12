@@ -3695,6 +3695,23 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /window\.addEventListener\("pointerup", up\);/.test(ht) && /window\.addEventListener\("pointercancel", up\);/.test(ht) && !/wrap\.addEventListener\("pointerup"/.test(ht) &&
         /if \(e\.pointerType === "mouse" && e\.buttons === 0\) return up\(e\);/.test(ht) && /offset = wrapAround\(Math\.max\(0, inRun - 16\)\);/.test(ht));
     }
+    {
+      // 12 Dec 2026: Inter is served from our own site (the hero quick links jumped when Google's copy
+      // arrived late). The live server answers a MISSING file with the homepage (200, cached a year),
+      // so every font address used must be a real file, and only "latin" is preloaded.
+      const interCss = src("src/styles/inter.css"), indexHtml = src("index.html"), seoHead = src("src/components/seo/SEOHead.tsx");
+      const fontUrls = [...interCss.matchAll(/url\('(\/fonts\/inter\/[^']+)'\) format\('woff2'\)/g)].map((m) => m[1]);
+      const fontFiles = readdirSync(join(ROOT, "public/fonts/inter"));
+      const preloads = [...indexHtml.matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin \/>/g)].map((m) => m[1]);
+      const latinExt = interCss.match(/\/\* latin-ext \*\/[\s\S]*?unicode-range: ([^;]+);/)?.[1] ?? "";
+      check("site font: Inter comes from our own site (7 alphabet groups, every address a real file in public/fonts/inter), only latin is preloaded (with crossorigin), the cedi sign's group is kept, and nothing loads Inter from Google any more",
+        fontUrls.length === 7 && new Set(fontUrls).size === 7 && fontUrls.every((u) => fontFiles.includes(u.split("/").pop()!)) && fontFiles.includes("OFL.txt") &&
+        (interCss.match(/font-weight: 300 900;/g) ?? []).length === 7 && (interCss.match(/font-display: swap;/g) ?? []).length === 7 &&
+        preloads.length === 1 && preloads[0] === "/fonts/inter/inter-v21-latin.woff2" && fontFiles.includes("inter-v21-latin.woff2") &&
+        /U\+20AD-20C4/.test(latinExt) && /^@import '\.\/styles\/inter\.css';/.test(src("src/index.css")) &&
+        !/fonts\.googleapis\.com\/css2\?family=Inter/.test(src("src/index.css") + indexHtml) && !/fonts\.(googleapis|gstatic)\.com/.test(seoHead) && !/fonts\.(googleapis|gstatic)\.com/.test(indexHtml),
+        `urls=${fontUrls.length} preloads=${preloads.join(",")}`);
+    }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&

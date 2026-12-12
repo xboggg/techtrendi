@@ -256,9 +256,8 @@ export function SEOHead({
 
       {/* Verification tags are set in index.html */}
 
-      {/* Preconnect to important third-party domains */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      {/* Preconnect to important third-party domains. (No Google Fonts here since 12 Dec 2026: Inter is
+          served from our own site, see src/styles/inter.css.) */}
       <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       <link rel="dns-prefetch" href="https://www.google-analytics.com" />
 
