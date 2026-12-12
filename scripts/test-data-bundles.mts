@@ -3756,8 +3756,8 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       // 12 Dec 2026 (owner): the Rundown tab you are not reading glows until a tab is tapped, and the
       // admin star "Feature on Homepage" now really puts a guide in the homepage's 3 picture spots.
       const tabs = src("src/components/home/RundownTabs.tsx"), css = src("src/index.css");
-      check("Rundown tabs: only the tab you are NOT reading glows (rt-nudge), only until a tab is tapped; slow 2.6 s glow, a still outline under reduced motion",
-        /nudge && !on && "rt-nudge"/.test(tabs) && /nudge=\{chosen === null\}/.test(tabs) &&
+      check("Rundown tabs: the tab you are NOT reading always glows (rt-nudge), both ways, also after a tap; slow 2.6 s glow, a still outline under reduced motion",
+        /^\s*!on && "rt-nudge",$/m.test(tabs) && !/nudge=\{chosen === null\}/.test(tabs) && !/nudge &&/.test(tabs) &&
         /\.rt-nudge \{ animation: rt-nudge 2\.6s ease-in-out infinite; \}/.test(css) &&
         /@media \(prefers-reduced-motion: reduce\) \{\s*\.rt-nudge \{ animation: none; box-shadow: inset 0 0 0 1px/.test(css));
       const g = (id: string, category: string, is_featured = false) => ({ id, category, is_featured });
