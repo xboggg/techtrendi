@@ -3778,6 +3778,30 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /const rows = \[\.\.\.list, \.\.\.stars\.filter/.test(bake) && /finally\(\(\) => process\.exit\(0\)\)/.test(bake) &&
         /const ordered = orderGuides\(guides\)\.slice\(0, 9\);/.test(src("src/components/home/GuidesSection.tsx")));
     }
+    {
+      // 12 Dec 2026 (owner, board PhoneMenu1): the phone menu opened with every section spread out
+      // (about two screens long). Now 5 closed rows fit one screen; tap a row to open its links.
+      const hdr = src("src/components/layout/Header.tsx"), menus = src("src/components/layout/SiteMenus.tsx");
+      check("phone menu: every row starts closed, opens one at a time, and all close again when the menu shuts",
+        /const \[phoneOpen, setPhoneOpen\] = useState<NavKey \| null>\(null\);/.test(hdr) &&
+        /if \(!isMobileMenuOpen\) setPhoneOpen\(null\);/.test(hdr) &&
+        /onClick=\{\(\) => setPhoneOpen\(open \? null : item\.key\)\}/.test(hdr) &&
+        /aria-expanded=\{open\}/.test(hdr) && /aria-controls=\{open \? `phone-nav-\$\{item\.key\}` : undefined\}/.test(hdr) &&
+        /\{open && \(\s*<div id=\{`phone-nav-\$\{item\.key\}`\}/.test(hdr) &&
+        /<PhonePanel navKey=\{item\.key\} onPick=\{\(\) => setIsMobileMenuOpen\(false\)\} \/>/.test(hdr));
+      check("phone menu: each closed row shows its icon, name and one plain line (the site's real names, \"Is it a scam?\")",
+        /line: "Plain-words help with money, work, AI and phones"/.test(menus) && /line: "Scam alerts and how to stay safe"/.test(menus) &&
+        /line: `\$\{allTools\.length\} free tools, no sign-up`/.test(menus) && /line: "Compare MTN, Telecel and AT bundles"/.test(menus) &&
+        /line: "Jobs open to people in Ghana and Nigeria"/.test(menus) && /\{look\.line\}/.test(hdr) &&
+        />\s*Is it a scam\?\s*</.test(menus) && !/Check a message/.test(menus + hdr));
+      check("phone menu: Online Safety now has links (scam checker, scam alerts) and every section ends with a 'See all' line",
+        /<Link to="\/tools\/ghana-scam-checker" onClick=\{onPick\}/.test(menus) && /<Link to="\/scam-alerts" onClick=\{onPick\}/.test(menus) &&
+        ["/blog", "/security", "/tools", "/data-bundles/ghana", "/careers"].every((to) => menus.includes(`<PhoneSeeAll to="${to}" onPick={onPick}>`)));
+      check("phone menu: one blue/gold outlined 'Sign in' button (no black buttons); the jobs country switch is shared with the desktop menu",
+        /border-\[1\.5px\] border-blue-600 text-blue-600 dark:border-amber-400 dark:text-amber-400/.test(hdr) && />\s*Sign in\s*</.test(hdr) &&
+        !/phone\?: boolean/.test(menus) && !/function DataDealsPhone/.test(menus) &&
+        (menus.match(/<CountrySwitch country=\{country\} pick=\{pick\} \/>/g) ?? []).length === 2);
+    }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&

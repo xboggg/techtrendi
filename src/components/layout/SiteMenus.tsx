@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   BarChart3,
+  Bell,
   BookOpen,
   Briefcase,
   ChevronRight,
@@ -114,34 +115,6 @@ export function DataDealsMenu({ onPick }: { onPick?: () => void }) {
   );
 }
 
-/** Phone version of the SIM-card menu: three small SIM cards + MTN Fibre. */
-export function DataDealsPhone({ onPick }: { onPick?: () => void }) {
-  return (
-    <div className="grid grid-cols-3 gap-2 px-3 pb-2 pt-1">
-      {SIM_CARDS.map((s) => (
-        <Link
-          key={s.href}
-          to={s.href}
-          onClick={onPick}
-          aria-label={s.label}
-          className="h-16 rounded-lg p-2 flex flex-col justify-between"
-          style={{ background: s.bg, color: s.fg, clipPath: SIM_SHAPE }}
-        >
-          <span aria-hidden="true" className="w-6 h-[18px] rounded" style={SIM_CHIP} />
-          <span className="text-sm font-black leading-none">{s.name}</span>
-        </Link>
-      ))}
-      <Link
-        to="/broadband/ghana/mtn-fibre"
-        onClick={onPick}
-        className="col-span-3 flex items-center gap-2 py-1.5 text-sm font-semibold text-foreground"
-      >
-        <Wifi className="w-4 h-4 text-amber-500" /> MTN Fibre Broadband
-      </Link>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // "Tools" menu = design T08 "Search inside the menu".
 // QUICK PICKS: the five tools shown under the search box. Owner decides this list; change ids here only.
@@ -159,7 +132,7 @@ const QUICK_PICK_TOOLS = TOOL_QUICK_PICKS.flatMap((p) => {
   return t ? [{ ...p, href: t.href, icon: p.icon ?? t.icon }] : [];
 });
 
-export function ToolsMenu({ onPick, phone = false }: { onPick?: () => void; phone?: boolean }) {
+export function ToolsMenu({ onPick }: { onPick?: () => void }) {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
   const query = q.trim();
@@ -169,12 +142,7 @@ export function ToolsMenu({ onPick, phone = false }: { onPick?: () => void; phon
     navigate(href);
   };
   return (
-    <div
-      className={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground p-3",
-        phone ? "mx-3 mb-2" : "w-[320px] shadow-xl"
-      )}
-    >
+    <div className="w-[320px] rounded-2xl border border-border bg-card text-card-foreground p-3 shadow-xl">
       <form
         role="search"
         onSubmit={(e) => {
@@ -246,14 +214,9 @@ const GUIDE_ROWS = [
   { name: "Africa Tech Updates", line: "Tech news from across Africa", href: "/news", icon: Globe, tint: "bg-red-600/10 text-red-600" },
 ];
 
-export function GuidesMenu({ onPick, phone = false }: { onPick?: () => void; phone?: boolean }) {
+export function GuidesMenu({ onPick }: { onPick?: () => void }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground p-2.5",
-        phone ? "mx-3 mb-2" : "w-[370px] shadow-xl"
-      )}
-    >
+    <div className="w-[370px] rounded-2xl border border-border bg-card text-card-foreground p-2.5 shadow-xl">
       {GUIDE_ROWS.map((g) => (
         <Link
           key={g.href}
@@ -321,7 +284,8 @@ function loadJobCounts(country: Country): Promise<JobCounts> {
 }
 const fmtCount = (n: number) => n.toLocaleString("en-GB");
 
-export function JobsMenu({ onPick, phone = false }: { onPick?: () => void; phone?: boolean }) {
+/** Ghana | Nigeria choice (shared with the Jobs page) + live job counts, for both menus. */
+function useJobsCountry() {
   const [country, setCountry] = useState<Country>("GH");
   const [counts, setCounts] = useState<Partial<Record<Country, JobCounts>>>({});
   useEffect(() => {
@@ -349,41 +313,46 @@ export function JobsMenu({ onPick, phone = false }: { onPick?: () => void; phone
     // If the Jobs page is already open, it switches too (it reads the saved choice only on opening).
     window.dispatchEvent(new CustomEvent(COUNTRY_CHANGE_EVENT, { detail: c }));
   };
-  const c = counts[country];
+  return { country, pick, c: counts[country] };
+}
+
+function CountrySwitch({ country, pick }: { country: Country; pick: (c: Country) => void }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground p-3",
-        phone ? "mx-3 mb-2" : "w-[360px] shadow-xl"
-      )}
-    >
-      <div role="group" aria-label="Jobs open to people in" className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-        {(["GH", "NG"] as Country[]).map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => pick(k)}
-            aria-pressed={country === k}
-            className={cn(
-              "flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[13px] font-extrabold transition-colors",
-              country === k
-                ? "bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-            )}
-          >
-            {k === "GH" ? (
-              <GhanaFlag className="w-4 h-[11px] rounded-[1px]" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="inline-block w-4 h-[11px] rounded-[1px] ring-1 ring-slate-200"
-                style={{ background: "linear-gradient(90deg,#008751 0 33%,#fff 33% 66%,#008751 66%)" }}
-              />
-            )}
-            {COUNTRY_NAME[k]}
-          </button>
-        ))}
-      </div>
+    <div role="group" aria-label="Jobs open to people in" className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+      {(["GH", "NG"] as Country[]).map((k) => (
+        <button
+          key={k}
+          type="button"
+          onClick={() => pick(k)}
+          aria-pressed={country === k}
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[13px] font-extrabold transition-colors",
+            country === k
+              ? "bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white"
+              : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
+          )}
+        >
+          {k === "GH" ? (
+            <GhanaFlag className="w-4 h-[11px] rounded-[1px]" />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="inline-block w-4 h-[11px] rounded-[1px] ring-1 ring-slate-200"
+              style={{ background: "linear-gradient(90deg,#008751 0 33%,#fff 33% 66%,#008751 66%)" }}
+            />
+          )}
+          {COUNTRY_NAME[k]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function JobsMenu({ onPick }: { onPick?: () => void }) {
+  const { country, pick, c } = useJobsCountry();
+  return (
+    <div className="w-[360px] rounded-2xl border border-border bg-card text-card-foreground p-3 shadow-xl">
+      <CountrySwitch country={country} pick={pick} />
       <div aria-hidden="true" className="h-2 rounded my-2.5" style={{ background: KENTE_STRIP }} />
       {JOB_AREAS.map((a, i) => {
         const n = c?.fields[a.field];
@@ -441,17 +410,183 @@ export function DesktopMenu({ navKey, onPick }: { navKey: NavKey; onPick: () => 
   }
 }
 
-/** The phone version of one menu item's dropdown, shown under it in the phone menu. */
-export function PhoneMenu({ navKey, onPick }: { navKey: NavKey; onPick: () => void }) {
+// ---------------------------------------------------------------------------
+// PHONE MENU (owner, 12 Dec 2026, board PhoneMenu1 M1-M5): five big rows, each closed until tapped
+// (Header.tsx draws the rows). One look for every section: plain link lines, then a "See all ..." line.
+// No big black buttons. The computer dropdowns above are unchanged.
+
+/** Each row's plain line and colours (icon tile, and the round arrow when the row is open). */
+export const PHONE_ROWS: Record<NavKey, { line: string; tile: string; open: string }> = {
+  guides: {
+    line: "Plain-words help with money, work, AI and phones",
+    tile: "bg-amber-600/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+    open: "bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950",
+  },
+  safety: {
+    line: "Scam alerts and how to stay safe",
+    tile: "bg-rose-600/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
+    open: "bg-rose-600 text-white dark:bg-rose-500",
+  },
+  tools: {
+    line: `${allTools.length} free tools, no sign-up`,
+    tile: "bg-amber-600/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+    open: "bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950",
+  },
+  deals: {
+    line: "Compare MTN, Telecel and AT bundles",
+    tile: "bg-green-600/10 text-green-600 dark:bg-green-500/15 dark:text-green-400",
+    open: "bg-green-600 text-white dark:bg-green-500 dark:text-slate-950",
+  },
+  jobs: {
+    line: "Jobs open to people in Ghana and Nigeria",
+    tile: "bg-blue-600/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400",
+    open: "bg-blue-600 text-white dark:bg-blue-500",
+  },
+};
+
+const PHONE_LINK = "flex items-center gap-3 min-h-[46px] px-1 text-[15.5px] font-semibold text-foreground hover:text-primary transition-colors";
+
+function PhoneSeeAll({ to, onPick, children }: { to: string; onPick: () => void; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      onClick={onPick}
+      className="flex items-center gap-2 min-h-[46px] px-1 mt-0.5 border-t border-border text-[15px] font-extrabold text-blue-600 dark:text-amber-400"
+    >
+      {children} <ArrowRight className="w-4 h-4" />
+    </Link>
+  );
+}
+
+function PhoneTools({ onPick }: { onPick: () => void }) {
+  const [q, setQ] = useState("");
+  const navigate = useNavigate();
+  const query = q.trim();
+  const results = query ? searchTools(query).slice(0, 6) : [];
+  const list = query ? results.map((t) => ({ id: t.id, href: t.href, icon: t.icon, name: t.title, colour: "text-amber-600" })) : QUICK_PICK_TOOLS;
+  return (
+    <>
+      <form
+        role="search"
+        className="pt-1 pb-1.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onPick();
+          navigate(results[0] ? results[0].href : "/tools");
+        }}
+      >
+        <label className="flex items-center gap-2.5 h-[46px] px-3.5 rounded-xl border-[1.5px] border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-muted-foreground focus-within:border-amber-500">
+          <Search className="w-[18px] h-[18px] shrink-0" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Search tools"
+            placeholder={`Search ${allTools.length} free tools…`}
+            className="flex-1 min-w-0 bg-transparent border-0 outline-none text-base font-medium text-foreground placeholder:text-muted-foreground"
+          />
+        </label>
+      </form>
+      {query && results.length === 0 ? (
+        <p className="px-1 py-3 text-sm text-muted-foreground">No tool with that name. Try another word.</p>
+      ) : (
+        list.map((t) => (
+          <Link key={t.id} to={t.href} onClick={onPick} className={PHONE_LINK}>
+            <t.icon className={cn("w-[18px] h-[18px] shrink-0", t.colour)} />
+            <span className="truncate">{t.name}</span>
+          </Link>
+        ))
+      )}
+      <PhoneSeeAll to="/tools" onPick={onPick}>See all {allTools.length} free tools</PhoneSeeAll>
+    </>
+  );
+}
+
+function PhoneJobs({ onPick }: { onPick: () => void }) {
+  const { country, pick, c } = useJobsCountry();
+  return (
+    <>
+      <div className="pt-1 pb-1.5">
+        <CountrySwitch country={country} pick={pick} />
+      </div>
+      {JOB_AREAS.map((a) => {
+        const n = c?.fields[a.field];
+        return (
+          <Link key={a.field} to={`/careers?field=${a.field}`} onClick={onPick} className={PHONE_LINK}>
+            <a.icon className={cn("w-[18px] h-[18px] shrink-0", a.colour)} />
+            <span className="flex-1">{CAREER_FIELDS[a.field]}</span>
+            {n != null && <span className="text-[13.5px] font-extrabold text-muted-foreground">{fmtCount(n)}</span>}
+          </Link>
+        );
+      })}
+      <div className="flex flex-wrap gap-2 px-1 pt-1.5 pb-2">
+        {JOB_HELP.map((h) => (
+          <Link
+            key={h.href}
+            to={h.href}
+            onClick={onPick}
+            title={h.name}
+            className="flex items-center gap-1.5 h-9 px-3 rounded-full bg-slate-100 dark:bg-slate-800 text-[13.5px] font-bold text-foreground"
+          >
+            <h.icon className={cn("w-[15px] h-[15px]", h.colour)} />
+            {h.short}
+          </Link>
+        ))}
+      </div>
+      <PhoneSeeAll to="/careers" onPick={onPick}>{c ? `See all ${fmtCount(c.total)} jobs` : "See all jobs"}</PhoneSeeAll>
+    </>
+  );
+}
+
+/** The links that open under one row of the phone menu. */
+export function PhonePanel({ navKey, onPick }: { navKey: NavKey; onPick: () => void }) {
   switch (navKey) {
     case "guides":
-      return <GuidesMenu phone onPick={onPick} />;
+      return (
+        <>
+          {GUIDE_ROWS.map((g) => (
+            <Link key={g.href} to={g.href} onClick={onPick} className={PHONE_LINK}>
+              <g.icon className={cn("w-[18px] h-[18px] shrink-0", g.tint.split(" ").find((t) => t.startsWith("text-")))} />
+              {g.name}
+            </Link>
+          ))}
+          <PhoneSeeAll to="/blog" onPick={onPick}>See all guides</PhoneSeeAll>
+        </>
+      );
+    case "safety":
+      return (
+        <>
+          <Link to="/tools/ghana-scam-checker" onClick={onPick} className={PHONE_LINK}>
+            <Search className="w-[18px] h-[18px] shrink-0 text-rose-600" />
+            Is it a scam?
+          </Link>
+          <Link to="/scam-alerts" onClick={onPick} className={PHONE_LINK}>
+            <Bell className="w-[18px] h-[18px] shrink-0 text-rose-600" />
+            Latest scam alerts
+          </Link>
+          <PhoneSeeAll to="/security" onPick={onPick}>See all Online Safety</PhoneSeeAll>
+        </>
+      );
     case "tools":
-      return <ToolsMenu phone onPick={onPick} />;
+      return <PhoneTools onPick={onPick} />;
     case "deals":
-      return <DataDealsPhone onPick={onPick} />;
+      return (
+        <>
+          {SIM_CARDS.map((sc) => (
+            <Link key={sc.href} to={sc.href} onClick={onPick} className={PHONE_LINK}>
+              <span aria-hidden="true" className="w-5 h-[26px] shrink-0 rounded" style={{ background: sc.bg, clipPath: SIM_SHAPE }} />
+              {sc.name} data bundles
+            </Link>
+          ))}
+          <Link to="/broadband/ghana/mtn-fibre" onClick={onPick} className={PHONE_LINK}>
+            <Wifi className="w-[18px] h-[18px] shrink-0 text-amber-600" />
+            MTN Fibre Broadband
+          </Link>
+          <PhoneSeeAll to="/data-bundles/ghana" onPick={onPick}>Compare all networks</PhoneSeeAll>
+        </>
+      );
     case "jobs":
-      return <JobsMenu phone onPick={onPick} />;
+      return <PhoneJobs onPick={onPick} />;
     default:
       return null;
   }
