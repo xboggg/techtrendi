@@ -965,7 +965,7 @@ body {
   .hp-ping::after { opacity: 0; }
 }
 /* The Rundown box tabs (RundownTabs.tsx, owner 12 Dec 2026): the tab you are NOT reading glows
-   softly so people see it can be tapped; it stops once a tab is tapped. Slower and paler than the
+   softly so people see it can be tapped, both ways (after a tap the other tab glows). Slower and paler than the
    red radar dots so the two never compete. Reduced motion: a still outline instead. */
 @keyframes rt-nudge {
   0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); background-color: rgba(255,255,255,0); }

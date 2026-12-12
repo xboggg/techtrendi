@@ -11,7 +11,8 @@ import { AfricaRundownBox } from "@/components/home/AfricaRundownBox";
  * No Ghana & Africa edition yet -> no tabs, just the World box as before.
  * Phones: both tabs on one line, name over time.
  * The tab you are NOT reading glows softly (.rt-nudge in index.css) so people see it can be tapped
- * (owner, 12 Dec 2026). The glow stops for good once either tab is tapped.
+ * (owner, 12 Dec 2026). It always glows, both ways: after a tap the other tab glows instead
+ * (owner, same evening: it used to stop after the first tap, so going back never glowed).
  */
 
 type Tab = "world" | "africa";
@@ -33,7 +34,7 @@ function GhanaFlag() {
   );
 }
 
-function TabBar({ look, tab, nudge, onPick }: { look: Look; tab: Tab; nudge: boolean; onPick: (t: Tab) => void }) {
+function TabBar({ look, tab, onPick }: { look: Look; tab: Tab; onPick: (t: Tab) => void }) {
   const s = LOOKS[look];
   const items: { id: Tab; name: string; time: string; icon: JSX.Element }[] = [
     { id: "world", name: "World", time: "5am", icon: <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> },
@@ -54,7 +55,7 @@ function TabBar({ look, tab, nudge, onPick }: { look: Look; tab: Tab; nudge: boo
             className={cn(
               "flex-1 rounded-[14px] sm:rounded-full px-1.5 py-1 sm:py-1.5 font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
               on ? s.on : s.off,
-              nudge && !on && "rt-nudge",
+              !on && "rt-nudge",
             )}
           >
             <span className="flex flex-col sm:flex-row items-center justify-center sm:gap-1 leading-tight">
@@ -88,7 +89,7 @@ export function RundownTabs({ world, africa }: { world: RundownEdition[]; africa
   if (!hasAfrica) return hasWorld ? <RundownLive editions={world} /> : null;
   if (!hasWorld) return <AfricaRundownBox editions={africa} />;
 
-  const tabsFor = (look: Look) => <TabBar look={look} tab={tab} nudge={chosen === null} onPick={setChosen} />;
+  const tabsFor = (look: Look) => <TabBar look={look} tab={tab} onPick={setChosen} />;
   return tab === "world"
     ? <RundownLive editions={world} tabs={tabsFor("world")} />
     : <AfricaRundownBox editions={africa} tabs={tabsFor} />;
