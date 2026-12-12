@@ -3724,6 +3724,33 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         channelLinks.length >= 4 && channelLinks.every((u) => u === NEW_CHANNEL) && !all.includes(OLD_ID),
         channelLinks.join(" "));
     }
+    {
+      // 12 Dec 2026, owner's pick "R01" for phones: radar kept with every dot INSIDE the rings,
+      // the scam checker's quick link renamed "Is it a scam?", gold strip on the first screen's bottom edge.
+      const hts = src("src/components/home/HeroToolSearch.tsx");
+      const phoneSpots = [...home.matchAll(/\{ dx: (-?\d+), dy: (-?\d+), side: "(right|left)" \}/g)].map((m) => ({ dx: +m[1], dy: +m[2], side: m[3] }));
+      const ring = Number(home.match(/hp-sweep absolute left-1\/2 top-1\/2 w-\[(\d+)px\]/)?.[1] ?? 0) / 2;
+      const deskSpots = [...(home.match(/const spots = \[([\s\S]*?)\];/)?.[1] ?? "").matchAll(/\{ left: (\d+), top: (\d+) \}/g)].map((m) => [+m[1], +m[2]]);
+      check("phone hero: 3 radar dots, each well inside the 300px rings (dot edge at least 12px in), boxes open away from the nearest edge (right, left, right)",
+        ring === 150 && phoneSpots.length === 3 && phoneSpots.every((s) => Math.hypot(s.dx, s.dy) + 6 <= ring - 12) &&
+        phoneSpots.map((s) => s.side).join() === "right,left,right" && phoneSpots.every((s) => (s.side === "right") === (s.dx < 0)) &&
+        /<PhoneScamRadar alerts=\{radarAlerts\} className="md:hidden" \/>/.test(home) && /alerts\.slice\(0, 3\)\.map/.test(home),
+        JSON.stringify(phoneSpots));
+      check("computer radar: every dot's centre sits inside the outer ring (the first one used to be at left 2%, just outside)",
+        deskSpots.length === 4 && deskSpots.every(([l, t]) => Math.hypot(l + 1.5 - 50, t - 50) < 48) &&
+        /<ScamRadar alerts=\{radarAlerts\} className="hidden md:block max-w-\[400px\] xl:max-w-\[440px\]" \/>/.test(home),
+        JSON.stringify(deskSpots));
+      check("hero quick links: the scam checker is called \"Is it a scam?\" (no \"Scam check\" left), 4 links, a 2 x 2 grid of 44px buttons with icons on phones, round chips after \"Quick links:\" from 768px",
+        /\{ label: "Is it a scam\?", url: "\/tools\/ghana-scam-checker", icon: Search, color: "text-rose-400" \}/.test(hts) && !/Scam check"/.test(hts) &&
+        (hts.match(/\{ label: "/g) ?? []).length === 4 && /grid grid-cols-2 gap-2 md:flex md:flex-wrap/.test(hts) && /h-11 /.test(hts) &&
+        /md:rounded-full/.test(hts) && /className=\{cn\("w-4 h-4 shrink-0 md:hidden", t\.color\)\} aria-hidden="true"/.test(hts) &&
+        /<span className="hidden md:inline text-xs text-white\/55 mr-1">Quick links:<\/span>/.test(hts));
+      check("phone hero: fills the first screen with the gold strip last (max-md:min-h-[100svh]), short line with the menu's own names on phones, the long line kept from 768px, 2-line 40px headline",
+        /flex flex-col pt-16 md:pt-20 max-md:min-h-\[100svh\] lg:min-h-\[min\(100svh,780px\)\]/.test(home) &&
+        /<span className="md:hidden">Data &amp; Deals, Online Safety, Tools, Guides and Jobs, made for Ghana\.<\/span>/.test(home) &&
+        /<span className="hidden md:inline">\s*Live Ghana data deals, instant scam checks/.test(home) && /text-\[2\.5rem\] sm:text-6xl/.test(home) &&
+        home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
+    }
     check("hero: admin page is routed and in the menu; the build bakes the list and never fails",
       /path: "admin\/hero-images"/.test(src("src/ssg/routes.tsx")) && /href: "\/admin\/hero-images"/.test(src("src/pages/admin/AdminLayout.tsx")) &&
       /finally\(\(\) => process\.exit\(0\)\)/.test(src("scripts/fetch-hero-slides.mjs")) && /is_active=eq\.true/.test(src("scripts/fetch-hero-slides.mjs")) &&

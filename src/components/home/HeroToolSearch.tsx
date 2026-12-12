@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, FileText, Wrench, ArrowRight, Loader2 } from "lucide-react";
+import { Search, FileText, Wrench, ArrowRight, Loader2, BarChart3, Calculator, Zap, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { allTools } from "@/data/tools";
 import { cn } from "@/lib/utils";
@@ -28,11 +28,13 @@ const typeLabel = { tool: "Tool", guide: "Guide" } as const;
 const SEARCHABLE_TOOLS = allTools;
 const DATA_PRICES = allTools.find((t) => t.id === "ghana-data-bundles");
 
-const QUICK_LINKS: { label: string; url: string }[] = [
-  ...(DATA_PRICES ? [{ label: "Data prices", url: DATA_PRICES.href }] : []),
-  { label: "Scam check", url: "/tools/ghana-scam-checker" },
-  { label: "Tax calculator", url: "/tools/ghana-tax-calculator" },
-  { label: "ECG bill", url: "/tools/ecg-bill-estimator" },
+// "Is it a scam?" (was Scam check; owner, 12 Dec 2026): it's the scam CHECKER tool, and the old name
+// and red shield looked like the "Latest scam alerts" next to it. The icons show on phones only.
+const QUICK_LINKS: { label: string; url: string; icon: LucideIcon; color: string }[] = [
+  ...(DATA_PRICES ? [{ label: "Data prices", url: DATA_PRICES.href, icon: BarChart3, color: "text-yellow-400" }] : []),
+  { label: "Is it a scam?", url: "/tools/ghana-scam-checker", icon: Search, color: "text-rose-400" },
+  { label: "Tax calculator", url: "/tools/ghana-tax-calculator", icon: Calculator, color: "text-emerald-400" },
+  { label: "ECG bill", url: "/tools/ecg-bill-estimator", icon: Zap, color: "text-blue-400" },
 ];
 
 /** Tools whose words contain every typed word; title matches first. */
@@ -188,16 +190,17 @@ export function HeroToolSearch() {
       </div>
 
       {/* Quick links */}
-      {/* Phones: each chip's tap area reaches 44px (invisible ::before, 8px above and below) while the
-          chip looks the same; the 16px row gap keeps neighbouring tap areas from overlapping (audit, 10 Dec 2026). */}
-      <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-4 sm:gap-2">
-        <span className="text-[11px] sm:text-xs text-white/55 mr-0.5 sm:mr-1">Quick links:</span>
+      {/* Phones (owner's pick "R01", 12 Dec 2026): a neat 2 x 2 grid of 44px-tall buttons, each with its icon.
+          768px and up: the same small round chips as before, after "Quick links:". */}
+      <div className="mt-2.5 md:mt-3 grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">
+        <span className="hidden md:inline text-xs text-white/55 mr-1">Quick links:</span>
         {QUICK_LINKS.map((t) => (
           <Link
             key={t.url}
             to={t.url}
-            className="relative max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:-inset-y-2 max-sm:before:content-[''] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white/90 transition-colors backdrop-blur-sm"
+            className="flex items-center gap-2 h-11 px-3 rounded-xl text-sm font-bold text-white md:h-auto md:font-normal md:px-3 md:py-1.5 md:rounded-full md:text-white/90 bg-white/10 hover:bg-white/20 border border-white/20 transition-colors backdrop-blur-sm"
           >
+            <t.icon className={cn("w-4 h-4 shrink-0 md:hidden", t.color)} aria-hidden="true" />
             {t.label}
           </Link>
         ))}
