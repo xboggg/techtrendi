@@ -58,9 +58,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/manifest.json" />
 
+    <!-- The site font, served from our own site and fetched straight away (src/styles/inter.css), so the
+         text is usually in Inter before the page first shows and nothing jumps when it arrives.
+         crossorigin is required: fonts are always fetched that way, and without it the browser
+         downloads the file twice. -->
+    <link rel="preload" href="/fonts/inter/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin />
+
     <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
