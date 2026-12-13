@@ -72,6 +72,7 @@ if (preg_match('#^s/([a-z0-9][a-z0-9-]{2,39})$#', $path, $m)) {
         if (is_array($data) && ($data['status'] ?? '') === 'active' && !empty($data['url'])) $link = $data;
     }
     $own = null; // our own page's path ('' = homepage), or null for any other site
+    $own_query = []; // that page's own ?query, e.g. a Life Progress Bar ?share=
     if ($link) {
         $u = parse_url($link['url']);
         $host = strtolower($u['host'] ?? '');
@@ -81,14 +82,17 @@ if (preg_match('#^s/([a-z0-9][a-z0-9-]{2,39})$#', $path, $m)) {
             && in_array($host, ['techtrendi.com', 'www.techtrendi.com'], true)
             && !isset($u['user']) && !preg_match('#^s(/|$)#', $tp)) {
             $own = $tp;
+            if (isset($u['query'])) parse_str($u['query'], $own_query);
         }
     }
     if ($own === null) {
         serve_og('Where this link goes', 'TechTrendi short links show you where they go before you open them.',
             $DEFAULT_IMAGE, 'image/jpeg', $SITE_URL . '/s/' . $code, '', '', '', 'website');
     }
-    // Carry on below as if the bot had asked for our own page.
+    // Carry on below as if the bot had asked for our own page, with that page's own
+    // query (not the short link's), so pages that read e.g. ?share= preview correctly.
     $path = $own;
+    $_GET = $own_query;
     $_GET['path'] = $own;
 }
 
