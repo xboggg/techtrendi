@@ -45,6 +45,57 @@ function set_cache($section, $slug, $data) {
 
 // Get the request path
 $path = isset($_GET['path']) ? trim($_GET['path'], '/') : '';
+
+// Short links (13 Dec 2026): /s/<code>. A short link to one of our own pages previews as
+// that page (its title and picture), so a shared guide or scam alert looks right on
+// WhatsApp, Telegram and Facebook. A link to any other site keeps the safety-page
+// preview: we never dress up someone else's link with a trustworthy-looking card.
+if (preg_match('#^s/([a-z0-9][a-z0-9-]{2,39})$#', $path, $m)) {
+    $code = $m[1];
+    $link = null;
+    $ctx = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "apikey: " . $SUPABASE_ANON_KEY . "\r\n"
+            . "Authorization: Bearer " . $SUPABASE_ANON_KEY . "\r\n"
+            . "Content-Type: application/json\r\n"
+            . "Accept: application/json\r\n"
+            . "Content-Profile: techtrendi\r\n"
+            . "Accept-Profile: techtrendi\r\n",
+        'content' => json_encode(['p_code' => $code]),
+        'timeout' => 3,
+        'ignore_errors' => true,
+    ]]);
+    $response = @file_get_contents($SUPABASE_URL . '/rest/v1/rpc/get_short_link', false, $ctx);
+    $ok = isset($http_response_header[0]) && preg_match('#^HTTP/\S+ 200#', $http_response_header[0]);
+    if ($ok && $response) {
+        $data = json_decode($response, true);
+        if (is_array($data) && ($data['status'] ?? '') === 'active' && !empty($data['url'])) $link = $data;
+    }
+    $own = null; // our own page's path ('' = homepage), or null for any other site
+    $own_query = []; // that page's own ?query, e.g. a Life Progress Bar ?share=
+    if ($link) {
+        $u = parse_url($link['url']);
+        $host = strtolower($u['host'] ?? '');
+        $scheme = strtolower($u['scheme'] ?? '');
+        $tp = trim($u['path'] ?? '', '/');
+        if (in_array($scheme, ['http', 'https'], true)
+            && in_array($host, ['techtrendi.com', 'www.techtrendi.com'], true)
+            && !isset($u['user']) && !preg_match('#^s(/|$)#', $tp)) {
+            $own = $tp;
+            if (isset($u['query'])) parse_str($u['query'], $own_query);
+        }
+    }
+    if ($own === null) {
+        serve_og('Where this link goes', 'TechTrendi short links show you where they go before you open them.',
+            $DEFAULT_IMAGE, 'image/jpeg', $SITE_URL . '/s/' . $code, '', '', '', 'website');
+    }
+    // Carry on below as if the bot had asked for our own page, with that page's own
+    // query (not the short link's), so pages that read e.g. ?share= preview correctly.
+    $path = $own;
+    $_GET = $own_query;
+    $_GET['path'] = $own;
+}
+
 $parts = explode('/', $path);
 
 // Handle single-segment pages (no slug needed)
