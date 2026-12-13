@@ -4150,22 +4150,24 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
   const two = withNr({ telecel: T, at: T });
   const dash = textOf(html(React.createElement(NotRecheckedNotice, { data: fr(two), fresh: true } as any)));
   check("not re-checked: the comparison page names the networks, their date and (on a fresh live check) that the others are up to date, in plain words",
-    dash.includes("We can't reach the websites of AT and Telecel right now, so we can't check their prices. Their prices here are from 4 Dec 2026. MTN prices are up to date. Check with your network before you buy."), dash);
+    dash.includes("AT and Telecel prices were last checked on 4 Dec 2026. MTN prices are up to date. Check with your network before you buy."), dash);
   const notFresh = textOf(html(React.createElement(LiveStatus, { data: fr(two) } as any)));
   const savedCopy = textOf(html(React.createElement(LiveStatus, { data: { ...fr(two), freshness: { ...fr(two).freshness, source: "saved" } } } as any)));
   const meta = src("src/components/data-bundles/meta.tsx");
   check("not re-checked (Codex, PR #106): 'up to date' only on a live check on schedule; never before mount, on a saved copy or a stale check",
-    notFresh.includes("Their prices here are from 4 Dec 2026.") && !notFresh.includes("up to date") && savedCopy.includes("Their prices here are from 4 Dec 2026.") && !savedCopy.includes("up to date") &&
+    notFresh.includes("AT and Telecel prices were last checked on 4 Dec 2026.") && !notFresh.includes("up to date") && savedCopy.includes("AT and Telecel prices were last checked on 4 Dec 2026.") && !savedCopy.includes("up to date") &&
     /<NotRecheckedNotice data=\{data\} only=\{only\} fresh=\{false\} \/>/.test(meta) && /<NotRecheckedNotice data=\{data\} only=\{only\} fresh=\{now !== null && onSchedule && !stale\} \/>/.test(meta), notFresh + " || " + savedCopy);
   const tel = textOf(html(React.createElement(LiveStatus, { data: fr(two), only: "telecel" } as any)));
   check("not re-checked: Telecel's own page says it for Telecel only",
-    tel.includes("We can't reach Telecel's website right now, so we can't check its prices. The Telecel prices here are from 4 Dec 2026. Check with Telecel before you buy.") && !tel.includes("AT"), tel);
+    tel.includes("Telecel prices were last checked on 4 Dec 2026. Check with Telecel before you buy.") && !tel.includes("AT"), tel);
   const mtn = html(React.createElement(LiveStatus, { data: fr(two), only: "mtn" } as any));
   const none = html(React.createElement(LiveStatus, { data: fr(doc) } as any));
   check("not re-checked: nothing shows on a page whose network was checked, or when every network was checked",
     !mtn.includes('data-testid="not-rechecked"') && !none.includes('data-testid="not-rechecked"'));
   const diff = textOf(html(React.createElement(NotRecheckedNotice, { data: fr(withNr({ telecel: "2026-12-11T20:17:19Z", at: T })), fresh: true } as any)));
-  check("not re-checked: different dates are given per network", diff.includes("AT prices are from 4 Dec 2026 and Telecel prices are from 11 Dec 2026. MTN prices are up to date."), diff);
+  check("not re-checked: different dates are given per network", diff.includes("AT prices were last checked on 4 Dec 2026 and Telecel prices on 11 Dec 2026. MTN prices are up to date."), diff);
+  check("not re-checked (owner, 13 Dec): calm wording, only the date; never \"can't reach\" or \"can't check\"",
+    ![dash, tel, diff, notFresh, savedCopy].some((t) => /can't|cannot|could not/i.test(t)), dash);
   check("not re-checked: each network page passes its network to the status strip; the homepage's 'Best GH₵20 data' skips networks that were not re-checked",
     /<LiveStatus data=\{data\} only=\{network\} \/>/.test(src("src/pages/data-bundles/DataBundlesNetwork.tsx")) &&
     /const old = notRecheckedOf\(model\.doc\);/.test(src("src/components/home/HeroTapeFacts.tsx")) && /canWin\(b\) && !\(b\.network in old\)\)/.test(src("src/components/home/HeroTapeFacts.tsx")));

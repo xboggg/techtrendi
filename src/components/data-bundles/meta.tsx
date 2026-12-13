@@ -58,14 +58,15 @@ export function NotRecheckedNotice({ data, only, fresh = false }: { data: Bundle
   const dates = [...new Set(nets.map((n) => fmtDate(nr[n])))];
   const others = model.networks.filter((n) => !(n in nr));
   const one = nets.length === 1;
+  // Plain and calm (owner, 13 Dec): just which prices and when they were last checked.
   const when = dates.length === 1
-    ? <>{one ? `The ${name(nets[0])} prices here are` : "Their prices here are"} from <b>{dates[0]}</b>.</>
-    : <>{nets.map((n, i) => <span key={n}>{i > 0 ? (i === nets.length - 1 ? " and " : ", ") : ""}{name(n)} prices are from <b>{fmtDate(nr[n])}</b></span>)}.</>;
+    ? <>{joinNames(nets.map(name))} prices were last checked on <b>{dates[0]}</b>.</>
+    : <>{nets.map((n, i) => <span key={n}>{i > 0 ? (i === nets.length - 1 ? " and " : ", ") : ""}{name(n)} prices{i === 0 ? " were last checked" : ""} on <b>{fmtDate(nr[n])}</b></span>)}.</>;
   return (
     <div role="status" data-testid="not-rechecked" data-networks={nets.join(" ")} className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-100/80 px-3 py-2 text-sm text-amber-950 dark:bg-amber-500/15 dark:text-amber-100">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>
-        We can&apos;t reach {one ? `${name(nets[0])}'s website` : `the websites of ${joinNames(nets.map(name))}`} right now, so we can&apos;t check {one ? "its" : "their"} prices. {when}{" "}
+        {when}{" "}
         {!only && fresh && others.length > 0 && <>{joinNames(others.map(name))} prices are up to date. </>}
         Check with {one ? name(nets[0]) : "your network"} before you buy.
       </span>
