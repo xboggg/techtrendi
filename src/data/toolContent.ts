@@ -57,6 +57,26 @@ export const toolContentData: Record<string, ToolContent> = {
     ],
   },
 
+  'stolen-phone-card': {
+    intro:
+      "When a phone is snatched, people lose money in the first hour because the thief still has the SIM, and the SIM receives the codes that unlock MoMo, WhatsApp and bank apps. This card puts the steps in the order that stops that, with the numbers for MTN, Telecel and AT taken from their own websites. Where a network does not publish a number, the card says so instead of guessing.",
+    howTo: [
+      "Pick the network the stolen SIM was on",
+      "Borrow a phone and do step 1 first: block the SIM and the mobile money wallet",
+      "Work down the list and tap \"Mark as done\" as you go; your ticks stay on this device only",
+      "Copy the card or send it to a family member on WhatsApp, so the numbers are not only on the phone you might lose",
+    ],
+    whyNeedIt:
+      "Blocking the SIM is the step most people do last, after they have tried to call their own number or waited to see if the phone turns up. By then the thief may have reset a MoMo PIN with a code sent to that SIM. Doing it first, from someone else's phone, closes that door.",
+    faqs: [
+      { q: "Which number do I call for MTN?", a: "MTN's contact page gives 100, free from an MTN line, and 024 430 0000 from any other network. Ask them to block the SIM and your MoMo wallet in the same call." },
+      { q: "Which number do I call for Telecel?", a: "Telecel's contact page lists the helpline 100 and 050 555 5111, and WhatsApp on 050 100 0300." },
+      { q: "Why is there no number for AT?", a: "AT's website does not list a number for lost or stolen SIMs. Rather than copy one from a blog, we tell you to go to an AT shop with the ID you registered the SIM with." },
+      { q: "Can WhatsApp switch off my account for me?", a: "No. WhatsApp says it cannot deactivate an account for you. You get it back by putting the same number on a new SIM and registering WhatsApp again, which logs the stolen phone out." },
+      { q: "Can the police or my network block the phone itself?", a: "There is no working national system in Ghana for blocking a stolen phone yet. The Ministry's SIM registration FAQ (March 2026) only describes one as a plan for the new SIM registration exercise, which had not started when we checked in December 2026. Report the theft to the police and keep the phone's IMEI: it is on the box, or shown when you dial *#06#." },
+    ],
+  },
+
   'ecg-bill-estimator': {
     intro:
       'Ever stood at the meter wondering how much credit to buy? This estimates your monthly ECG bill using Ghana\'s official PURC residential tariff — the real rates, not a guess. Either type in the units (kWh) from your meter, or, if you have no idea, build an estimate from the appliances in your home. It works for both prepaid top-ups and postpaid budgeting.',

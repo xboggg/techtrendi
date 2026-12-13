@@ -303,6 +303,7 @@ export const routes: RouteRecord[] = [
           // ghana-scam-checker / password-checker); nginx 301s the old URLs.
           // Page files kept (ScamAnalyzer.tsx, PasswordStrength.tsx) so this can be undone.
           { path: "tools/incident-response", lazy: t(() => import("../pages/tools/IncidentResponse")) },
+          { path: "tools/stolen-phone-card", lazy: t(() => import("../pages/tools/StolenPhoneCard")) },
           { path: "tools/wifi-qr-generator", lazy: t(() => import("../pages/tools/WifiQrGenerator")) },
           { path: "tools/this-day-in-history", lazy: t(() => import("../pages/tools/ThisDayInHistory")) },
           { path: "tools/life-progress-bar", lazy: t(() => import("../pages/tools/LifeProgressBar")) },
