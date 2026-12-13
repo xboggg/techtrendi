@@ -246,14 +246,30 @@ function withoutContent({ content: _content, ...card }: Row): Row {
   return card;
 }
 
+// 13 Dec 2026: the /blog and /news cards now get ONLY the fields those pages
+// read, the same list each page asks the database for after it loads (Blog.tsx
+// and News.tsx fetch(...select=...)). SEO fields, image credits and timestamps
+// the cards never show were a third of the hidden page data. Keep these lists
+// in step with the two page fetches.
+const BLOG_CARD_FIELDS = ["id", "title", "slug", "excerpt", "category", "cover_image", "read_time_minutes", "created_at", "author", "tags", "views", "is_premium"];
+const NEWS_CARD_FIELDS = ["id", "title", "slug", "excerpt", "category", "topic", "country", "cover_image", "read_time_minutes", "created_at", "author"];
+
+function pick(fields: string[]) {
+  return (row: Row): Row => {
+    const out: Row = {};
+    for (const f of fields) if (f in row) out[f] = row[f];
+    return out;
+  };
+}
+
 export async function blogListLoader() {
   if (!import.meta.env.SSR) return null;
-  return [...(await getBlogMap()).values()].map(withoutContent);
+  return [...(await getBlogMap()).values()].map(pick(BLOG_CARD_FIELDS));
 }
 
 export async function newsListLoader() {
   if (!import.meta.env.SSR) return null;
-  return [...(await getNewsMap()).values()].map(withoutContent);
+  return [...(await getNewsMap()).values()].map(pick(NEWS_CARD_FIELDS));
 }
 
 // Same fix for /store — DigiStore.tsx fetched products entirely client-side

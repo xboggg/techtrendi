@@ -1,6 +1,6 @@
 <?php
 /**
- * Fallback for /blog/<slug> and /news/<slug> when no prerendered .html exists.
+ * Fallback for /blog/<slug>, /news/<slug> and /scam-alerts/<slug> when no prerendered .html exists.
  *
  * Every article gets a static page from the build, but the build only runs
  * once a day (and GitHub delays scheduled runs by hours). Articles published
@@ -28,10 +28,15 @@ $path = isset($_GET['path']) ? trim($_GET['path'], '/') : '';
 $status = 404;
 $reason = 'bad-path';
 
-if (preg_match('#^(blog|news)/([a-z0-9][a-z0-9-]{0,199})$#', $path, $m)) {
-    $table = $m[1] === 'blog' ? 'articles' : 'news';
+// Scam alerts (added 13 Dec 2026): same check, so an alert shared on WhatsApp
+// before the next build still opens, and a made-up alert address is a real 404.
+// Slugs may contain capitals (a few news slugs do), so allow them.
+if (preg_match('#^(blog|news|scam-alerts)/([A-Za-z0-9][A-Za-z0-9-]{0,199})$#', $path, $m)) {
+    $tables = ['blog' => 'articles', 'news' => 'news', 'scam-alerts' => 'security_scam_alerts'];
+    $table = $tables[$m[1]];
+    $extra = $m[1] === 'scam-alerts' ? '&is_published=eq.true' : '';
     $url = $SUPABASE_URL . '/rest/v1/' . $table
-         . '?slug=eq.' . rawurlencode($m[2]) . '&select=slug&limit=1';
+         . '?slug=eq.' . rawurlencode($m[2]) . $extra . '&select=slug&limit=1';
 
     $ch = curl_init();
     curl_setopt_array($ch, [

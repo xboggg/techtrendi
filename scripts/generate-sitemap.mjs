@@ -105,6 +105,8 @@ for (const file of files) {
   const seg = path.split("/")[0];
   if (EXCLUDE_EXACT.has(path)) continue;
   if (EXCLUDE_PREFIX.includes(seg)) continue;
+  // Search Console ownership files (public/google<hex>.html) are not pages (13 Dec 2026 audit).
+  if (/^google[0-9a-f]+$/.test(path)) continue;
   // Ei Tech! single-meme pages are noindex (EiTechMemePage.tsx); only the /ei-tech list is listed.
   if (path.startsWith("ei-tech/")) continue;
   // Single tech event pages are noindex (TechEventPage.tsx); only the /tech-events list is listed.
