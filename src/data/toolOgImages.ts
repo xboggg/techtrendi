@@ -109,6 +109,7 @@ export const TOOL_OG_IMAGES: ReadonlySet<string> = new Set([
   "startup-validator",
   "statistics-visualizer",
   "stock-alert",
+  "stolen-phone-card",
   "subscription-tracker",
   "tech-stack-recommender",
   "tech-trivia-generator",

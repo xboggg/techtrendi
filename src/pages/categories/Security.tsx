@@ -563,6 +563,7 @@ export default function Security() {
                 <div className="flex flex-wrap gap-3 mt-6">
                   <a href="tel:292" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-500 text-white text-lg font-bold hover:bg-red-600 transition-colors"><Phone className="w-5 h-5" /> Call 292 now</a>
                   <Link to="/blog/how-to-stay-safe-online-in-ghana" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-medium hover:bg-white/15 transition-colors">Full step-by-step guide <ArrowRight className="w-4 h-4" /></Link>
+                  <Link to="/tools/stolen-phone-card" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-medium hover:bg-white/15 transition-colors">Phone stolen? Emergency card <ArrowRight className="w-4 h-4" /></Link>
                 </div>
               </div>
             </div>
