@@ -26,6 +26,7 @@ import { Advice } from "@/components/data-bundles/Advice";
 import { LiveStatus, ShareWhatsApp, SourcesAndDisclaimer, SourceLine } from "@/components/data-bundles/meta";
 import { WhatChanged } from "@/components/data-bundles/WhatChanged";
 import { DisplayMenu } from "@/components/data-bundles/ThemePill";
+import { VisitingGhanaLink } from "@/components/visit/VisitingGhanaLink";
 import { DataBundlesChrome, Details, NetPill, ScanSweep, TextSizeToggle, glass, useFocusTitleOnNavigate } from "@/components/data-bundles/shared";
 import { cn } from "@/lib/utils";
 
@@ -188,6 +189,7 @@ export default function DataBundlesDashboard() {
             <Leaderboards model={model} basePath={basePath} />
             <MonthlyPlanner model={model} />
             <Advice model={model} />
+            {data.country.id === "ghana" && <VisitingGhanaLink />}
             <Faq model={model} />
             <SourcesAndDisclaimer data={data} />
             <div className={cn(glass, "flex flex-col items-center gap-3 p-6 text-center")}>
