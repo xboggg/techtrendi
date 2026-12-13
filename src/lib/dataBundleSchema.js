@@ -106,6 +106,7 @@ export function validateDataset(doc) {
   if (doc.retiredBundles !== undefined && !(Array.isArray(doc.retiredBundles) && doc.retiredBundles.every((x) => isObj(x) && isStr(x.network) && isStr(x.name)))) errors.push("retiredBundles must be a list of {network, name}");
   if (doc.confirmedBundles !== undefined && !(Array.isArray(doc.confirmedBundles) && doc.confirmedBundles.every((x) => isObj(x) && isStr(x.network) && isStr(x.name)))) errors.push("confirmedBundles must be a list of {network, name, was}");
   if (doc.acceptedCodes !== undefined && !(Array.isArray(doc.acceptedCodes) && doc.acceptedCodes.every((x) => isObj(x) && isStr(x.network) && isStr(x.name) && "to" in x))) errors.push("acceptedCodes must be a list of {network, name, from, to}");
+  if (doc.notRechecked !== undefined && !notRecheckedOk(doc)) errors.push("notRechecked must be {network: UTC timestamp} for some, not all, of the networks");
   if (doc.heldChanges !== undefined && !(Array.isArray(doc.heldChanges) && doc.heldChanges.every((x) => isObj(x) && isStr(x.item) && HELD_FIELDS.includes(x.field) && isStr(x.reason) && "old" in x && "new" in x))) errors.push("heldChanges must be a list of {item, field, at?, old, new, reason}");
   if (doc.liftedConditions !== undefined && !(Array.isArray(doc.liftedConditions) && doc.liftedConditions.every((x) => isObj(x) && isStr(x.network) && isStr(x.name) && isStr(x.was)))) errors.push("liftedConditions must be a list of {network, name, was}");
   if (Array.isArray(doc.bundles)) doc.bundles.forEach((b, i) => {
@@ -182,6 +183,20 @@ export const MAX_NETWORK_DROP = 0.3;
  *  validate.MAX_VANISH / MAX_VANISH_SHARE; it lists smaller removals in retiredBundles). */
 export const MAX_VANISH = 2;
 export const MAX_VANISH_SHARE = 0.1;
+/** notRechecked (13 Dec 2026): networks the checker could not reach on its last run, each with
+ *  when it was last really checked ("2026-12-04T20:17:16Z"). Their figures are that check's.
+ *  The checker's validate.not_rechecked_checks: known networks only, some but never all. */
+const UTC_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+function notRecheckedOk(doc) {
+  const nr = doc.notRechecked;
+  const nets = isObj(doc.networks) ? Object.keys(doc.networks) : [];
+  if (!isObj(nr) || Object.keys(nr).length === 0) return false;
+  if (!Object.entries(nr).every(([k, v]) => nets.includes(k) && typeof v === "string" && UTC_STAMP.test(v))) return false;
+  return !(nets.length > 0 && nets.every((n) => n in nr));
+}
+/** {network: last real check} for the networks a document marks as not re-checked; {} when none. */
+export const notRecheckedOf = (doc) => (isObj(doc) && doc.notRechecked !== undefined && notRecheckedOk(doc) ? { ...doc.notRechecked } : {});
+
 /** heldChanges fields (the checker's validate.HELD_FIELDS). */
 export const HELD_FIELDS = ["price", "mb", "ghsPerMb", "ussd", "unconfirmed"];
 /** "network|name" of every bundle a snapshot holds back a change for (heldChanges). */

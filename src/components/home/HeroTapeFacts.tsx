@@ -9,6 +9,7 @@ import { useBundleData } from "@/hooks/useBundleData";
 import { scheduleShown } from "@/components/data-bundles/meta";
 import { hoursSince } from "@/components/data-bundles/shared";
 import { canWin, fmtMb, isAllDay } from "@/lib/dataBundles";
+import { notRecheckedOf } from "@/lib/dataBundleSchema.js";
 import { eventPath, MON, parts, useTechEventsLive, useToday } from "@/data/techEvents";
 
 export interface TapeFacts {
@@ -35,7 +36,9 @@ export default function HeroTapeFacts({ onChange }: { onChange: (facts: TapeFact
     // The model's own bundles and the data prices page's own rules (Codex, PR #95): only an
     // all-day bundle that the page itself would name a winner. Pending, conditional,
     // unconfirmed, disputed or time-limited bundles are never advertised here.
-    const list = model.bundles.filter((b) => b.price === 20 && isAllDay(b) && canWin(b));
+    // A network the checker could not reach (notRechecked) is never named "best": its prices are old.
+    const old = notRecheckedOf(model.doc);
+    const list = model.bundles.filter((b) => b.price === 20 && isAllDay(b) && canWin(b) && !(b.network in old));
     // The most data for GH₵20.
     list.sort((a, b) => b.mb - a.mb || a.network.localeCompare(b.network) || a.name.localeCompare(b.name));
     const best = list[0];

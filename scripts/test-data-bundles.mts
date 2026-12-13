@@ -3671,8 +3671,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       const tape = src("src/components/home/HeroTapeFacts.tsx");
       const rl = src("src/components/home/RundownLive.tsx"), ar = src("src/components/home/AfricaRundownBox.tsx");
       const dateCalls = [...rl.matchAll(/toLocaleDateString\([^)]*\)/g), ...ar.matchAll(/toLocaleDateString\([^)]*\)/g)].map((x) => x[0]);
-      check("homepage: the strip's best GH₵20 deal is an all-day bundle the data prices page would name a winner (isAllDay + canWin on model.bundles, network by name)",
-        /model\.bundles\.filter\(\(b\) => b\.price === 20 && isAllDay\(b\) && canWin\(b\)\)/.test(tape) && /model\.networkInfo\(best\.network\)/.test(tape) && !/model\.doc/.test(tape));
+      check("homepage: the strip's best GH₵20 deal is an all-day bundle the data prices page would name a winner (isAllDay + canWin on model.bundles, network by name); a network not re-checked (13 Dec 2026) is skipped, the only use of model.doc",
+        /model\.bundles\.filter\(\(b\) => b\.price === 20 && isAllDay\(b\) && canWin\(b\) && !\(b\.network in old\)\)/.test(tape) && /model\.networkInfo\(best\.network\)/.test(tape) &&
+        /const old = notRecheckedOf\(model\.doc\);/.test(tape) && !/model\.doc/.test(tape.replace("notRecheckedOf(model.doc)", "")));
       check("homepage: every Rundown date is printed in Ghana time (no day mismatch between the baked page and the visitor's browser)",
         dateCalls.length === 4 && dateCalls.every((c) => c.includes('timeZone: "Africa/Accra"')), dateCalls.join(" | "));
       check("homepage: a successful empty answer clears the baked scam alerts and Rundown lists (withdrawn items leave); only a failed request keeps them",
@@ -4114,6 +4115,54 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
   // 4. A+ sheet.
   check("A+ sheet: only the heading and the mini display grow (zoom); quick amounts, keypad and 'Show results' keep their size, so every key shows at 390x844",
     /const zoom = large \? \{ zoom: LARGE_TEXT_ZOOM \} : undefined;/.test(ph) && (ph.match(/style=\{zoom\}/g) ?? []).length === 2 && /data-testid="bf-mini" style=\{zoom\}/.test(ph) && !/flex min-h-0 flex-1 flex-col" style=/.test(ph));
+}
+
+// ------------------------------------------------------------------ 13 Dec 2026: networks the checker could not reach
+// Telecel blocked the checker (403 bot wall, 11 Dec) and AT's feed went offline (4 Dec). The checker now keeps
+// updating the networks it can reach and marks the others in notRechecked with their last real check.
+{
+  const React = await import("react");
+  (globalThis as any).React = React;
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { StaticRouter } = await import("react-router-dom/server");
+  const { LiveStatus } = await import("../src/components/data-bundles/meta");
+  const { DATA_BUNDLE_COUNTRIES } = await import("../src/data/dataBundleCountries");
+  const { notRecheckedOf } = await import("../src/lib/dataBundleSchema.js");
+  const src = (p: string) => readFileSync(join(ROOT, p), "utf8");
+  const html = (el: unknown) => renderToStaticMarkup(React.createElement(StaticRouter, { location: "/data-bundles/ghana" }, el as any) as any);
+  const textOf = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/ \./g, ".").trim();
+  const withNr = (nr: unknown) => ({ ...JSON.parse(JSON.stringify(doc)), notRechecked: nr }) as BundleDataset;
+  const T = "2026-12-04T20:17:16Z";
+
+  check("not re-checked: a document marking some networks passes the schema; its figures are content (a new row), never volatile",
+    validateDataset(withNr({ telecel: T })).ok && validateDataset(withNr({ telecel: T, at: T })).ok && !VOLATILE_FIELDS.includes("notRechecked") &&
+    contentKey(withNr({ telecel: T })) !== contentKey(doc));
+  const bad = [{}, { glo: T }, { at: "4 Dec 2026" }, { at: 5 }, [T], { mtn: T, telecel: T, at: T }];
+  check("not re-checked: malformed values are rejected (empty, unknown network, not a UTC timestamp, a list, or every network), so the page keeps its bundled prices",
+    bad.every((nr) => !validateDataset(withNr(nr)).ok) && bad.every((nr) => Object.keys(notRecheckedOf(withNr(nr))).length === 0),
+    bad.filter((nr) => validateDataset(withNr(nr)).ok).map((x) => JSON.stringify(x)).join(" "));
+  const row = { data: withNr({ telecel: T, at: T }), captured_at: "2026-12-13T01:17:20Z", checked_at: "2026-12-13T04:17:20Z" };
+  const res = resolveSnapshot(doc, row, Date.parse("2026-12-13T05:00:00Z"));
+  check("not re-checked: a live row with the mark is used (newer, different content) and keeps the mark",
+    !!res && res.doc.notRechecked?.telecel === T && res.doc.notRechecked?.at === T && res.freshness.checkedAt === "2026-12-13T04:17:20Z");
+
+  const fr = (d: BundleDataset) => ({ country: DATA_BUNDLE_COUNTRIES.ghana, model: createBundleModel(d), freshness: { capturedAt: d.capturedAt, checkedAt: "2026-12-13T04:17:20Z", source: "live" as const } });
+  const two = withNr({ telecel: T, at: T });
+  const dash = textOf(html(React.createElement(LiveStatus, { data: fr(two) } as any)));
+  check("not re-checked: the comparison page names the networks, their date and that the others are up to date, in plain words",
+    dash.includes("We can't reach the websites of AT and Telecel right now, so we can't check their prices. Their prices here are from 4 Dec 2026. MTN prices are up to date. Check with your network before you buy."), dash);
+  const tel = textOf(html(React.createElement(LiveStatus, { data: fr(two), only: "telecel" } as any)));
+  check("not re-checked: Telecel's own page says it for Telecel only",
+    tel.includes("We can't reach Telecel's website right now, so we can't check its prices. The Telecel prices here are from 4 Dec 2026. Check with Telecel before you buy.") && !tel.includes("AT"), tel);
+  const mtn = html(React.createElement(LiveStatus, { data: fr(two), only: "mtn" } as any));
+  const none = html(React.createElement(LiveStatus, { data: fr(doc) } as any));
+  check("not re-checked: nothing shows on a page whose network was checked, or when every network was checked",
+    !mtn.includes('data-testid="not-rechecked"') && !none.includes('data-testid="not-rechecked"'));
+  const diff = textOf(html(React.createElement(LiveStatus, { data: fr(withNr({ telecel: "2026-12-11T20:17:19Z", at: T })) } as any)));
+  check("not re-checked: different dates are given per network", diff.includes("AT prices are from 4 Dec 2026 and Telecel prices are from 11 Dec 2026."), diff);
+  check("not re-checked: each network page passes its network to the status strip; the homepage's 'Best GH₵20 data' skips networks that were not re-checked",
+    /<LiveStatus data=\{data\} only=\{network\} \/>/.test(src("src/pages/data-bundles/DataBundlesNetwork.tsx")) &&
+    /const old = notRecheckedOf\(model\.doc\);/.test(src("src/components/home/HeroTapeFacts.tsx")) && /canWin\(b\) && !\(b\.network in old\)\)/.test(src("src/components/home/HeroTapeFacts.tsx")));
 }
 
 function unitsLineText(mm: BundleModel): string {
