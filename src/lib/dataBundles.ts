@@ -232,6 +232,9 @@ export interface BundleDataset {
   capturedAt: string;
   /** Changes held back for a human (the checker's heldChanges); old values are in the data. */
   heldChanges?: HeldChange[];
+  /** Networks the checker could not reach, each with when it last really checked them
+   *  (UTC, "2026-12-04T20:17:16Z"); their figures are from that check. Absent = all fresh. */
+  notRechecked?: Partial<Record<NetworkId, string>>;
   /** Optional, legacy: when the figures were last re-checked. Freshness now
    *  comes from the snapshot row at runtime. Falls back to capturedAt. */
   checkedAt?: string;

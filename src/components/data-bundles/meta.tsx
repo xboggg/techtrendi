@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import { AlertTriangle, BadgeCheck, Check, ChevronDown, ExternalLink, Clock, Link2, ShieldCheck, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BundleData } from "@/hooks/useBundleData";
+import { notRecheckedOf } from "@/lib/dataBundleSchema.js";
 import { NetPill, checkedClock, copyText, savedStamp, fmtDate, fullStamp, glass, hoursSince, timeAgo, useNow, unitsMethod } from "./shared";
 
 const STALE_HOURS = 24;
@@ -40,6 +41,39 @@ function StaleNotice() {
   );
 }
 
+const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "");
+
+/** Networks the checker could not reach (the dataset's notRechecked): their prices are from their
+ *  last real check. Says which networks and from when. `fresh`: the whole snapshot is a live check
+ *  on schedule (LiveStatus's own rule), the only time the other networks may be called up to date;
+ *  a saved copy, a stopped checker or the page before mount never says so (Codex, PR #106).
+ *  `only`: a network's own page (nothing shows on the page of a network that was checked).
+ *  Dates only (UTC), so the server-rendered page and the browser agree. */
+export function NotRecheckedNotice({ data, only, fresh = false }: { data: BundleData; only?: string; fresh?: boolean }) {
+  const { model } = data;
+  const nr = notRecheckedOf(model.doc);
+  const nets = model.networks.filter((n) => n in nr && (!only || n === only));
+  if (nets.length === 0) return null;
+  const name = (n: string) => model.networkInfo(n).name;
+  const dates = [...new Set(nets.map((n) => fmtDate(nr[n])))];
+  const others = model.networks.filter((n) => !(n in nr));
+  const one = nets.length === 1;
+  // Plain and calm (owner, 13 Dec): just which prices and when they were last checked.
+  const when = dates.length === 1
+    ? <>{joinNames(nets.map(name))} prices were last checked on <b>{dates[0]}</b>.</>
+    : <>{nets.map((n, i) => <span key={n}>{i > 0 ? (i === nets.length - 1 ? " and " : ", ") : ""}{name(n)} prices{i === 0 ? " were last checked" : ""} on <b>{fmtDate(nr[n])}</b></span>)}.</>;
+  return (
+    <div role="status" data-testid="not-rechecked" data-networks={nets.join(" ")} className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-100/80 px-3 py-2 text-sm text-amber-950 dark:bg-amber-500/15 dark:text-amber-100">
+      <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <span>
+        {when}{" "}
+        {!only && fresh && others.length > 0 && <>{joinNames(others.map(name))} prices are up to date. </>}
+        Check with {one ? name(nets[0]) : "your network"} before you buy.
+      </span>
+    </div>
+  );
+}
+
 /** Whether the strip may say "re-checked every N hours": only while the prices shown are
  *  at most two check intervals old (one missed run is tolerated). Older than that (the
  *  live snapshot could not be loaded, or the checker has stopped) the schedule would
@@ -55,7 +89,7 @@ export function scheduleShown(ageHours: number | null, every: number | undefined
  *  Once the prices are older than two intervals the dot stops pulsing and turns amber and
  *  the strip says they come from the last saved check; over a day old the stale notice
  *  shows too. Before mount (prerender) it reads "Prices checked on 18 Oct 2026". */
-export function LiveStatus({ data }: { data: BundleData }) {
+export function LiveStatus({ data, only }: { data: BundleData; only?: string }) {
   const now = useNow();
   if (data.checking) {
     return (
@@ -84,6 +118,7 @@ export function LiveStatus({ data }: { data: BundleData }) {
         </p>
         {/* A saved copy over a day old gets the same warning as a stale live check. */}
         {stale && <StaleNotice />}
+        <NotRecheckedNotice data={data} only={only} fresh={false} />
       </div>
     );
   }
@@ -110,6 +145,7 @@ export function LiveStatus({ data }: { data: BundleData }) {
         )}
       </p>
       {stale && <StaleNotice />}
+      <NotRecheckedNotice data={data} only={only} fresh={now !== null && onSchedule && !stale} />
     </div>
   );
 }

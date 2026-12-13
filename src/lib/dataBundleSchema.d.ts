@@ -16,6 +16,8 @@ export function futureDate(row: unknown, now?: number): string | null;
 export const REQUIRED_MB_PER_GB: number;
 export const VOLATILE_FIELDS: string[];
 export function contentKey(doc: unknown): string;
+/** {network: last real check (UTC)} for the networks a document marks as not re-checked; {} when none or malformed. */
+export function notRecheckedOf(doc: unknown): Record<string, string>;
 /** The checker's bundle order: network, family, price, mb (none first), name. */
 export function compareBundles(a: unknown, b: unknown): number;
 export function captureTime(s: unknown): number;

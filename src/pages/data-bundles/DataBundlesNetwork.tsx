@@ -108,7 +108,7 @@ export default function DataBundlesNetwork() {
             <div className="container mx-auto max-w-6xl px-4 pb-8 pt-3 [@media(max-height:820px)_and_(max-width:639px)]:pt-1.5 md:pb-12 md:pt-8">
               {/* Status, and on phones the A / A+ toggle at the top right (owner, 22 Oct 2026). */}
               <div className="flex items-start justify-between gap-2" data-testid="status-row">
-                <div className="min-w-0 flex-1 sm:pt-0"><LiveStatus data={data} /></div>
+                <div className="min-w-0 flex-1 sm:pt-0"><LiveStatus data={data} only={network} /></div>
                 <DisplayMenu className="-mt-2 shrink-0 sm:hidden" />
               </div>
               <h1 ref={titleRef} tabIndex={-1} data-testid="page-title" className="focus:outline-none mt-2 text-[1.75rem] font-black leading-[1.15] tracking-tight [@media(max-height:820px)_and_(max-width:639px)]:mt-1 [@media(max-height:820px)_and_(max-width:639px)]:text-[1.5rem] sm:mt-3 sm:text-5xl">
