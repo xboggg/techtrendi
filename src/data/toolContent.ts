@@ -51,7 +51,7 @@ export const toolContentData: Record<string, ToolContent> = {
     faqs: [
       { q: 'Is the E-Levy still charged?', a: 'No. The 1% Electronic Transfer Levy was abolished on 2 April 2025, so it no longer applies to your MoMo transactions. If a calculator still adds it, it is out of date.' },
       { q: 'Where do the fees come from?', a: 'Telecel Cash fees come from Telecel\'s own tariff page. MTN cash-out fees come from MTN\'s own fee sheet. MTN does not publish a table for sending money, so its send fee above GH₵100 is as reported by Ghana news sites, and we say so on the page.' },
-      { q: 'Why does AT Money say "Not published"?', a: 'AT does not show its Money fees on its website. Its terms say the fees are in a user guide at AT shops and agents. We would rather say that than show you a number we cannot check. You can ask at an AT shop or agent, or call AT on 100.' },
+      { q: 'Why does AT Money say "Not published"?', a: 'AT does not show its Money fees on its website. Its terms say the fees are in a user guide at AT shops and agents. We would rather say that than show you a number we cannot check. You can ask at an AT shop or agent.' },
       { q: 'Does the other person pay the fee?', a: 'No. When you send money, the other person gets the full amount. The fee comes out of your wallet, on top of what you send.' },
       { q: 'What does it cost to cash out?', a: 'On both MTN MoMo and Telecel Cash: GH₵0.50 for small amounts, 1% from about GH₵50 up to GH₵2,000, and a flat GH₵20 from GH₵2,000 up. An agent should not ask you for more than this.' },
     ],
