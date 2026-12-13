@@ -44,17 +44,19 @@ function StaleNotice() {
 const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "");
 
 /** Networks the checker could not reach (the dataset's notRechecked): their prices are from their
- *  last real check. Says which networks, from when, and that the others are up to date.
+ *  last real check. Says which networks and from when. `fresh`: the whole snapshot is a live check
+ *  on schedule (LiveStatus's own rule), the only time the other networks may be called up to date;
+ *  a saved copy, a stopped checker or the page before mount never says so (Codex, PR #106).
  *  `only`: a network's own page (nothing shows on the page of a network that was checked).
  *  Dates only (UTC), so the server-rendered page and the browser agree. */
-export function NotRecheckedNotice({ data, only }: { data: BundleData; only?: string }) {
+export function NotRecheckedNotice({ data, only, fresh = false }: { data: BundleData; only?: string; fresh?: boolean }) {
   const { model } = data;
   const nr = notRecheckedOf(model.doc);
   const nets = model.networks.filter((n) => n in nr && (!only || n === only));
   if (nets.length === 0) return null;
   const name = (n: string) => model.networkInfo(n).name;
   const dates = [...new Set(nets.map((n) => fmtDate(nr[n])))];
-  const fresh = model.networks.filter((n) => !(n in nr));
+  const others = model.networks.filter((n) => !(n in nr));
   const one = nets.length === 1;
   const when = dates.length === 1
     ? <>{one ? `The ${name(nets[0])} prices here are` : "Their prices here are"} from <b>{dates[0]}</b>.</>
@@ -64,7 +66,7 @@ export function NotRecheckedNotice({ data, only }: { data: BundleData; only?: st
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>
         We can&apos;t reach {one ? `${name(nets[0])}'s website` : `the websites of ${joinNames(nets.map(name))}`} right now, so we can&apos;t check {one ? "its" : "their"} prices. {when}{" "}
-        {!only && fresh.length > 0 && <>{joinNames(fresh.map(name))} prices are up to date. </>}
+        {!only && fresh && others.length > 0 && <>{joinNames(others.map(name))} prices are up to date. </>}
         Check with {one ? name(nets[0]) : "your network"} before you buy.
       </span>
     </div>
@@ -115,7 +117,7 @@ export function LiveStatus({ data, only }: { data: BundleData; only?: string }) 
         </p>
         {/* A saved copy over a day old gets the same warning as a stale live check. */}
         {stale && <StaleNotice />}
-        <NotRecheckedNotice data={data} only={only} />
+        <NotRecheckedNotice data={data} only={only} fresh={false} />
       </div>
     );
   }
@@ -142,7 +144,7 @@ export function LiveStatus({ data, only }: { data: BundleData; only?: string }) 
         )}
       </p>
       {stale && <StaleNotice />}
-      <NotRecheckedNotice data={data} only={only} />
+      <NotRecheckedNotice data={data} only={only} fresh={now !== null && onSchedule && !stale} />
     </div>
   );
 }
