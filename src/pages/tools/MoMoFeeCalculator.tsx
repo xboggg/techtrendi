@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Smartphone, ArrowDownToLine, Info } from "lucide-react";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
+import { VisitingGhanaLink } from "@/components/visit/VisitingGhanaLink";
 
 // ---------------------------------------------------------------------------
 // FEE RULES — checked 28 November 2026. E-Levy ABOLISHED (2 April 2025) -> no levy.
@@ -291,6 +292,8 @@ export default function MoMoFeeCalculator() {
             1 June 2026 was suspended by the Bank of Ghana. Networks can change fees at any
             time, so always look at the fee on your phone before you confirm.
           </p>
+
+          <VisitingGhanaLink className="mt-6" />
         </div>
 
       </div>

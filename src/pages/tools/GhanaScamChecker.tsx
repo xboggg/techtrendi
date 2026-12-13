@@ -3,6 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { Shield, ShieldAlert, ShieldCheck, AlertTriangle, Search, Upload, ImageIcon, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { VisitingGhanaLink } from "@/components/visit/VisitingGhanaLink";
 import { checkMessage, NUMBER_PATTERNS, type ScamIndicator } from "@/lib/scamPatterns";
 
 export default function GhanaScamChecker() {
@@ -252,6 +253,8 @@ export default function GhanaScamChecker() {
             ))}
           </div>
         </div>
+
+        <VisitingGhanaLink className="mt-5" />
 
         <p className="text-xs text-muted-foreground mt-4 text-center">
           Report scams to Ghana Police Cybercrime Unit: 18555 · CRTF: 0800-900-111
