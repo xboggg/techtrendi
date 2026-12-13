@@ -257,7 +257,7 @@ export default function GhanaScamChecker() {
         <VisitingGhanaLink className="mt-5" />
 
         <p className="text-xs text-muted-foreground mt-4 text-center">
-          Report scams to Ghana Police Cybercrime Unit: 18555 · CRTF: 0800-900-111
+          Report scams to the Cyber Security Authority: call or text 292 · WhatsApp 0501603111. Police: 18555 or 191
         </p>
       </div>
     </Layout>

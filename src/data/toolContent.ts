@@ -92,7 +92,7 @@ export const toolContentData: Record<string, ToolContent> = {
       { q: 'Can it tell me if a phone number belongs to a scammer?', a: 'No. The number check only tells you which network or country a number is from, for example MTN Ghana or a UK number. It does not have a list of scammers\' numbers. Judge the message itself, not just the number.' },
       { q: 'Do you keep the messages or screenshots I check?', a: 'No. Reading the screenshot and checking the text both happen in your own browser. We do not keep your messages.' },
       { q: 'Someone sent me MoMo "by mistake" and wants it back. What should I do?', a: 'Do not send anything back yourself. This is a common trick: the first transfer is often reversed later, so you lose your own money. Ask them to contact their network to reverse it, and check your actual MoMo balance by dialling your network\'s menu, not by trusting an SMS.' },
-      { q: 'Where do I report a scam in Ghana?', a: 'Call the Ghana Police Cybercrime Unit on 18555, or the CRTF on 0800-900-111.' },
+      { q: 'Where do I report a scam in Ghana?', a: 'Report it to the Cyber Security Authority (CSA): call or text 292, WhatsApp 0501603111, or email report@csa.gov.gh. You can also call the police on 18555 or 191.' },
     ],
   },
 
