@@ -103,7 +103,7 @@ const PROVIDERS: Provider[] = [
     emoji: "💙",
     fees: { send: null, offnet: null, cashout: null },
     source: "AT does not publish its Money fees online. Its terms say the fees are in a user guide at AT shops and agents.",
-    check: "Ask at an AT shop or agent, or call AT on 100.",
+    check: "Ask at an AT shop or agent.",
   },
 ];
 
