@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,6 +59,30 @@ interface Incident {
   preventionTip: string;
 }
 
+// Numbers checked 13 Dec 2026 on each official page (same as /tools/stolen-phone-card):
+// MTN mtn.com.gh/contact (100 free from an MTN line, 024 430 0000 from any other network);
+// Telecel telecel.com.gh/contact-us (050 555 5111, WhatsApp 050 100 0300);
+// AT publishes no number for this, so we send people to an AT shop instead of guessing.
+const NETWORK_CONTACTS: Contact[] = [
+  { name: "MTN: from an MTN line (free)", value: "100", type: "phone" },
+  { name: "MTN: from any other network", value: "024 430 0000", type: "phone" },
+  { name: "Telecel helpline", value: "050 555 5111", type: "phone" },
+  { name: "Telecel on WhatsApp", value: "050 100 0300", type: "whatsapp" },
+];
+
+const NETWORK_HOW_TO =
+  "MTN: dial 100 from an MTN line, or 024 430 0000 from any other phone. Telecel: call 050 555 5111 or WhatsApp 050 100 0300. AT does not publish a number for this, so go straight to an AT shop with your ID.";
+
+const CSA_CONTACTS: Contact[] = [
+  { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
+  { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
+];
+
+const POLICE_CONTACTS: Contact[] = [
+  { name: "Ghana Police", value: "18555", type: "phone" },
+  { name: "Ghana Police (emergency)", value: "191", type: "phone" },
+];
+
 const incidents: Incident[] = [
   {
     id: "momo",
@@ -68,15 +93,15 @@ const incidents: Incident[] = [
     headerBg: "bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800",
     steps: [
       {
-        title: "Call your network provider immediately",
+        title: "Call your network now and block your wallet",
         description:
-          "Dial 100 from any phone. Tell them your MoMo has been compromised and request an immediate freeze on your account. Do NOT hang up until they confirm the freeze.",
+          NETWORK_HOW_TO + " Tell them someone took money from your wallet and ask them to block it. Do NOT hang up until they confirm it is blocked.",
         urgency: "first",
       },
       {
-        title: "Go to a network store in person",
+        title: "Go to a network shop in person",
         description:
-          "Visit the nearest MTN, Telecel or AT office with your Ghana Card. Request a full account audit and new SIM if your number was ported.",
+          "Take your Ghana Card to the nearest MTN, Telecel or AT shop. Ask them to show you what left your wallet and when. If your SIM stopped working, someone may have swapped it: ask for a new SIM on the same number.",
         urgency: "first",
       },
       {
@@ -98,12 +123,7 @@ const incidents: Incident[] = [
         urgency: "today",
       },
     ],
-    contacts: [
-      { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
-      { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
-      { name: "Your network: MTN, Telecel or AT (customer care)", value: "100", type: "phone" },
-      { name: "Ghana Police (free on all networks)", value: "191", type: "phone" },
-    ],
+    contacts: [...NETWORK_CONTACTS, ...CSA_CONTACTS, ...POLICE_CONTACTS],
     preventionTip:
       "Never share your MoMo PIN with anyone, not even someone claiming to be from the network. Legitimate agents will never ask for your PIN over the phone.",
   },
@@ -117,9 +137,15 @@ const incidents: Incident[] = [
       "bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800",
     steps: [
       {
-        title: "Re-register your phone number on WhatsApp",
+        title: "Log back in to WhatsApp with your number",
         description:
-          "Open WhatsApp on your phone, enter your number, and request a new verification code via SMS. This will kick the hacker out of your account.",
+          "Open WhatsApp on your phone, enter your number, and type the 6-digit code WhatsApp sends you by SMS. Logging back in this way logs the other person out.",
+        urgency: "first",
+      },
+      {
+        title: "Asked for a PIN you never set?",
+        description:
+          "The hacker may have turned on two-step verification. If you don't know the PIN, you have to wait 7 days before WhatsApp lets you log in without it. Warn your contacts in the meantime.",
         urgency: "first",
       },
       {
@@ -137,7 +163,7 @@ const incidents: Incident[] = [
       {
         title: "Check linked devices",
         description:
-          "Go to Settings > Linked Devices and remove any devices you do not recognize. The hacker may have linked a computer to read your messages.",
+          "Go to Settings > Linked devices and log out of any device you do not recognise. The hacker may have linked a computer to read your messages.",
         urgency: "next",
       },
       {
@@ -148,14 +174,14 @@ const incidents: Incident[] = [
       },
     ],
     contacts: [
+      // WhatsApp's own help page for hacked accounts (checked 13 Dec 2026).
       {
-        name: "WhatsApp Support",
-        value: "support@whatsapp.com",
-        type: "email",
+        name: "WhatsApp help: if your account was hacked",
+        value: "faq.whatsapp.com/1131652977717250",
+        type: "url",
       },
-      { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
-      { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
-      { name: "Ghana Police (free on all networks)", value: "191", type: "phone" },
+      ...CSA_CONTACTS,
+      ...POLICE_CONTACTS,
     ],
     preventionTip:
       "Never share your WhatsApp verification code with anyone. WhatsApp will never call or message you asking for your code. Enable 2-step verification now.",
@@ -200,11 +226,7 @@ const incidents: Incident[] = [
         urgency: "today",
       },
     ],
-    contacts: [
-      { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
-      { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
-      { name: "Your network: MTN, Telecel or AT (customer care)", value: "100", type: "phone" },
-    ],
+    contacts: [...CSA_CONTACTS, ...POLICE_CONTACTS],
     preventionTip:
       "Before clicking any link, hover over it to see the actual URL. Look for misspellings (e.g., 'g00gle.com'). When in doubt, go directly to the website by typing the address yourself.",
   },
@@ -224,15 +246,15 @@ const incidents: Incident[] = [
         urgency: "first",
       },
       {
-        title: "MoMo OTP: Call your provider immediately",
+        title: "MoMo OTP: Call your network immediately",
         description:
-          "Dial 100 and request an immediate freeze on your MoMo account. The scammer may already be transferring money. Every second counts.",
+          NETWORK_HOW_TO + " Ask them to block your wallet. The scammer may already be moving money. Every second counts.",
         urgency: "first",
       },
       {
         title: "WhatsApp OTP: Re-register your number",
         description:
-          "Open WhatsApp and re-register with your phone number. Request a new SMS code. This will log the scammer out. Then enable 2-step verification.",
+          "Open WhatsApp, enter your number and type the 6-digit SMS code. Logging back in logs the scammer out. Then turn on two-step verification.",
         urgency: "next",
       },
       {
@@ -248,11 +270,7 @@ const incidents: Incident[] = [
         urgency: "today",
       },
     ],
-    contacts: [
-      { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
-      { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
-      { name: "Your network: MTN, Telecel or AT (customer care)", value: "100", type: "phone" },
-    ],
+    contacts: [...CSA_CONTACTS, ...NETWORK_CONTACTS],
     preventionTip:
       "OTPs are like digital keys -- they unlock your accounts. No legitimate company, bank, or network provider will ever ask you to share an OTP. If someone asks, it is a scam.",
   },
@@ -278,9 +296,9 @@ const incidents: Incident[] = [
         urgency: "first",
       },
       {
-        title: "MoMo details shared: Call 100",
+        title: "MoMo details shared: Call your network",
         description:
-          "Dial 100 and request a PIN change and account review. If you shared your PIN as well, request a temporary freeze while you secure your account.",
+          NETWORK_HOW_TO + " Ask them to check your wallet and help you change your PIN. If you shared your PIN too, ask them to block the wallet until it is safe.",
         urgency: "next",
       },
       {
@@ -292,7 +310,7 @@ const incidents: Incident[] = [
       {
         title: "File a police report",
         description:
-          "Visit your nearest police station or call the police on 191 (free). A police report creates an official record and can help if the scammer uses your identity for fraud.",
+          "Visit your nearest police station or call the police on 18555 or 191. A police report creates an official record and can help if the scammer uses your identity for fraud.",
         urgency: "today",
       },
     ],
@@ -302,9 +320,8 @@ const incidents: Incident[] = [
         value: "nia.gov.gh",
         type: "url",
       },
-      { name: "Ghana Police (free on all networks)", value: "191", type: "phone" },
-      { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
-      { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
+      ...POLICE_CONTACTS,
+      ...CSA_CONTACTS,
     ],
     preventionTip:
       "Be very careful about who you share your Ghana Card number, date of birth, or bank details with. Legitimate organizations already have your details on file and will not ask you to send them via chat or phone.",
@@ -355,14 +372,26 @@ const incidents: Incident[] = [
         value: "accounts.google.com/signin/recovery",
         type: "url",
       },
-      { name: "Cyber Security Authority: call or text (free, day and night)", value: "292", type: "phone" },
-      { name: "Cyber Security Authority on WhatsApp", value: "0501603111", type: "whatsapp" },
-      { name: "Ghana Police (free on all networks)", value: "191", type: "phone" },
+      ...CSA_CONTACTS,
+      ...POLICE_CONTACTS,
     ],
     preventionTip:
       "Use a unique, strong password for your email -- it is the master key to your digital life. Enable 2-factor authentication and never use public Wi-Fi to log in without a VPN.",
   },
 ];
+
+function StolenPhoneNote() {
+  return (
+    <p className="mb-8 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm text-amber-900 dark:text-amber-200">
+      <span className="font-semibold">Was your phone stolen?</span>{" "}
+      Use our{" "}
+      <RouterLink to="/tools/stolen-phone-card" className="font-semibold underline">
+        Phone Stolen? card
+      </RouterLink>
+      : who to call to block your SIM and wallet, and how to get your number back.
+    </p>
+  );
+}
 
 const urgencyConfig = {
   first: {
@@ -481,6 +510,8 @@ export default function IncidentResponse() {
                 );
               })}
             </div>
+
+            <StolenPhoneNote />
 
             {/* How It Works & Tips */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -678,6 +709,8 @@ export default function IncidentResponse() {
                 })}
               </CardContent>
             </Card>
+
+            {(activeIncident.id === "momo" || activeIncident.id === "whatsapp") && <StolenPhoneNote />}
 
             {/* Emergency Contacts */}
             <Card className="mb-6">
