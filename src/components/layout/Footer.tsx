@@ -55,6 +55,7 @@ const footerLinks = {
     { label: "TechTrendi Tools", href: "/tools" },
     { label: "TechTrendi Jobs", href: "/careers" },
     { label: "Tech Events in Africa", href: "/tech-events" },
+    { label: "Ghana Arrival Kit", href: "/visit-ghana" },
     // Ghana data bundles, only once launched (src/data/dataBundlesRoute.ts).
     ...(() => { const db = dataBundlesLink(); return db ? [{ label: db.footerLabel, href: db.href }] : []; })(),
     { label: "TechTrendi DigiStore", href: "/store" },
