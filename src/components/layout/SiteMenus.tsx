@@ -14,6 +14,7 @@ import {
   Laptop,
   ListChecks,
   Mail,
+  Plane,
   Search,
   Shield,
   Signal,
@@ -212,6 +213,7 @@ const GUIDE_ROWS = [
   { name: "AI & Productivity", line: "Using AI and apps to get more done", href: "/ai-tech", icon: Sparkles, tint: "bg-violet-600/10 text-violet-600" },
   { name: "Phones & Internet", line: "Phones, data and staying connected", href: "/phones", icon: Smartphone, tint: "bg-amber-600/10 text-amber-600" },
   { name: "Africa Tech Updates", line: "Tech news from across Africa", href: "/news", icon: Globe, tint: "bg-red-600/10 text-red-600" },
+  { name: "Ghana Arrival Kit", line: "Visiting Ghana? Phone, money and scam checks", href: "/visit-ghana", icon: Plane, tint: "bg-teal-600/10 text-teal-600" },
 ];
 
 export function GuidesMenu({ onPick }: { onPick?: () => void }) {
