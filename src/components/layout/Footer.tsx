@@ -40,25 +40,28 @@ const TikTokIcon = ({ className }: { className?: string }) => (
 );
 
 // `brand` is each platform's own hover color/gradient (applied on hover).
+// The TechTrendi WhatsApp channel: the social icon and the "Follow on WhatsApp" button both open it.
+const WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T";
+
 const socialLinks = [
   { icon: FacebookIcon, href: "https://facebook.com/techtrendi", label: "Facebook", brand: "#1877F2" },
   { icon: XIcon, href: "https://twitter.com/techtrendi", label: "X (Twitter)", brand: "#000000" },
   { icon: InstagramIcon, href: "https://instagram.com/techtrendi", label: "Instagram", brand: "linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)" },
-  { icon: WhatsAppIcon, href: "https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T", label: "WhatsApp", brand: "#25D366" },
+  { icon: WhatsAppIcon, href: WHATSAPP_CHANNEL, label: "WhatsApp", brand: "#25D366" },
   { icon: TikTokIcon, href: "https://tiktok.com/@tech.trendi", label: "TikTok", brand: "linear-gradient(135deg,#25F4EE,#000000 45%,#FE2C55)" },
 ];
 
 const footerLinks = {
   explore: [
-    { label: "TechTrendi News", href: "/news" },
-    { label: "TechTrendi Blog", href: "/blog" },
-    { label: "TechTrendi Tools", href: "/tools" },
-    { label: "TechTrendi Jobs", href: "/careers" },
+    { label: "News", href: "/news" },
+    { label: "Blog", href: "/blog" },
+    { label: "Tools", href: "/tools" },
+    { label: "Jobs", href: "/careers" },
     { label: "Tech Events in Africa", href: "/tech-events" },
     { label: "Ghana Arrival Kit", href: "/visit-ghana" },
     // Ghana data bundles, only once launched (src/data/dataBundlesRoute.ts).
     ...(() => { const db = dataBundlesLink(); return db ? [{ label: db.footerLabel, href: db.href }] : []; })(),
-    { label: "TechTrendi DigiStore", href: "/store" },
+    { label: "DigiStore", href: "/store" },
     { label: "Reading List", href: "/reading-list" },
   ],
   // Every guide topic page is linked here, on every page. Since the 10 Dec 2026 menu (Header.tsx)
@@ -81,9 +84,9 @@ const footerLinks = {
   company: [
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
+    { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms", href: "/terms" },
     { label: "Disclosure", href: "/disclosure" },
-    { label: "Sitemap", href: "/sitemap.xml" },
   ],
 };
 
@@ -200,9 +203,9 @@ export function Footer() {
 
         <div className="container relative z-10 py-12">
           {/* ===== Compact 4-column footer ===== */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
-            {/* Brand + social + newsletter (compact) */}
-            <div className="col-span-2 md:col-span-1">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.45fr_1fr_2fr_0.9fr] gap-8 lg:gap-12">
+            {/* Brand + social + WhatsApp button: its own row on phones and tablets */}
+            <div className="col-span-2 md:col-span-3 lg:col-span-1">
               <Link to="/" className="inline-flex items-center gap-2 mb-2.5 group">
                 <img
                   src="/logo-t-sm.png"
@@ -243,19 +246,23 @@ export function Footer() {
                   </a>
                 ))}
               </div>
-              {/* Animated newsletter CTA */}
-              <Link to="/newsletter" className="newsletter-cta group" aria-label="Subscribe to the TechTrendi newsletter">
+              {/* Animated WhatsApp channel button (was the Newsletter button until 17 Dec 2026) */}
+              <a
+                href={WHATSAPP_CHANNEL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="newsletter-cta wa-cta group"
+                aria-label="Follow TechTrendi on WhatsApp (opens WhatsApp)"
+              >
                 <span className="newsletter-cta-shine" aria-hidden="true" />
                 <span className="newsletter-cta-icon" aria-hidden="true">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
+                  <WhatsAppIcon className="w-4 h-4" />
                 </span>
-                <span className="newsletter-cta-label">Newsletter</span>
+                <span className="newsletter-cta-label">Follow on WhatsApp</span>
                 <svg className="newsletter-cta-arrow w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
-              </Link>
+              </a>
             </div>
 
             {/* Explore */}
@@ -276,15 +283,15 @@ export function Footer() {
               </ul>
             </div>
 
-            {/* Topics */}
-            <div>
+            {/* Topics: on phones it goes full width below Explore and Company */}
+            <div className="col-span-2 order-last md:col-span-1 md:order-none">
               <h2 className="footer-head">
                 <span className="footer-head-bar bg-gradient-to-r from-purple-500 to-pink-500" />
                 TOPICS
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="columns-2 md:columns-1 lg:columns-2 gap-x-6">
                 {footerLinks.topics.map((link) => (
-                  <li key={link.label}>
+                  <li key={link.label} className="mb-2.5 break-inside-avoid">
                     <Link to={link.href} className="footer-link">
                       <span className="footer-link-dot" aria-hidden="true" />
                       {link.label}
@@ -332,8 +339,6 @@ export function Footer() {
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-                <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
-                <span className="text-border">|</span>
                 <Link to="/cookies" className="hover:text-primary transition-colors">Cookie Policy</Link>
                 <span className="text-border">|</span>
                 <span>&copy; {CURRENT_YEAR} TechTrendi. All rights reserved.</span>
@@ -418,6 +423,14 @@ export function Footer() {
           transition: opacity 0.3s ease;
         }
         .newsletter-cta:hover::before { opacity: 0.85; }
+        /* WhatsApp green version */
+        .wa-cta {
+          white-space: nowrap;
+          background-image: linear-gradient(110deg, #25D366 0%, #128C7E 45%, #075E54 75%, #25D366 100%);
+          box-shadow: 0 6px 18px -6px rgba(18, 140, 126, 0.6);
+        }
+        .wa-cta:hover { box-shadow: 0 12px 26px -6px rgba(18, 140, 126, 0.75); }
+        .wa-cta::before { background-image: linear-gradient(110deg, #25D366, #128C7E, #075E54, #25D366); }
         /* shine sweep */
         .newsletter-cta-shine {
           position: absolute;
