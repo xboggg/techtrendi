@@ -83,6 +83,11 @@ export function AdSlot({
   const pushedRef = useRef(false);
   const [isVisible, setIsVisible] = useState(!lazyLoad);
   const [mounted, setMounted] = useState(false);
+  // True once the ad box has real width on screen. A box inside something hidden on this
+  // screen size (e.g. the article sidebar on phones) has width 0, and asking Google to fill it
+  // throws "TagError" and wastes the request. Waiting also matters because push({}) fills the
+  // FIRST empty <ins> on the page, so a hidden empty one would block the next real ad.
+  const [hasRoom, setHasRoom] = useState(false);
   const { subscription } = useAuth();
   const { pathname } = useLocation();
 
@@ -95,6 +100,30 @@ export function AdSlot({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Wait until the ad box is actually shown with some width (it may appear later, e.g. when a
+  // tablet is turned sideways and the sidebar shows up).
+  useEffect(() => {
+    if (!mounted || disabled || isDev || hasRoom) return;
+    const el = adRef.current;
+    if (!el) return;
+    if (el.offsetWidth > 0) {
+      setHasRoom(true);
+      return;
+    }
+    if (typeof ResizeObserver === 'undefined') {
+      setHasRoom(true); // very old browser: keep the previous behaviour
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (el.offsetWidth > 0) {
+        setHasRoom(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted, disabled, isDev, hasRoom]);
 
   // Lazy loading with Intersection Observer
   useEffect(() => {
@@ -119,7 +148,7 @@ export function AdSlot({
 
   // Queue AdSense fill once visible (push works both before and after adsbygoogle.js finishes booting)
   useEffect(() => {
-    if (!mounted || disabled || !isVisible || isDev || pushedRef.current) return;
+    if (!mounted || disabled || !isVisible || !hasRoom || isDev || pushedRef.current) return;
 
     try {
       const w = window as unknown as { adsbygoogle?: unknown[] };
@@ -129,7 +158,7 @@ export function AdSlot({
     } catch (error) {
       console.error('AdSense error:', error);
     }
-  }, [mounted, disabled, isVisible, isDev]);
+  }, [mounted, disabled, isVisible, hasRoom, isDev]);
 
   if (!mounted || disabled) {
     return null;
@@ -155,7 +184,7 @@ export function AdSlot({
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 text-center mb-1">
         Advertisement
       </p>
-      {mounted && isVisible && (
+      {mounted && isVisible && hasRoom && (
         <ins
           className="adsbygoogle"
           style={{
