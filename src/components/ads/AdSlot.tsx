@@ -49,6 +49,11 @@ const AD_SIZES: Record<AdSize, { width: number | 'auto'; height: number | 'auto'
   'in-feed': { width: 'auto', height: 'auto', minHeight: 120 },
 };
 
+// Lazy ads sit far down the page, so when Google has no ad for them the whole box (label included)
+// is hidden instead of leaving an empty "Advertisement" gap. Uses CSS :has(); older browsers simply
+// keep the box as before. Not used for the top ad, where hiding it would make the article jump.
+const COLLAPSE_WHEN_UNFILLED = '[&:has(ins[data-ad-status=unfilled])]:hidden';
+
 // Placeholder component for development/preview
 function AdPlaceholder({ size, slotId }: { size: AdSize; slotId: string }) {
   const dimensions = AD_SIZES[size];
@@ -125,9 +130,11 @@ export function AdSlot({
     return () => observer.disconnect();
   }, [mounted, disabled, isDev, hasRoom]);
 
-  // Lazy loading with Intersection Observer
+  // Lazy loading with Intersection Observer.
+  // Must wait for `mounted`: before that the component renders nothing, so adRef is empty and
+  // there is nothing to watch (this effect used to run only then and never again).
   useEffect(() => {
-    if (disabled || !lazyLoad || isVisible) return;
+    if (!mounted || disabled || !lazyLoad || isVisible) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -144,7 +151,7 @@ export function AdSlot({
     }
 
     return () => observer.disconnect();
-  }, [disabled, lazyLoad, isVisible]);
+  }, [mounted, disabled, lazyLoad, isVisible]);
 
   // Queue AdSense fill once visible (push works both before and after adsbygoogle.js finishes booting)
   useEffect(() => {
@@ -178,7 +185,7 @@ export function AdSlot({
   return (
     <div
       ref={adRef}
-      className={`ad-container overflow-hidden ${className}`}
+      className={`ad-container overflow-hidden ${lazyLoad ? COLLAPSE_WHEN_UNFILLED : ''} ${className}`}
       style={{ minHeight: dimensions.minHeight }}
     >
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 text-center mb-1">
