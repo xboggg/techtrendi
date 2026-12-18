@@ -29,6 +29,8 @@ interface AdSlotProps {
   className?: string;
   testMode?: boolean;
   lazyLoad?: boolean;
+  /** Hide the whole box when Google has no ad for it. Default: lazy ads only. */
+  hideWhenUnfilled?: boolean;
 }
 
 const AD_SIZES: Record<AdSize, { width: number | 'auto'; height: number | 'auto'; minHeight: number }> = {
@@ -49,9 +51,10 @@ const AD_SIZES: Record<AdSize, { width: number | 'auto'; height: number | 'auto'
   'in-feed': { width: 'auto', height: 'auto', minHeight: 120 },
 };
 
-// Lazy ads sit far down the page, so when Google has no ad for them the whole box (label included)
-// is hidden instead of leaving an empty "Advertisement" gap. Uses CSS :has(); older browsers simply
-// keep the box as before. Not used for the top ad, where hiding it would make the article jump.
+// When Google has no ad for a box, the whole box (label included) is hidden instead of leaving an
+// empty "Advertisement" gap. Used for lazy ads (far down the page) and the sidebar ad (last thing in
+// its column, so nothing moves). Uses CSS :has(); older browsers simply keep the box as before.
+// Not used for the top ad, where hiding it would make the article jump.
 const COLLAPSE_WHEN_UNFILLED = '[&:has(ins[data-ad-status=unfilled])]:hidden';
 
 // Placeholder component for development/preview
@@ -83,6 +86,7 @@ export function AdSlot({
   className = '',
   testMode = false,
   lazyLoad = true,
+  hideWhenUnfilled = lazyLoad,
 }: AdSlotProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const pushedRef = useRef(false);
@@ -185,7 +189,7 @@ export function AdSlot({
   return (
     <div
       ref={adRef}
-      className={`ad-container overflow-hidden ${lazyLoad ? COLLAPSE_WHEN_UNFILLED : ''} ${className}`}
+      className={`ad-container overflow-hidden ${hideWhenUnfilled ? COLLAPSE_WHEN_UNFILLED : ''} ${className}`}
       style={{ minHeight: dimensions.minHeight }}
     >
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 text-center mb-1">
@@ -240,6 +244,7 @@ export function SidebarAd({
       format="auto"
       className={className}
       lazyLoad={false}
+      hideWhenUnfilled
     />
   );
 }
