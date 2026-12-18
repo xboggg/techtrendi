@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageCircle, Send, Loader2, Reply } from "lucide-react";
 
@@ -48,6 +48,22 @@ export function CommentsBox({ slug, type }: { slug: string; type: "blog" | "news
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
+  const [nameError, setNameError] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+
+  // Reply under a comment: the form sits above the list, so take the reader there and put
+  // the cursor where they need to type. Before 17 Dec 2026 nothing moved and Reply looked dead.
+  const startReply = (target: { id: string; name: string }) => {
+    setReplyTo(target);
+    setNotice(null);
+    requestAnimationFrame(() => {
+      const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      formRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      (name.trim() ? textRef.current : nameRef.current)?.focus({ preventScroll: true });
+    });
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,7 +100,7 @@ export function CommentsBox({ slug, type }: { slug: string; type: "blog" | "news
 
     const n = name.trim();
     const c = text.trim();
-    if (n.length < 1 || n.length > NAME_MAX) { setNotice({ kind: "err", msg: "Please enter a name (1–50 characters)." }); return; }
+    if (n.length < 1 || n.length > NAME_MAX) { setNameError(true); nameRef.current?.focus(); return; }
     if (c.length < 2 || c.length > COMMENT_MAX) { setNotice({ kind: "err", msg: `Comment must be 2–${COMMENT_MAX} characters.` }); return; }
 
     // Client-side rate limit
@@ -110,7 +126,7 @@ export function CommentsBox({ slug, type }: { slug: string; type: "blog" | "news
       });
       if (error) throw error;
       localStorage.setItem("tt_last_comment", String(Date.now()));
-      setName(""); setText(""); setReplyTo(null);
+      setName(""); setText(""); setReplyTo(null); setNameError(false);
       if (flagged) {
         setNotice({ kind: "ok", msg: "Thanks! Your comment was submitted and will appear after a quick review." });
       } else {
@@ -137,22 +153,31 @@ export function CommentsBox({ slug, type }: { slug: string; type: "blog" | "news
       </div>
 
       {/* Comment form */}
-      <form onSubmit={submit} className="bg-card border border-border rounded-2xl p-4 md:p-5 mb-8">
+      <form ref={formRef} onSubmit={submit} className="bg-card border border-border rounded-2xl p-4 md:p-5 mb-8 scroll-mt-28">
         {replyTo && (
-          <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
-            <span>Replying to <strong className="text-foreground">{replyTo.name}</strong></span>
-            <button type="button" onClick={() => setReplyTo(null)} className="text-primary hover:underline">Cancel</button>
+          <div className="flex items-center justify-between gap-3 mb-3 px-3.5 py-2.5 rounded-xl bg-primary/10 border border-primary/20 text-sm text-foreground" role="status">
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <Reply className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <span className="truncate">Replying to <strong>{replyTo.name}</strong></span>
+            </span>
+            <button type="button" onClick={() => setReplyTo(null)} className="shrink-0 font-semibold text-primary hover:underline">Cancel</button>
           </div>
         )}
         <input
+          ref={nameRef}
           type="text"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => { setName(e.target.value); if (nameError) setNameError(false); }}
           maxLength={NAME_MAX}
           placeholder="Your name"
-          className="w-full mb-3 px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className={`w-full ${nameError ? "mb-1 border-red-500" : "mb-3 border-border"} px-3.5 py-2.5 rounded-xl bg-background border text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30`}
           aria-label="Your name"
+          aria-invalid={nameError || undefined}
+          aria-describedby={nameError ? "comment-name-error" : undefined}
         />
+        {nameError && (
+          <p id="comment-name-error" className="mb-3 text-sm text-red-600">Please type your name first (up to 50 letters).</p>
+        )}
         {/* Honeypot — hidden from humans, bots tend to fill it */}
         <input
           type="text"
@@ -164,6 +189,7 @@ export function CommentsBox({ slug, type }: { slug: string; type: "blog" | "news
           aria-hidden="true"
         />
         <textarea
+          ref={textRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={COMMENT_MAX}
@@ -197,7 +223,7 @@ export function CommentsBox({ slug, type }: { slug: string; type: "blog" | "news
         <div className="space-y-5">
           {parents.map((c) => (
             <div key={c.id}>
-              <CommentItem c={c} onReply={() => setReplyTo({ id: c.id, name: c.name })} />
+              <CommentItem c={c} onReply={() => startReply({ id: c.id, name: c.name })} />
               {repliesOf(c.id).length > 0 && (
                 <div className="ml-6 md:ml-10 mt-3 space-y-3 border-l-2 border-border pl-4">
                   {repliesOf(c.id).map((r) => <CommentItem key={r.id} c={r} />)}
@@ -226,7 +252,7 @@ function CommentItem({ c, onReply }: { c: CommentRow; onReply?: () => void }) {
         </div>
         <p className="text-sm text-foreground/90 whitespace-pre-wrap break-words">{c.comment}</p>
         {onReply && (
-          <button onClick={onReply} className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors">
+          <button type="button" onClick={onReply} aria-label={`Reply to ${c.name}`} className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors">
             <Reply className="w-3 h-3" /> Reply
           </button>
         )}
