@@ -4,7 +4,7 @@ import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import {
   MessageCircle, Phone, ShieldCheck, Smartphone, Signal, Unlock, Zap, Info, Check,
-  Globe2, Wrench, BadgeCheck, MessagesSquare, ChevronDown, ArrowRight,
+  Globe2, Wrench, BadgeCheck, MessagesSquare, ChevronDown, ArrowRight, ArrowDown,
 } from "lucide-react";
 import { trackEvents } from "@/lib/gtag";
 import { fetchLiveSponsor, getSponsorBySlug, recordSponsorClick, takeCardTap, type Sponsor } from "@/data/sponsors";
@@ -81,6 +81,7 @@ export default function SponsorPage() {
 
   if (!sponsor) return <NotFound />;
   const s = sponsor;
+  const products = productList(s);
 
   return (
     <Layout>
@@ -119,6 +120,21 @@ export default function SponsorPage() {
             <div className="sp-in" style={delay(4)}>
               <ContactButtons s={s} pathname={pathname} className="mt-8" />
             </div>
+            {products.length > 0 && (
+              <div className="sp-in mt-6 flex flex-wrap items-center gap-2 text-sm text-slate-300" style={delay(5)}>
+                <span>Also from {s.name}:</span>
+                {products.map((p, i) => (
+                  <a
+                    key={p.title}
+                    href={`#also-${i + 1}`}
+                    onClick={(e) => { e.preventDefault(); document.getElementById(`also-${i + 1}`)?.scrollIntoView({ behavior: "smooth" }); }}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1.5 font-semibold text-amber-200 transition hover:bg-amber-300/20"
+                  >
+                    {p.title} <ArrowDown className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
           {s.heroImage && (
             <div className="sp-in relative mx-auto w-full max-w-md lg:max-w-none" style={delay(2)}>
@@ -167,8 +183,10 @@ export default function SponsorPage() {
       </section>
       )}
 
-      {/* A product the same business sells (optional, set by an admin) */}
-      {s.product && <ProductSection s={s} pathname={pathname} />}
+      {/* Products the same business sells (optional, set by an admin) */}
+      {products.map((p, i) => (
+        <ProductSection key={p.title} s={s} p={p} index={i} pathname={pathname} />
+      ))}
 
       {/* How it works (neon, matches the poster) */}
       {s.steps?.length > 0 && (
@@ -268,7 +286,7 @@ export default function SponsorPage() {
             <span>
               <strong className="text-slate-200">Advertisement.</strong> TechTrendi does not provide this service. Please
               deal directly with {s.name}. Only unlock a phone that you own.
-              {s.product && " TechTrendi does not sell the products shown here either."}
+              {products.length > 0 && " TechTrendi does not sell the products shown here either."}
             </span>
           </p>
         </div>
@@ -386,52 +404,114 @@ function ServiceSlider({ services }: { services: Sponsor["services"] }) {
   );
 }
 
-function ProductSection({ s, pathname }: { s: Sponsor; pathname: string }) {
-  const p = s.product;
-  // Admin-written JSON: show nothing rather than crash if it is badly shaped.
-  if (!p || typeof p !== "object" || typeof p.title !== "string" || !p.title.trim()) return null;
+type ShownProduct = {
+  title: string; label: string; intro: string; features: string[];
+  images: { src: string; alt: string }[]; imagesCaption: string;
+  prices: { amount: string; label: string }[]; note: string; message: string;
+};
+
+// Admin-written JSON (content.product + content.products): anything badly shaped is
+// skipped or dropped, never a crash. Pictures: only a plain file name directly under
+// /sponsored/ (deployed with the site): no "..", no other folders.
+function productList(s: Sponsor): ShownProduct[] {
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-  const features = Array.isArray(p.features) ? p.features.map(text).filter(Boolean) : [];
-  // Only a plain file name directly under /sponsored/ (deployed with the site): no "..", no other folders.
-  const image = /^\/sponsored\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(jpe?g|png|webp)$/.test(text(p.image)) && !text(p.image).includes("..") ? text(p.image) : "";
-  const label = text(p.label), intro = text(p.text), price = text(p.price), note = text(p.note);
+  const okImage = (v: unknown) => /^\/sponsored\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(jpe?g|png|webp)$/.test(text(v)) && !text(v).includes("..");
+  const raw: unknown[] = [s.product, ...(Array.isArray(s.products) ? s.products : [])];
+  const out: ShownProduct[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const p = item as Record<string, unknown>;
+    const title = text(p.title);
+    if (!title || out.some((o) => o.title === title)) continue;
+    const images: ShownProduct["images"] = [];
+    if (okImage(p.image)) images.push({ src: text(p.image), alt: text(p.imageAlt) || title });
+    for (const im of Array.isArray(p.images) ? p.images : []) {
+      if (im && typeof im === "object" && okImage((im as Record<string, unknown>).src)) {
+        images.push({ src: text((im as Record<string, unknown>).src), alt: text((im as Record<string, unknown>).alt) || title });
+      }
+    }
+    const prices: ShownProduct["prices"] = [];
+    if (text(p.price)) prices.push({ amount: text(p.price), label: "" });
+    for (const pr of Array.isArray(p.prices) ? p.prices : []) {
+      if (pr && typeof pr === "object" && text((pr as Record<string, unknown>).amount)) {
+        prices.push({ amount: text((pr as Record<string, unknown>).amount), label: text((pr as Record<string, unknown>).label) });
+      }
+    }
+    out.push({
+      title, label: text(p.label), intro: text(p.text),
+      features: Array.isArray(p.features) ? p.features.map(text).filter(Boolean) : [],
+      images: images.slice(0, 4), imagesCaption: text(p.imagesCaption),
+      prices: prices.slice(0, 4), note: text(p.note), message: text(p.whatsappMessage),
+    });
+  }
+  return out;
+}
+
+function ProductSection({ s, p, index, pathname }: { s: Sponsor; p: ShownProduct; index: number; pathname: string }) {
+  const flip = index % 2 === 1; // every second product: picture on the right, greener tint
+  const many = p.images.length > 1;
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-zinc-950 to-black text-white">
-      <div aria-hidden className="sp-blob pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-amber-500/15 blur-3xl" />
-      <div className={`container relative grid items-center gap-10 py-14 md:py-20 ${image ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "max-w-3xl"}`}>
-        {image && (
-          <div data-reveal className="mx-auto w-full max-w-sm">
-            <img
-              src={image}
-              alt={text(p.imageAlt) || p.title}
-              width={960}
-              height={1280}
-              loading="lazy"
-              className="w-full rounded-3xl border border-white/10 shadow-2xl shadow-amber-900/20"
-            />
+    <section
+      id={`also-${index + 1}`}
+      className={`relative scroll-mt-20 overflow-hidden text-white ${flip ? "bg-gradient-to-bl from-emerald-950 via-zinc-950 to-black" : "bg-gradient-to-br from-slate-950 via-zinc-950 to-black"}`}
+    >
+      <div aria-hidden className={`sp-blob pointer-events-none absolute top-10 h-80 w-80 rounded-full blur-3xl ${flip ? "-left-24 bg-emerald-500/15" : "-right-24 bg-amber-500/15"}`} />
+      <div
+        className={`container relative grid items-center gap-10 py-14 md:py-20 ${
+          p.images.length ? (flip ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]") : "max-w-3xl"
+        }`}
+      >
+        {p.images.length > 0 && (
+          <div data-reveal className={`mx-auto w-full ${many ? "max-w-xl" : "max-w-sm"} ${flip ? "lg:order-last" : ""}`}>
+            <div className={many ? "grid grid-cols-2 gap-3" : ""}>
+              {p.images.map((im) => (
+                <img
+                  key={im.src}
+                  src={im.src}
+                  alt={im.alt}
+                  width={many ? 800 : 960}
+                  height={many ? 1001 : 1280}
+                  loading="lazy"
+                  className={`w-full border border-white/10 shadow-2xl shadow-amber-900/20 ${many ? "rounded-2xl" : "rounded-3xl"}`}
+                />
+              ))}
+            </div>
+            {p.imagesCaption && <p className="mt-3 text-center text-sm text-slate-400">{p.imagesCaption}</p>}
           </div>
         )}
         <div data-reveal>
           <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">Also from {s.name}</p>
           <h2 className="mt-2 text-3xl font-bold md:text-4xl">{p.title}</h2>
-          {label && (
+          {p.label && (
             <span className="mt-4 inline-block rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-sm font-semibold text-amber-200">
-              {label}
+              {p.label}
             </span>
           )}
-          {intro && <p className="mt-5 text-lg leading-relaxed text-slate-300">{intro}</p>}
-          {features.length > 0 && (
+          {p.intro && <p className="mt-5 text-lg leading-relaxed text-slate-300">{p.intro}</p>}
+          {p.features.length > 0 && (
             <ul className="mt-6 space-y-3">
-              {features.map((f) => (
+              {p.features.map((f) => (
                 <li key={f} className="flex gap-3 text-slate-100">
                   <Check className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" /> <span>{f}</span>
                 </li>
               ))}
             </ul>
           )}
-          {price && <p className="mt-8 text-4xl font-extrabold text-amber-300 md:text-5xl">{price}</p>}
-          {note && <p className="mt-2 text-sm text-slate-400">{note}</p>}
-          <ContactButtons s={s} pathname={pathname} message={text(p.whatsappMessage)} className="mt-8" />
+          {p.prices.length === 1 && !p.prices[0].label && (
+            <p className="mt-8 text-4xl font-extrabold text-amber-300 md:text-5xl">{p.prices[0].amount}</p>
+          )}
+          {(p.prices.length > 1 || (p.prices.length === 1 && p.prices[0].label)) && (
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              {p.prices.map((pr) => (
+                <div key={pr.amount + pr.label} className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4">
+                  <p className="text-3xl font-extrabold text-amber-300 md:text-4xl">{pr.amount}</p>
+                  {pr.label && <p className="mt-1 text-sm font-medium text-slate-200">{pr.label}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+          {p.note && <p className="mt-3 text-sm text-slate-400">{p.note}</p>}
+          <ContactButtons s={s} pathname={pathname} message={p.message} className="mt-8" />
         </div>
       </div>
     </section>

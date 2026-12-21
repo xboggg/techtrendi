@@ -72,6 +72,9 @@ export interface SponsorContent {
   /** Optional product the same business sells, shown as its own section on the page
    *  (CyclopX Unlox TV box, 21 Dec 2026). Set by an admin; not in the editor. */
   product?: SponsorProduct;
+  /** More products, each its own section after `product` (CyclopX Unlox T-shirts,
+   *  21 Dec 2026). Admin-only like `product`. */
+  products?: SponsorProduct[];
 }
 
 export interface SponsorProduct {
@@ -82,9 +85,15 @@ export interface SponsorProduct {
   /** Site file under /sponsored/ only (deployed with the site, so an admin controls it). */
   image?: string;
   imageAlt?: string;
+  /** Several pictures shown side by side (same /sponsored/ rule as `image`). */
+  images?: { src: string; alt?: string }[];
+  /** Small line under the pictures, e.g. "Sample designs". */
+  imagesCaption?: string;
   features: string[];
   /** As the sponsor gives it, e.g. "GH₵1,200". */
   price?: string;
+  /** Several prices, each with what it buys, e.g. { amount: "GH₵250", label: "Front design only" }. */
+  prices?: { amount: string; label?: string }[];
   /** Small print under the price. */
   note?: string;
   whatsappMessage: string;
