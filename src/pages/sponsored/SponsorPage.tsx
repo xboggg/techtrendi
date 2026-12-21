@@ -167,6 +167,9 @@ export default function SponsorPage() {
       </section>
       )}
 
+      {/* A product the same business sells (optional, set by an admin) */}
+      {s.product && <ProductSection s={s} pathname={pathname} />}
+
       {/* How it works (neon, matches the poster) */}
       {s.steps?.length > 0 && (
       <section className="relative overflow-hidden bg-[radial-gradient(120%_60%_at_50%_0%,#1e1b4b_0%,#070b1f_55%,#030512_100%)] text-slate-200">
@@ -265,6 +268,7 @@ export default function SponsorPage() {
             <span>
               <strong className="text-slate-200">Advertisement.</strong> TechTrendi does not provide this service. Please
               deal directly with {s.name}. Only unlock a phone that you own.
+              {s.product && " TechTrendi does not sell the products shown here either."}
             </span>
           </p>
         </div>
@@ -382,8 +386,60 @@ function ServiceSlider({ services }: { services: Sponsor["services"] }) {
   );
 }
 
-function ContactButtons({ s, pathname, className = "" }: { s: Sponsor; pathname: string; className?: string }) {
-  const whatsapp = `https://wa.me/${s.phone}?text=${encodeURIComponent(s.whatsappMessage)}`;
+function ProductSection({ s, pathname }: { s: Sponsor; pathname: string }) {
+  const p = s.product;
+  // Admin-written JSON: show nothing rather than crash if it is badly shaped.
+  if (!p || typeof p !== "object" || typeof p.title !== "string" || !p.title.trim()) return null;
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const features = Array.isArray(p.features) ? p.features.map(text).filter(Boolean) : [];
+  // Only a plain file name directly under /sponsored/ (deployed with the site): no "..", no other folders.
+  const image = /^\/sponsored\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(jpe?g|png|webp)$/.test(text(p.image)) && !text(p.image).includes("..") ? text(p.image) : "";
+  const label = text(p.label), intro = text(p.text), price = text(p.price), note = text(p.note);
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-zinc-950 to-black text-white">
+      <div aria-hidden className="sp-blob pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-amber-500/15 blur-3xl" />
+      <div className={`container relative grid items-center gap-10 py-14 md:py-20 ${image ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "max-w-3xl"}`}>
+        {image && (
+          <div data-reveal className="mx-auto w-full max-w-sm">
+            <img
+              src={image}
+              alt={text(p.imageAlt) || p.title}
+              width={960}
+              height={1280}
+              loading="lazy"
+              className="w-full rounded-3xl border border-white/10 shadow-2xl shadow-amber-900/20"
+            />
+          </div>
+        )}
+        <div data-reveal>
+          <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">Also from {s.name}</p>
+          <h2 className="mt-2 text-3xl font-bold md:text-4xl">{p.title}</h2>
+          {label && (
+            <span className="mt-4 inline-block rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-sm font-semibold text-amber-200">
+              {label}
+            </span>
+          )}
+          {intro && <p className="mt-5 text-lg leading-relaxed text-slate-300">{intro}</p>}
+          {features.length > 0 && (
+            <ul className="mt-6 space-y-3">
+              {features.map((f) => (
+                <li key={f} className="flex gap-3 text-slate-100">
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" /> <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {price && <p className="mt-8 text-4xl font-extrabold text-amber-300 md:text-5xl">{price}</p>}
+          {note && <p className="mt-2 text-sm text-slate-400">{note}</p>}
+          <ContactButtons s={s} pathname={pathname} message={text(p.whatsappMessage)} className="mt-8" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactButtons({ s, pathname, className = "", message }: { s: Sponsor; pathname: string; className?: string; message?: string }) {
+  const whatsapp = `https://wa.me/${s.phone}?text=${encodeURIComponent(message || s.whatsappMessage)}`;
   return (
     <div className={`flex flex-col gap-3 sm:flex-row ${className}`}>
       <a

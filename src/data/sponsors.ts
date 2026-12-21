@@ -69,6 +69,25 @@ export interface SponsorContent {
   whatsappMessage: string;
   socialHandle?: string;
   socialNetworks?: string;
+  /** Optional product the same business sells, shown as its own section on the page
+   *  (CyclopX Unlox TV box, 21 Dec 2026). Set by an admin; not in the editor. */
+  product?: SponsorProduct;
+}
+
+export interface SponsorProduct {
+  title: string;
+  /** Short chip above the title, e.g. "Brand new · Premium version". */
+  label?: string;
+  text: string;
+  /** Site file under /sponsored/ only (deployed with the site, so an admin controls it). */
+  image?: string;
+  imageAlt?: string;
+  features: string[];
+  /** As the sponsor gives it, e.g. "GH₵1,200". */
+  price?: string;
+  /** Small print under the price. */
+  note?: string;
+  whatsappMessage: string;
 }
 
 export interface Sponsor extends SponsorContent {

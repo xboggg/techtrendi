@@ -23,5 +23,8 @@ export function cleanSponsorContent(c: SponsorContent): SponsorContent {
   };
   if (c.audience && (t(c.audience.title) || t(c.audience.text))) out.audience = { title: t(c.audience.title), text: t(c.audience.text) };
   else delete out.audience;
+  // content.product (a product section) is admin-only: the database refuses any owner
+  // change to it (20261221_sponsor_product_admin_only.sql), so it is passed through
+  // exactly as stored (via ...c). SponsorPage copes with a badly shaped one.
   return out;
 }
