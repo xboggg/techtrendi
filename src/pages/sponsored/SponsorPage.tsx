@@ -426,8 +426,9 @@ function productList(s: Sponsor): ShownProduct[] {
     const images: ShownProduct["images"] = [];
     if (okImage(p.image)) images.push({ src: text(p.image), alt: text(p.imageAlt) || title });
     for (const im of Array.isArray(p.images) ? p.images : []) {
-      if (im && typeof im === "object" && okImage((im as Record<string, unknown>).src)) {
-        images.push({ src: text((im as Record<string, unknown>).src), alt: text((im as Record<string, unknown>).alt) || title });
+      const src = im && typeof im === "object" ? text((im as Record<string, unknown>).src) : "";
+      if (okImage(src) && !images.some((x) => x.src === src)) {
+        images.push({ src, alt: text((im as Record<string, unknown>).alt) || title });
       }
     }
     const prices: ShownProduct["prices"] = [];
