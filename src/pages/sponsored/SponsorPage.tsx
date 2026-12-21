@@ -388,9 +388,13 @@ function ServiceSlider({ services }: { services: Sponsor["services"] }) {
 
 function ProductSection({ s, pathname }: { s: Sponsor; pathname: string }) {
   const p = s.product;
-  if (!p) return null;
-  // Only pictures deployed with the site (an owner edit can't point at an outside file).
-  const image = p.image && p.image.startsWith("/sponsored/") ? p.image : "";
+  // Admin-written JSON: show nothing rather than crash if it is badly shaped.
+  if (!p || typeof p !== "object" || typeof p.title !== "string" || !p.title.trim()) return null;
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const features = Array.isArray(p.features) ? p.features.map(text).filter(Boolean) : [];
+  // Only a plain file name directly under /sponsored/ (deployed with the site): no "..", no other folders.
+  const image = /^\/sponsored\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(jpe?g|png|webp)$/.test(text(p.image)) && !text(p.image).includes("..") ? text(p.image) : "";
+  const label = text(p.label), intro = text(p.text), price = text(p.price), note = text(p.note);
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-zinc-950 to-black text-white">
       <div aria-hidden className="sp-blob pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-amber-500/15 blur-3xl" />
@@ -399,7 +403,7 @@ function ProductSection({ s, pathname }: { s: Sponsor; pathname: string }) {
           <div data-reveal className="mx-auto w-full max-w-sm">
             <img
               src={image}
-              alt={p.imageAlt || p.title}
+              alt={text(p.imageAlt) || p.title}
               width={960}
               height={1280}
               loading="lazy"
@@ -410,24 +414,24 @@ function ProductSection({ s, pathname }: { s: Sponsor; pathname: string }) {
         <div data-reveal>
           <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">Also from {s.name}</p>
           <h2 className="mt-2 text-3xl font-bold md:text-4xl">{p.title}</h2>
-          {p.label && (
+          {label && (
             <span className="mt-4 inline-block rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-sm font-semibold text-amber-200">
-              {p.label}
+              {label}
             </span>
           )}
-          {p.text && <p className="mt-5 text-lg leading-relaxed text-slate-300">{p.text}</p>}
-          {p.features.length > 0 && (
+          {intro && <p className="mt-5 text-lg leading-relaxed text-slate-300">{intro}</p>}
+          {features.length > 0 && (
             <ul className="mt-6 space-y-3">
-              {p.features.map((f) => (
+              {features.map((f) => (
                 <li key={f} className="flex gap-3 text-slate-100">
                   <Check className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" /> <span>{f}</span>
                 </li>
               ))}
             </ul>
           )}
-          {p.price && <p className="mt-8 text-4xl font-extrabold text-amber-300 md:text-5xl">{p.price}</p>}
-          {p.note && <p className="mt-2 text-sm text-slate-400">{p.note}</p>}
-          <ContactButtons s={s} pathname={pathname} message={p.whatsappMessage} className="mt-8" />
+          {price && <p className="mt-8 text-4xl font-extrabold text-amber-300 md:text-5xl">{price}</p>}
+          {note && <p className="mt-2 text-sm text-slate-400">{note}</p>}
+          <ContactButtons s={s} pathname={pathname} message={text(p.whatsappMessage)} className="mt-8" />
         </div>
       </div>
     </section>
