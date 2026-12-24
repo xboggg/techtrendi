@@ -12,7 +12,7 @@ const stats = [
   { label: "Articles Published", value: 200, suffix: "+", icon: Newspaper, bg: "bg-blue-500" },
   { label: "Free Tools", value: 130, suffix: "+", icon: Zap, bg: "bg-purple-500" },
   { label: "Topics Covered", value: 12, suffix: "", icon: Users, bg: "bg-orange-500" },
-  { label: "Years Online", value: 9, suffix: "+", icon: Heart, bg: "bg-green-500" },
+  { label: "Years Online", value: 10, suffix: "+", icon: Heart, bg: "bg-green-500" },
 ];
 
 const expertise = [
@@ -182,7 +182,7 @@ export default function About() {
                 <div>
                   <h3 className="text-lg font-semibold text-foreground mb-2">So we built TechTrendi</h3>
                   <p className="text-muted-foreground">
-                    TechTrendi launched with a clear mission: make technology accessible to Ghanaians and Africans through content that reflects their context. Since 2016, we have built a platform that covers Ghana tech news, daily Africa-focused stories, scam awareness for the African market, 130+ free tools (including MoMo fee calculators, Ghana electricity calculators, and scam pattern checkers), and honest reviews — all priced and explained for African readers. Our content is built for Ghana, Nigeria, Kenya, South Africa, and the wider continent — not retrofitted from American or European sources.
+                    TechTrendi launched with a clear mission: make technology accessible to Ghanaians and Africans through content that reflects their context. Since 2016, we have built a platform that covers Ghana tech news, daily Africa-focused stories, scam awareness for the African market, 130+ free tools (including MoMo fee calculators, Ghana electricity calculators, and scam pattern checkers), and practical guides — all priced and explained for African readers. Our content is built for Ghana, Nigeria, Kenya, South Africa, and the wider continent — not retrofitted from American or European sources.
                   </p>
                 </div>
               </div>
@@ -195,7 +195,7 @@ export default function About() {
                 <div>
                   <h3 className="text-lg font-semibold text-foreground mb-2">Where things are now</h3>
                   <p className="text-muted-foreground">
-                    Today, TechTrendi serves readers across the globe with over 200 in-depth articles, 130+ free online tools, daily tech news coverage, and a growing library of product reviews. Our content spans 12 categories — from cybersecurity and AI to smartphones and productivity — and we publish fresh content every day. We are committed to remaining free, independent, and genuinely useful.
+                    Today, TechTrendi serves readers across the globe with over 200 in-depth articles, 130+ free online tools, daily tech news coverage, and scam alerts for Ghana. Our content spans 12 categories — from cybersecurity and AI to smartphones and productivity — and we publish fresh content every day. We are committed to remaining free, independent, and genuinely useful.
                   </p>
                 </div>
               </div>
