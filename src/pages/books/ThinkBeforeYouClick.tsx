@@ -82,11 +82,36 @@ const learnings = [
 ];
 
 // ─── Stats ──────────────────────────────────────────────────────
+// Checked 24 Dec 2026. Keep a source on every figure; update year and link together.
 const stats = [
-  { icon: AlertTriangle, value: "2x", label: "Cyber fraud losses doubled between 2024-2025" },
-  { icon: CreditCard, value: "GHS Billions", label: "MoMo fraud costs across Africa annually" },
-  { icon: MessageSquare, value: "90%", label: "Of cyber attacks start with a phishing message" },
-  { icon: Eye, value: "Unreported", label: "Most victims never report the crime" },
+  {
+    icon: AlertTriangle,
+    value: "GH₵22.5 million",
+    label: "Lost in cybercrime cases reported in Ghana in 2025",
+    source: "Cyber Security Authority",
+    url: "https://www.myjoyonline.com/ghana-loses-gh%C2%A2209-7m-to-cyber-incidents-in-nine-months-csa/",
+  },
+  {
+    icon: CreditCard,
+    value: "24,124 cases",
+    label: "Fraud cases at mobile money and other payment companies in 2025, up from 15,673 in 2024",
+    source: "Bank of Ghana",
+    url: "https://www.myjoyonline.com/75-bank-staff-dismissed-as-fraud-cases-surge-48-bank-of-ghana-report/",
+  },
+  {
+    icon: MessageSquare,
+    value: "47%",
+    label: "Of cyber incidents reported in Ghana in 2025 were online fraud",
+    source: "Cyber Security Authority",
+    url: "https://www.modernghana.com/news/1536666/ghanas-cybercrime-losses-hit-gh2097m-in-nine.html",
+  },
+  {
+    icon: Eye,
+    value: "Silent victims",
+    label: "Fear and embarrassment stop some people from reporting",
+    source: "Cyber Security Authority",
+    url: "https://dailyguidenetwork.com/cybercrime-losses-hit-gh%C2%A2209-7m/",
+  },
 ];
 
 // ─── FAQ ────────────────────────────────────────────────────────
@@ -269,7 +294,13 @@ export default function ThinkBeforeYouClick() {
                     <stat.icon className="w-6 h-6 text-red-600" />
                   </div>
                   <div className="text-2xl font-black text-[#1B365D] mb-2">{stat.value}</div>
-                  <p className="text-[#2D2D2D]/60 text-sm">{stat.label}</p>
+                  <p className="text-[#2D2D2D]/70 text-sm">{stat.label}</p>
+                  <p className="mt-3 text-xs text-[#2D2D2D]/70">
+                    Source:{" "}
+                    <a href={stat.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#1B365D]">
+                      {stat.source}
+                    </a>
+                  </p>
                 </div>
               ))}
             </div>
