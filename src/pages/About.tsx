@@ -19,7 +19,7 @@ const expertise = [
   {
     icon: Brain,
     title: "Artificial Intelligence",
-    description: "I test and review AI tools so you do not have to waste time on the ones that do not deliver.",
+    description: "I explain AI tools in plain words, so you know what they do and which ones are worth your time.",
     color: "text-blue-500",
     bg: "bg-blue-500/10",
   },
