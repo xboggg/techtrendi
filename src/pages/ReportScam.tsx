@@ -105,10 +105,11 @@ const emptyForm: ScamReportForm = {
   source: "",
 };
 
-const stats = [
-  { label: "Reports this month", value: "120+" },
-  { label: "Scams identified", value: "45" },
-  { label: "People protected", value: "8K+" },
+// Cyber Security Authority reporting lines (csa.gov.gh), same as the other safety pages.
+const csaContacts = [
+  { label: "Call 292", href: "tel:292", icon: Phone },
+  { label: "Text 292", href: "sms:292", icon: Smartphone },
+  { label: "WhatsApp 050 160 3111", href: "https://wa.me/233501603111", icon: MessageCircle },
 ];
 
 export default function ReportScam() {
@@ -196,19 +197,27 @@ export default function ReportScam() {
             Report anonymously — no account needed.
           </motion.p>
 
-          {/* Trust stats */}
+          {/* Official reporting lines */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.5 }}
-            className="flex items-center justify-center gap-8 md:gap-12"
           >
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-2xl md:text-3xl font-bold text-foreground">{stat.value}</p>
-                <p className="text-xs md:text-sm text-muted-foreground">{stat.label}</p>
-              </div>
-            ))}
+            <p className="text-sm md:text-base font-medium text-foreground mb-3">
+              Lost money or need help now? Contact the Cyber Security Authority:
+            </p>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+              {csaContacts.map((c) => (
+                <a
+                  key={c.label}
+                  href={c.href}
+                  {...(c.href.startsWith("https") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold text-foreground shadow-sm transition-colors hover:border-red-400"
+                >
+                  <c.icon className="w-5 h-5 text-red-600 dark:text-red-400" /> {c.label}
+                </a>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
