@@ -4,7 +4,7 @@ import { SEOHead } from "@/components/seo/SEOHead";
 import {
   Shield, Download, FileText, BookOpen, ChevronDown, ChevronUp,
   CheckCircle2, AlertTriangle, Lock, Smartphone, Wifi, ShoppingCart,
-  Users, Heart, Briefcase, Brain, Eye, Zap, Star, ArrowRight,
+  Users, Heart, Briefcase, Brain, Eye, Zap, ArrowRight,
   MessageSquare, Phone, CreditCard, Globe, Award, Clock,
   ChevronRight, ExternalLink, BadgeCheck
 } from "lucide-react";
@@ -87,13 +87,6 @@ const stats = [
   { icon: CreditCard, value: "GHS Billions", label: "MoMo fraud costs across Africa annually" },
   { icon: MessageSquare, value: "90%", label: "Of cyber attacks start with a phishing message" },
   { icon: Eye, value: "Unreported", label: "Most victims never report the crime" },
-];
-
-// ─── Testimonials (placeholder) ─────────────────────────────────
-const testimonials = [
-  { quote: "I almost fell for a MoMo scam last month. After reading this book, I can now spot them instantly. Every Ghanaian needs this.", name: "Kwame A.", role: "Teacher, Kumasi" },
-  { quote: "I bought this for my entire family. The chapter on children's safety alone is worth ten times the price.", name: "Ama D.", role: "Mother & Entrepreneur, Accra" },
-  { quote: "As an HR manager, I have shared this with my whole team. The workplace cybersecurity chapter is gold.", name: "Francis O.", role: "HR Manager, Takoradi" },
 ];
 
 // ─── FAQ ────────────────────────────────────────────────────────
@@ -490,41 +483,7 @@ export default function ThinkBeforeYouClick() {
         </section>
 
         {/* ═══════════════════════════════════════════════════
-            SECTION 7 — TESTIMONIALS
-        ═══════════════════════════════════════════════════ */}
-        <section className="py-16 md:py-24 bg-gray-50">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-black text-[#1B365D] mb-4">
-                What Readers Are Saying
-              </h2>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {testimonials.map((t, i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex gap-1 mb-4">
-                    {[...Array(5)].map((_, j) => (
-                      <Star key={j} className="w-4 h-4 fill-[#C9A227] text-[#C9A227]" />
-                    ))}
-                  </div>
-                  <p className="text-[#2D2D2D]/70 text-sm leading-relaxed mb-6 italic">"{t.quote}"</p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-[#1B365D] rounded-full flex items-center justify-center text-white font-bold text-sm">
-                      {t.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="text-[#2D2D2D] font-semibold text-sm">{t.name}</p>
-                      <p className="text-[#2D2D2D]/50 text-xs">{t.role}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════
-            SECTION 8 — PRICING / CTA
+            SECTION 7 — PRICING / CTA
         ═══════════════════════════════════════════════════ */}
         <section className="py-16 md:py-24 bg-gradient-to-br from-[#1B365D] via-[#1B365D] to-[#0f2340] relative overflow-hidden">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#C9A227]/5 rounded-full blur-3xl" />
@@ -580,7 +539,7 @@ export default function ThinkBeforeYouClick() {
         </section>
 
         {/* ═══════════════════════════════════════════════════
-            SECTION 9 — FAQ
+            SECTION 8 — FAQ
         ═══════════════════════════════════════════════════ */}
         <section className="py-16 md:py-24 bg-white">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -613,7 +572,7 @@ export default function ThinkBeforeYouClick() {
         </section>
 
         {/* ═══════════════════════════════════════════════════
-            SECTION 10 — FOOTER CTA
+            SECTION 9 — FOOTER CTA
         ═══════════════════════════════════════════════════ */}
         <section className="bg-[#1B365D] py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
