@@ -1057,47 +1057,6 @@ body {
   .rl-scan { display: none; }
 }
 
-/* Sponsor pages (/sponsored/*). All motion is skipped for "reduce motion".
-   Scroll reveal only hides things once SponsorPage adds .sp-anim (JS ran), and
-   uses fill-mode "backwards" so hover lifts still work after the entrance. */
-.sp-noscroll { scrollbar-width: none; -ms-overflow-style: none; }
-.sp-noscroll::-webkit-scrollbar { display: none; }
-@keyframes spUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-@keyframes spPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
-@keyframes spBlob {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(40px, -30px) scale(1.12); }
-  66% { transform: translate(-30px, 24px) scale(0.94); }
-}
-@keyframes spFlow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@keyframes spRing { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); } }
-@keyframes spNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-@keyframes spSpin { to { transform: rotate(360deg); } }
-@keyframes spGlow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
-@keyframes spScan { from { transform: translateY(-100%); } to { transform: translateY(900%); } }
-@keyframes spBubble { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
-/* Orbitron is loaded only on sponsor pages (SponsorPage <Head>, digits + "How it works"). */
-.sp-orb { font-family: "Orbitron", "Inter", sans-serif; }
-/* Neon card: a spinning colour wheel behind the card shows as a 1.5px moving border. */
-.sp-neon { position: relative; overflow: hidden; border-radius: 1.25rem; padding: 1.5px; }
-.sp-neon::before { content: ""; position: absolute; inset: -60%; background: conic-gradient(from 0deg, #22d3ee, #a855f7, #3b82f6, #22d3ee); }
-@keyframes spWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.08); } 75% { transform: rotate(8deg) scale(1.08); } }
-@media (prefers-reduced-motion: no-preference) {
-  .sp-in { animation: spUp 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 120ms); }
-  .sp-pop { animation: spPop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1.3) backwards; animation-delay: calc(450ms + var(--d, 0) * 90ms); }
-  .sp-blob { animation: spBlob 18s ease-in-out infinite; will-change: transform; }
-  .sp-flow { background-size: 200% 200%; animation: spFlow 12s ease-in-out infinite; }
-  .sp-ring { animation: spRing 2.4s ease-out infinite; }
-  .sp-nudge { animation: spNudge 1.4s ease-in-out infinite; }
-  .group:hover .sp-wiggle { animation: spWiggle 0.6s ease-in-out; }
-  .sp-neon::before { animation: spSpin 6s linear infinite; }
-  .sp-glow { animation: spGlow 2.6s ease-in-out infinite; }
-  .sp-scan { animation: spScan 6s linear infinite; }
-  .sp-bubble { animation: spBubble 0.45s cubic-bezier(0.2, 0.7, 0.2, 1.2) both; }
-  .sp-anim [data-reveal]:not(.is-in) { opacity: 0; }
-  .sp-anim [data-reveal].is-in { animation: spUp 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 110ms); }
-}
-
 /* Careers board motion (/careers; owner, 9 Nov 2026: "add life, dynamics"). Kept here, not in a page CSS file,
    so the prerendered page has it from the first paint (no fade-out when the page script arrives).
    Only transform, opacity and shadow move, so nothing on the page shifts (no layout shift for

@@ -59,7 +59,12 @@ export interface SponsorContent {
   reasons: SponsorStep[];
   faqs: SponsorFaq[];
   promise: { title: string; detail: string };
-  /** Closing box heading and line (defaults are neutral). */
+  /** Text on the main WhatsApp button (default "Chat on WhatsApp"). */
+  whatsappLabel?: string;
+  /** Heading of the tap-to-open list, and of its services row (defaults are neutral). */
+  moreTitle?: string;
+  servicesTitle?: string;
+  /** Old closing box: kept in saved ads, not shown since the short page (25 Dec 2026). */
   ctaTitle?: string;
   ctaText?: string;
   /** Digits only, with country code, for wa.me and tel: links. */
@@ -69,23 +74,26 @@ export interface SponsorContent {
   whatsappMessage: string;
   socialHandle?: string;
   socialNetworks?: string;
-  /** Optional product the same business sells, shown as its own section on the page
+  /** Optional product the same business sells, shown on the product cube
    *  (CyclopX Unlox TV box, 21 Dec 2026). Set by an admin; not in the editor. */
   product?: SponsorProduct;
-  /** More products, each its own section after `product` (CyclopX Unlox T-shirts,
+  /** More products, each its own side of the cube after `product` (CyclopX Unlox T-shirts,
    *  21 Dec 2026). Admin-only like `product`. */
   products?: SponsorProduct[];
 }
 
 export interface SponsorProduct {
   title: string;
-  /** Short chip above the title, e.g. "Brand new · Premium version". */
+  /** Short name for the small button under the cube; defaults to `title`. */
+  shortTitle?: string;
+  /** Not shown on the current page design. */
   label?: string;
   text: string;
   /** Site file under /sponsored/ only (deployed with the site, so an admin controls it). */
   image?: string;
   imageAlt?: string;
-  /** Several pictures shown side by side (same /sponsored/ rule as `image`). */
+  /** Several pictures (same /sponsored/ rule as `image`). The first picture goes on the
+   *  cube, cut to a square; the others show in the product's details. */
   images?: { src: string; alt?: string }[];
   /** Small line under the pictures, e.g. "Sample designs". */
   imagesCaption?: string;
