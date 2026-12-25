@@ -1,5 +1,52 @@
 [
  {
+  "id": "2e23f610-b59e-4cd1-9cbd-341f6b528694",
+  "title": "Short-Let and Hotel Scams in Accra: 7 Checks Before You Pay",
+  "slug": "short-let-hotel-scams-accra-checks",
+  "excerpt": "Borrowed photos, fake map listings and messages that look like your booking platform. Seven checks drawn from Airbnb and Booking.com rules, a 2026 CSA alert and a GTA licensing report.",
+  "category": "Security",
+  "cover_image": "/images/articles/1797226313-short-let-hotel-scams-accra.webp",
+  "read_time_minutes": 9,
+  "spot": 4
+ },
+ {
+  "id": "b97e2dc7-316f-4d18-9d57-63b55cb1427d",
+  "title": "Buying December Show Tickets in Ghana Safely: Official Links Checked on 14 December 2026",
+  "slug": "december-show-tickets-official-links",
+  "excerpt": "Zaama Disco, BHIM Festival, Detty Rave and AfroFuture: the dates, prices and ticket sellers named on each organiser's own site, the shows with no ticket page yet, and six checks before you pay.",
+  "category": "Security",
+  "cover_image": "/images/articles/1797219125-december-show-tickets-official-links.webp",
+  "read_time_minutes": 6,
+  "spot": 5
+ },
+ {
+  "id": "cc06c454-874a-4532-970e-7f4794dd0482",
+  "title": "Best SIM Card or eSIM for Visitors to Ghana: MTN vs Telecel vs AT, With Checked Prices",
+  "slug": "best-sim-card-esim-visitors-ghana",
+  "excerpt": "What you need to register a SIM as a visitor, what GH¢100 and GH¢200 buy on MTN, Telecel and AT, how eSIM works in Ghana, and the charge that empties new SIMs in the first hour.",
+  "category": "How-To",
+  "cover_image": "/images/articles/1797216000-sim-esim-visitors-ghana-v2.webp",
+  "read_time_minutes": 7
+ },
+ {
+  "id": "4361226a-6828-4596-9c92-fedf5b1c2d43",
+  "title": "Ghana eVisa and ETA 2026: Who Needs What, the Fees and How to Check Your Route",
+  "slug": "ghana-e-visa-eta-guide",
+  "excerpt": "Visa-free, a free ETA or a paid eVisa? How to check your route on the official portal, what the eVisa costs (US$260 to US$442) and the rules that catch travellers out.",
+  "category": "How-To",
+  "cover_image": "/images/articles/1797216900-ghana-e-visa-eta-guide-v2.webp",
+  "read_time_minutes": 12
+ },
+ {
+  "id": "d624b7fa-6ebf-4557-a1df-4d9869af82c5",
+  "title": "Visiting Ghana This December: Entry Papers, Phone, Money and Scam Checklist",
+  "slug": "visiting-ghana-december-checklist",
+  "excerpt": "Visiting Ghana in December? Check the eVisa and health declaration rules, SIM registration, MoMo fees and scam reporting numbers against official sources.",
+  "category": "How-To",
+  "cover_image": "/images/articles/1797181761-visiting-ghana-december.webp",
+  "read_time_minutes": 13
+ },
+ {
   "id": "3d5a9c80-1be1-46c9-ae07-0a4e45751081",
   "title": "Solar for Your Home in Ghana: How to Size a System Before You Buy",
   "slug": "solar-home-ghana-how-to-size-system-before-you-buy",
@@ -63,23 +110,14 @@
   "read_time_minutes": 8
  },
  {
-  "id": "7652f2cb-e269-499c-83cc-28c1790fa058",
-  "title": "Health Apps in Ghana: What to Check Before You Download One",
-  "slug": "health-apps-ghanaians-can-use-what-to-check-first",
-  "excerpt": "Many health apps are built outside Ghana. Here is how to check who made an app, what it does with your health data, and when to use official NHIS channels instead.",
+  "id": "52410d55-4cc9-4685-9cdf-98e1f640ae8f",
+  "title": "Children and Screens: What the Research Really Says and What Parents Can Do",
+  "slug": "children-screens-research-risks-parents-guide",
+  "excerpt": "What studies actually show about screens, children's eyesight, sleep and development — with WHO and paediatric guidance by age, the evidence on outdoor play and reading on paper, and practical steps for Ghanaian families.",
   "category": "Health Tech",
-  "cover_image": "/images/articles/1795984510-health-apps-ghanaians-can-use-what-to-check-firs.webp",
-  "read_time_minutes": 10
- },
- {
-  "id": "6071a02a-cf5d-458c-8e7b-33206301fbe0",
-  "title": "How to Check Your NHIS Status and Renew Online in 2026 (No Queue)",
-  "slug": "how-to-check-nhis-status-renew-online-ghana-2026",
-  "excerpt": "Check and renew your NHIS from your phone with *929# or the MyNHIS app. The official steps, who must use a district office, the 90-day rule and one-month wait, who is exempt, and the scams to avoid.",
-  "category": "Health Tech",
-  "cover_image": "/images/articles/1793683477-1793683476097-1001530450.webp",
-  "read_time_minutes": 8,
-  "is_featured": true
+  "cover_image": "/images/articles/1776888001-1776887999498-Whisk_e54753f8a9fa7afa0e4406d20e7963a8dr.webp",
+  "read_time_minutes": 7,
+  "spot": 1
  },
  {
   "id": "6f4d068b-71a5-409b-b2fd-26d8361ac619",
@@ -89,7 +127,37 @@
   "category": "Phones",
   "cover_image": "/images/articles/iphone-status-symbol-psychology-og.jpg",
   "read_time_minutes": 10,
-  "is_featured": true
+  "spot": 2
+ },
+ {
+  "id": "3be41fd1-fde9-487c-969b-1da408a63fb3",
+  "title": "A Generation With the World in Their Pocket: What Every Ghanaian Parent and Teacher Must Know About Children Online",
+  "slug": "ghana-children-internet-online-safety-parents-teachers-guide",
+  "excerpt": "Our children have the world's knowledge in their hands — and real dangers too. The Ghana numbers on sextortion and abuse images, who is failing our kids, and exactly what parents and teachers can do today.",
+  "category": "Security",
+  "cover_image": "/images/news/news-parenting-cover.jpg",
+  "read_time_minutes": 15,
+  "spot": 3
+ },
+ {
+  "id": "74ff4006-8ec4-45bc-aa69-e6b7f49d467c",
+  "title": "How to Sell Online from Ghana: A Simple Beginner's Guide (2026)",
+  "slug": "how-to-sell-anything-online-beginners-guide",
+  "excerpt": "Where to sell in Ghana, how to get paid safely, how to deliver, which international platforms really pay Ghanaian sellers, and the scams to watch for. Plain steps, no hype.",
+  "category": "Smart Income",
+  "cover_image": "/images/articles/1795984510-how-to-sell-anything-online-beginners-guide.webp",
+  "read_time_minutes": 9,
+  "spot": 6
+ },
+ {
+  "id": "6f5218ac-b79e-4c00-af76-281121f57b1f",
+  "title": "Complete Beginner's Guide to Game Streaming on Twitch and YouTube in 2026",
+  "slug": "beginners-guide-game-streaming-twitch-youtube-2026",
+  "excerpt": "Learn everything you need to start streaming games on Twitch and YouTube, from basic equipment setup to growing your audience. This step-by-step guide covers streaming software, hardware requirements, platform differences, and actionable tips to launch your streaming career successfully.",
+  "category": "Gaming",
+  "cover_image": "https://images.pexels.com/photos/12832570/pexels-photo-12832570.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+  "read_time_minutes": 12,
+  "spot": 7
  },
  {
   "id": "81daed1b-4438-45d3-94c5-a110ff6a1542",
@@ -99,6 +167,16 @@
   "category": "Career in Tech",
   "cover_image": "/images/news/news-coders-cover.jpg",
   "read_time_minutes": 8,
-  "is_featured": true
+  "spot": 8
+ },
+ {
+  "id": "2655a952-54d0-4647-951a-cb316acec295",
+  "title": "Setting Up a Smartphone for an Older Parent: A Simple Step-by-Step Guide",
+  "slug": "smartphones-seniors-setup-guide",
+  "excerpt": "Bigger text, a simpler home screen, emergency SOS, easy video calls and protection from MoMo and phone scams — how to set up an iPhone or Android phone for a parent or grandparent.",
+  "category": "How-To",
+  "cover_image": "https://images.pexels.com/photos/8530796/pexels-photo-8530796.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+  "read_time_minutes": 8,
+  "spot": 9
  }
 ]

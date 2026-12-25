@@ -6,16 +6,13 @@
 // One deliberate difference from the news version: guides show their reading time, not "x hours ago".
 // Guides are not published every hour, so "3 weeks ago" would make the homepage look stale.
 //
-// Tech first: the big picture is the newest guide that is NOT a money/how-to post, and the two medium
-// ones hold at most one money/how-to post, so the top of the page reads as "tech", not "finance".
-// Stars first (12 Dec 2026): guides ticked "Feature on Homepage" in admin take the picture spots
-// before that rule. The order lives in src/lib/orderGuides.ts.
+// Which nine guides show, and where, is decided in src/lib/homeGuides.js (owner, 25 Dec 2026): 3 of the
+// guides starred in admin as pictures (new every Friday), then the 2 newest and 4 well-read ones.
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RundownEdition } from "@/components/home/RundownLive";
 import { RundownTabs } from "@/components/home/RundownTabs";
-import { orderGuides } from "@/lib/orderGuides";
 
 export interface GuideCard {
   id: string;
@@ -25,8 +22,8 @@ export interface GuideCard {
   category: string;
   cover_image: string | null;
   read_time_minutes: number | string | null;
-  /** Ticked "Feature on Homepage" in admin. */
-  is_featured?: boolean;
+  /** 1-3 pictures, 4-9 headlines; missing = not shown here. */
+  spot?: number;
 }
 
 // Badge colours per real guide category. Small white words need a deep enough colour to read (WCAG AA):
@@ -67,7 +64,7 @@ export function GuidesSection({
   cover: (url: string | null | undefined) => string;
   fallbackImage: string;
 }) {
-  const ordered = orderGuides(guides).slice(0, 9);
+  const ordered = guides.filter((g) => g.spot).sort((a, b) => a.spot! - b.spot!);
   if (ordered.length === 0) return null;
   const onImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     e.currentTarget.src = fallbackImage;

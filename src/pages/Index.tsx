@@ -26,6 +26,7 @@ import { cleanHeroSlides, FALLBACK_HERO_SLIDES, HERO_SELECT, sameHeroSlides, typ
 import bakedHeroSlides from "@/data/heroSlides.json";
 import exchangeRates from "@/data/exchangeRates.json";
 import staticFeaturedGuides from "@/data/featured-guides.json";
+import { arrangeHomeGuides } from "@/lib/homeGuides";
 import { allTools } from "@/data/tools";
 import type { HomeData } from "@/ssg/news-data";
 import type { TapeFacts } from "@/components/home/HeroTapeFacts";
@@ -50,8 +51,9 @@ interface FeaturedGuide {
   read_time_minutes: number | null;
   updated_at?: string | null;
   created_at?: string | null;
-  /** Starred in admin ("Feature on Homepage"): takes one of the 3 picture spots. */
-  is_featured?: boolean;
+  tags?: string[] | null;
+  /** Place in the Guides section: 1-3 pictures, 4-9 headlines (src/lib/homeGuides.js). */
+  spot?: number;
 }
 
 // Homepage only (owner's choice, 5 Dec 2026): scams that use a politician's name stay on the
@@ -367,24 +369,27 @@ export default function Index() {
         () => {}
       );
 
-    // Newest published guides (the build copy shows first), plus up to 3 guides starred in admin
-    // ("Feature on Homepage", owner 12 Dec 2026): the stars take the 3 picture spots (GuidesSection).
-    // The list stays newest-first; stars that are not among the newest are added at the END, so
-    // featuredGuides[0] is still the newest guide (the WhatsApp phone picture uses it).
-    const GUIDE_COLS = "id,title,slug,excerpt,category,cover_image,read_time_minutes,updated_at,created_at,is_featured";
+    // The Guides section (the build copy shows first): this week's 3 starred guides as pictures, then
+    // the 2 newest and 4 well-read ones as headlines (owner, 25 Dec 2026; rules in homeGuides.js).
+    // The list stays newest-first, so featuredGuides[0] is still the newest guide (the WhatsApp phone
+    // picture uses it).
+    const GUIDE_COLS = "id,title,slug,excerpt,category,cover_image,read_time_minutes,updated_at,created_at,tags";
     Promise.all([
       supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).order("created_at", { ascending: false }).limit(12),
-      supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).eq("is_featured", true).order("created_at", { ascending: false }).limit(3),
+      supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).eq("is_featured", true).order("created_at", { ascending: false }).limit(60),
+      supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).order("views", { ascending: false, nullsFirst: false }).limit(24),
     ]).then(
-      ([newest, starred]) => {
+      ([newest, starred, popular]) => {
         const list = (newest.data ?? []) as FeaturedGuide[];
         if (list.length === 0) return;
-        // If the star lookup fails, show the newest guides only (no stars) rather than nothing.
-        const stars = starred.error ? [] : ((starred.data ?? []) as FeaturedGuide[]);
-        const starIds = new Set(stars.map((g) => g.id));
-        const marked = list.map((g) => ({ ...g, is_featured: starIds.has(g.id) }));
-        const shown = new Set(list.map((g) => g.id));
-        setFeaturedGuides([...marked, ...stars.filter((g) => !shown.has(g.id)).map((g) => ({ ...g, is_featured: true }))]);
+        // If the stars or the well-read list can't be read, keep the build's picks (at most a day old).
+        if (starred.error || popular.error) return;
+        setFeaturedGuides(arrangeHomeGuides({
+          newest: list,
+          stars: (starred.data ?? []) as FeaturedGuide[],
+          popular: (popular.data ?? []) as FeaturedGuide[],
+          now: Date.now(),
+        }));
       },
       () => {}
     );
