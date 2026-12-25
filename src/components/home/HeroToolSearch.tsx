@@ -131,9 +131,11 @@ export function HeroToolSearch() {
     <div ref={boxRef} className="w-full max-w-xl">
       {/* Search box + its results (results open right under the box, over the quick links) */}
       <div id="hero-search" className="relative">
-      <div
+      {/* A label, so a tap anywhere in the box starts typing (before, only the 20px line in the middle did).
+          Phones: 44px tall and 16px text, the size below which iPhones zoom the page in (25 Dec 2026). */}
+      <label
         className={cn(
-          "flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl border backdrop-blur-md transition-all",
+          "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 min-h-11 sm:py-3.5 cursor-text rounded-xl sm:rounded-2xl border backdrop-blur-md transition-all",
           "bg-white/10 border-white/25 shadow-lg",
           open && hits.length > 0 ? "rounded-b-none border-b-transparent" : ""
         )}
@@ -147,10 +149,10 @@ export function HeroToolSearch() {
           onKeyDown={onKey}
           placeholder={`Search ${allTools.length} free tools and guides…`}
           aria-label="Search TechTrendi tools and guides"
-          className="flex-1 min-w-0 bg-transparent text-white placeholder-white/55 focus:outline-none text-sm sm:text-base md:text-lg [&::-webkit-search-cancel-button]:hidden"
+          className="flex-1 min-w-0 bg-transparent text-white placeholder-white/55 focus:outline-none text-base md:text-lg [&::-webkit-search-cancel-button]:hidden"
         />
         {loading && <Loader2 className="w-4 h-4 text-white/60 animate-spin shrink-0" />}
-      </div>
+      </label>
 
       {/* Results */}
       {open && hits.length > 0 && (

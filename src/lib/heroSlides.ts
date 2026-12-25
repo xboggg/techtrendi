@@ -16,8 +16,8 @@ export const HERO_SELECT = "image_url,phone_image_url,alt,focus_x,focus_y";
 
 // Used only if the table and the baked file are both empty, so the hero can never go blank.
 export const FALLBACK_HERO_SLIDES: HeroSlide[] = [
-  { image_url: "/images/hero/hero-ghana-v2.jpg", phone_image_url: null, alt: "Woman using her phone on a busy Accra street", focus_x: 75, focus_y: 50 },
-  { image_url: "/images/hero/hero-ghana-dev2.jpg", phone_image_url: null, alt: "Man working on a laptop in a tech co-working space", focus_x: 75, focus_y: 50 },
+  { image_url: "/images/hero/hero-ghana-v2.jpg", phone_image_url: "/images/hero/hero-ghana-v2-phone.webp", alt: "Woman using her phone on a busy Accra street", focus_x: 75, focus_y: 50 },
+  { image_url: "/images/hero/hero-ghana-dev2.jpg", phone_image_url: "/images/hero/hero-ghana-dev2-phone.webp", alt: "Man working on a laptop in a tech co-working space", focus_x: 75, focus_y: 50 },
 ];
 
 const clampPct = (v: unknown) => {

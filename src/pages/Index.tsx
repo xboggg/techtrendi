@@ -9,7 +9,7 @@
 // "Homepage: switch to the new design" commit brings it back in one step.
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, useLoaderData } from "react-router-dom";
-import { ArrowRight, ShieldAlert } from "lucide-react";
+import { ArrowRight, ChevronRight, ShieldAlert } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { SponsoredCard } from "@/components/sponsored/SponsoredCard";
@@ -114,7 +114,7 @@ const ASSISTANT_SELECTOR = 'button[aria-label="Open AI Chat"]';
 const TAPPABLE = "a[href],button,input,select,textarea,summary,label,[role=button],[role=tab]";
 const LOL_FLOAT = ".eit-float"; // EiTechFloat.tsx
 type Box = { left: number; top: number; right: number; bottom: number };
-const FLOATS: { cls: string; own: string; css: string; rest: () => Box | null }[] = [
+const FLOATS: { cls: string; own: string; css: string; away?: () => boolean; rest: () => Box | null }[] = [
   {
     cls: "home-chat-covering",
     own: ASSISTANT_SELECTOR,
@@ -134,6 +134,12 @@ const FLOATS: { cls: string; own: string; css: string; rest: () => Box | null }[
     cls: "home-lol-covering",
     own: LOL_FLOAT,
     css: `${LOL_FLOAT}:not(:focus-within) { opacity: 0 !important; pointer-events: none !important; }`,
+    // Owner, 25 Dec 2026: not on the first screen at all; it arrives once the hero is mostly scrolled away.
+    away: () => {
+      const hero = document.getElementById("home-hero");
+      return !!hero && hero.getBoundingClientRect().bottom > window.innerHeight / 2 &&
+        !document.querySelector(`${LOL_FLOAT} [aria-label="LOL.exe newest meme"]`);
+    },
     rest: () => {
       const wrap = document.querySelector<HTMLElement>(LOL_FLOAT);
       const btn = wrap?.querySelector<HTMLElement>(".eit-neon");
@@ -153,7 +159,8 @@ function useFloatsOutOfTheWay() {
     document.head.appendChild(style);
     const check = () => {
       for (const f of FLOATS) {
-        const b = root.clientWidth < 768 ? f.rest() : null;
+        const phone = root.clientWidth < 768;
+        const b = phone ? f.rest() : null;
         const pts: [number, number][] = b
           ? [[(b.left + b.right) / 2, (b.top + b.bottom) / 2], [b.left + 6, b.top + 6], [b.right - 6, b.top + 6], [b.left + 6, b.bottom - 6], [b.right - 6, b.bottom - 6]]
           : [];
@@ -161,7 +168,7 @@ function useFloatsOutOfTheWay() {
           const under = document.elementsFromPoint(x, y).find((e) => !e.closest(f.own));
           return !!under?.closest(TAPPABLE);
         });
-        root.classList.toggle(f.cls, covering);
+        root.classList.toggle(f.cls, covering || (phone && !!f.away?.()));
       }
     };
     let t: ReturnType<typeof setTimeout> | undefined;
@@ -170,7 +177,7 @@ function useFloatsOutOfTheWay() {
       t = setTimeout(check, 150);
     };
     // Checked again a little later: lists that load after the page opens can move things under the buttons.
-    const first = [setTimeout(check, 800), setTimeout(check, 3000)];
+    const first = [setTimeout(check, 100), setTimeout(check, 800), setTimeout(check, 3000)];
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", soon);
     return () => {
@@ -240,7 +247,7 @@ const PHONE_SPOTS = [
 
 function PhoneScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; className?: string }) {
   return (
-    <div className={cn("relative h-[268px] -mx-6 overflow-hidden", className)}>
+    <div className={cn("relative h-[244px] -mx-6 overflow-hidden", className)}>
       <div
         aria-hidden="true"
         className="absolute left-1/2 top-1/2 w-[300px] h-[300px] -ml-[150px] -mt-[150px] rounded-full"
@@ -267,8 +274,11 @@ function PhoneScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; cla
             style={{ ...pos, top: `calc(50% + ${spot.dy}px)` }}
           >
             <span className="hp-ping w-3 h-3 rounded-full bg-rose-400 flex-none" style={{ animationDelay: `${-i * 0.5}s` }} />
-            <span className="w-[200px] rounded-lg border border-white/15 bg-slate-900/70 px-2.5 py-1.5 text-[12.5px] font-bold leading-snug text-white">
-              <span className="line-clamp-3">{a.title}</span>
+            {/* Two lines at most, and an arrow to show it opens (owner, 25 Dec 2026). The width keeps the
+                lowest box 8px off the screen's edge on the narrowest phones. */}
+            <span className="flex items-center gap-1.5 w-[min(224px,calc(50vw+53px))] rounded-lg border border-white/15 bg-slate-900/70 pl-2.5 pr-1.5 py-1.5 text-[12.5px] font-bold leading-snug text-white">
+              <span className="line-clamp-2 flex-1 min-w-0">{a.title}</span>
+              <ChevronRight className="w-4 h-4 flex-none text-amber-300" aria-hidden="true" />
             </span>
           </Link>
         );
@@ -461,7 +471,7 @@ export default function Index() {
       {/* Phones (owner, 12 Dec 2026): the hero fills the first screen and the gold strip sits on its bottom
           edge (max-md:min-h-[100svh] + the strip last in this flex column). On a very short phone the
           content is taller than the screen and the strip simply follows it, never covering it. */}
-      <section className="relative bg-slate-950 text-white border-b border-white/10 flex flex-col pt-16 md:pt-20 max-md:min-h-[100svh] lg:min-h-[min(100svh,780px)]">
+      <section id="home-hero" className="relative bg-slate-950 text-white border-b border-white/10 flex flex-col pt-16 md:pt-20 max-md:min-h-[100svh] lg:min-h-[min(100svh,780px)]">
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden opacity-55">
           {heroSlides.map((s, i) => (
             <div
