@@ -3809,6 +3809,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /id="phone-nav-card"/.test(hdr) && /SITE_NAV\.filter\(\(item\) => item\.key === phoneSel\)/.test(hdr) &&
         /<PhonePanel navKey=\{item\.key\} onPick=\{\(\) => setIsMobileMenuOpen\(false\)\} \/>/.test(hdr) &&
         hdr.indexOf('id="phone-nav-card"') < hdr.indexOf('aria-label="Menu"') && !/phoneOpen/.test(hdr));
+      check("phone homepage: the small search button hides only while the big hero search box is on screen (owner, 25 Dec 2026)",
+        /isHomepage && heroSearchInView && "max-md:hidden"/.test(hdr) && /getElementById\("hero-search"\)/.test(hdr) &&
+        /setHeroSearchInView\(false\); \/\/ no big box/.test(hdr) && /id="hero-search"/.test(src("src/components/home/HeroToolSearch.tsx")));
       check("phone menu (Q04): it opens on the section of the page you are on (Guides elsewhere), so a card is always in view",
         /const here = SITE_NAV\.find\(\(i\) => path === i\.href \|\| path\.startsWith\(i\.href \+ "\/"\)\);/.test(hdr) &&
         /setPhoneSel\(here \? here\.key : "guides"\);/.test(hdr));

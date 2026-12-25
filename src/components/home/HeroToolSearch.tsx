@@ -130,7 +130,7 @@ export function HeroToolSearch() {
   return (
     <div ref={boxRef} className="w-full max-w-xl">
       {/* Search box + its results (results open right under the box, over the quick links) */}
-      <div className="relative">
+      <div id="hero-search" className="relative">
       <div
         className={cn(
           "flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl border backdrop-blur-md transition-all",
