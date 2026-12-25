@@ -37,6 +37,10 @@ export function Header() {
   const { isAdmin } = useAdminCheck();
   const isHomepage = location.pathname === "/";
   const isOverHero = isHomepage && !isScrolled && !isMobileMenuOpen;
+  // Phone homepage (owner, 25 Dec 2026): the big hero search box is right there, so the small search
+  // button steps aside until that box has scrolled away under the header. It also gave the logo no
+  // room when signed in. Starts true so the first paint already matches.
+  const [heroSearchInView, setHeroSearchInView] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
@@ -44,6 +48,19 @@ export function Header() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isHomepage) return;
+    const box = document.getElementById("hero-search");
+    if (!box || !("IntersectionObserver" in window)) {
+      setHeroSearchInView(false); // no big box to use, so keep the button
+      return;
+    }
+    // 64px = the phone header's height (h-16): behind the header counts as gone.
+    const io = new IntersectionObserver((es) => setHeroSearchInView(es[es.length - 1].isIntersecting), { rootMargin: "-64px 0px 0px 0px" });
+    io.observe(box);
+    return () => io.disconnect();
+  }, [isHomepage]);
 
   // Each time the phone menu opens it shows the section of the page you are on (Guides elsewhere),
   // so there is always a card in view, not just a bar at the bottom of the screen.
@@ -163,7 +180,7 @@ export function Header() {
 
           {/* Right Side Actions */}
           <div className="flex items-center gap-2 shrink-0">
-            <SearchButton className="flex" isOverHero={isOverHero} />
+            <SearchButton className={cn("flex", isHomepage && heroSearchInView && "max-md:hidden")} isOverHero={isOverHero} />
 
             <ThemeToggle className={isOverHero ? "text-white hover:text-white/80 hover:bg-white/10" : ""} />
 
