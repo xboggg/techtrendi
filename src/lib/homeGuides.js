@@ -8,7 +8,7 @@
 const DAY = 86400000;
 const MONEY_OR_HOWTO = new Set(["Smart Income", "How-To"]);
 const SEASONAL_TAG = "December in GH";
-const SHUFFLE = "guides-480"; // only sets the order of the sets; any text works
+const SHUFFLE = "guides-4457"; // only sets the order of the sets; any text works
 
 /** Weeks since 1970, turning over on Fridays at 00:00 GMT (Ghana time). 1 Jan 1970 was a Thursday. */
 export const guideWeek = (now) => Math.floor((now / DAY - 1) / 7);
