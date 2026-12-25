@@ -61,10 +61,7 @@ export interface SponsorContent {
   promise: { title: string; detail: string };
   /** Text on the main WhatsApp button (default "Chat on WhatsApp"). */
   whatsappLabel?: string;
-  /** Heading of the tap-to-open list, and of its services row (defaults are neutral). */
-  moreTitle?: string;
-  servicesTitle?: string;
-  /** Old closing box: kept in saved ads, not shown since the short page (25 Dec 2026). */
+  /** Closing box heading and line (defaults are neutral). */
   ctaTitle?: string;
   ctaText?: string;
   /** Digits only, with country code, for wa.me and tel: links. */

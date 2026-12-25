@@ -213,6 +213,12 @@ export function SponsorEditor({
       <Section title="Questions people ask">
         {listBlock("faqs", [{ name: "q", label: "Question" }, { name: "a", label: "Answer", long: true }], "Add a question")}
       </Section>
+
+      <Section title="Closing box" hint="The big box at the bottom of the page, just above the buttons.">
+        <Field label="Heading" hint='Example: "Ready to unlock your phone?"'><Input value={c.ctaTitle || ""} onChange={(e) => set("ctaTitle", e.target.value)} /></Field>
+        <Field label="Line under the heading" hint='Example: "Message us on WhatsApp with your phone model and network."'><Input value={c.ctaText || ""} onChange={(e) => set("ctaText", e.target.value)} /></Field>
+        <Field label="Promise" hint='Example: "Fast, secure, reliable"'><Input value={c.promise?.title || ""} onChange={(e) => set("promise", { title: e.target.value, detail: c.promise?.detail || "" })} /></Field>
+      </Section>
     </div>
   );
 }

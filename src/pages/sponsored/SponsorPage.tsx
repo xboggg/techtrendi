@@ -1,18 +1,19 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { ProductCube, productList } from "@/components/sponsored/ProductCube";
 import { CallButton, WhatsAppButton } from "@/components/sponsored/SponsorButtons";
+import { SponsorSections } from "@/components/sponsored/SponsorSections";
 import { fetchLiveSponsor, getSponsorBySlug, recordSponsorClick, takeCardTap, type Sponsor } from "@/data/sponsors";
 import NotFound from "../NotFound";
 
 // Landing page for a paid sponsor (src/data/sponsors.ts). Labelled "Sponsored",
 // noindex (kept out of Google results and the sitemap), outside links marked
 // rel="sponsored". One route per sponsor is generated in routes.tsx.
-// Kept short on purpose (owner, 25 Dec 2026, design "H4"): the service and its buttons,
-// the product cube, then everything else behind a tap.
+// Order (owner, 25 Dec 2026): the service and its buttons, the product cube (design "H4",
+// keep as is), then the sections in SponsorSections.
 // First paint = the copy baked at build (same on server and browser, so hydration
 // matches); then the live row replaces it, so the owner's edits show at once.
 export default function SponsorPage() {
@@ -89,39 +90,11 @@ export default function SponsorPage() {
           </section>
 
           <ProductCube s={s} products={products} pathname={pathname} />
+        </div>
 
-          <section className="pt-9 md:pt-14">
-            <h2 className="mb-3.5 text-2xl font-bold leading-tight tracking-tight">{s.moreTitle || `More about ${s.name}`}</h2>
-            <div className="border-b border-slate-400/70 dark:border-slate-700">
-              {s.services?.length > 0 && (
-                <More title={s.servicesTitle || "What do they offer?"}>
-                  <Points rows={s.services.map((v) => ({ title: v.title, note: v.detail, text: v.description }))} />
-                </More>
-              )}
-              {s.audience?.text && <More title={s.audience.title || "Who is it for?"}><p>{s.audience.text}</p></More>}
-              {s.steps?.length > 0 && (
-                <More title="How does it work?">
-                  <Points rows={s.steps.map((v, i) => ({ title: `${i + 1}. ${v.title}`, text: v.detail }))} />
-                </More>
-              )}
-              {s.reasons?.length > 0 && (
-                <More title={`Why ${s.name}?`}>
-                  <Points rows={s.reasons.map((v) => ({ title: v.title, text: v.detail }))} />
-                </More>
-              )}
-              {s.faqs?.length > 0 && (
-                <More title="Questions people ask">
-                  <Points rows={s.faqs.map((v) => ({ title: v.q, text: v.a }))} />
-                </More>
-              )}
-            </div>
-          </section>
+        <SponsorSections s={s} pathname={pathname} />
 
-          {s.socialHandle && (
-            <p className="pt-6">
-              Also on {s.socialNetworks || "social media"}: <strong>{s.socialHandle}</strong>
-            </p>
-          )}
+        <div className="mx-auto max-w-[1152px] px-4 pb-7">
           <p className="pt-6 text-sm leading-normal text-slate-600 dark:text-slate-400">
             <strong className="text-[#0c1020] dark:text-slate-200">Advertisement.</strong> TechTrendi does not provide this service
             {products.length > 0 && " or sell these products"}. Please deal directly with {s.name}. Only unlock a phone that you own.
@@ -129,32 +102,5 @@ export default function SponsorPage() {
         </div>
       </div>
     </Layout>
-  );
-}
-
-// Plain <details>: opens without JavaScript, and the text is in the page either way.
-function More({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <details className="group border-t border-slate-400/70 dark:border-slate-700">
-      <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
-        {title}
-        <ChevronDown aria-hidden className="h-5 w-5 shrink-0 text-[#1c49c2] transition-transform group-open:rotate-180 dark:text-sky-300" />
-      </summary>
-      <div className="max-w-3xl pb-5 leading-relaxed text-slate-700 dark:text-slate-300">{children}</div>
-    </details>
-  );
-}
-
-function Points({ rows }: { rows: { title: string; note?: string; text: string }[] }) {
-  return (
-    <ul className="space-y-4">
-      {rows.map((r) => (
-        <li key={r.title}>
-          <strong className="block text-[#0c1020] dark:text-slate-100">{r.title}</strong>
-          {r.note && <span className="block text-sm font-medium">{r.note}</span>}
-          {r.text}
-        </li>
-      ))}
-    </ul>
   );
 }
