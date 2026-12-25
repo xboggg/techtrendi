@@ -489,9 +489,10 @@ export default function Index() {
               <h1 className="text-[2.5rem] sm:text-6xl xl:text-[5rem] font-black tracking-[-0.03em] leading-[0.98] sm:leading-[0.95] mb-3 md:mb-4">
                 What&apos;s trending <span className="block text-amber-400">in tech.</span>
               </h1>
-              {/* Phones get one short line with the menu's own names; bigger screens keep the long line. */}
+              {/* Phones get one short line (owner's words, 25 Dec 2026), sized to stay on ONE line from 360px up;
+                  bigger screens keep the long line. */}
               <p className="text-sm md:text-base text-white/80 max-w-xl mb-3 md:mb-5 leading-relaxed">
-                <span className="md:hidden">Data &amp; Deals, Online Safety, Tools, Guides and Jobs, made for Ghana.</span>
+                <span className="md:hidden text-[13px] min-[390px]:text-sm">Guides, tools, online safety, daily news and jobs.</span>
                 <span className="hidden md:inline">
                   Live Ghana data deals, instant scam checks, GRA tax &amp; ECG estimators, tech, AI &amp; fintech guides, and
                   remote jobs.

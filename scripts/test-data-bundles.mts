@@ -3749,7 +3749,7 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /<span className="hidden md:inline text-xs text-white\/55 mr-1">Quick links:<\/span>/.test(hts));
       check("phone hero: fills the first screen with the gold strip last (max-md:min-h-[100svh]), short line with the menu's own names on phones, the long line kept from 768px, 2-line 40px headline",
         /flex flex-col pt-16 md:pt-20 max-md:min-h-\[100svh\] lg:min-h-\[min\(100svh,780px\)\]/.test(home) &&
-        /<span className="md:hidden">Data &amp; Deals, Online Safety, Tools, Guides and Jobs, made for Ghana\.<\/span>/.test(home) &&
+        /<span className="md:hidden text-\[13px\] min-\[390px\]:text-sm">Guides, tools, online safety, daily news and jobs\.<\/span>/.test(home) &&
         /<span className="hidden md:inline">\s*Live Ghana data deals, instant scam checks/.test(home) && /text-\[2\.5rem\] sm:text-6xl/.test(home) &&
         home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
     }
