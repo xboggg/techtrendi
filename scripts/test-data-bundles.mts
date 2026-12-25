@@ -3752,6 +3752,16 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /<span className="md:hidden text-\[13px\] min-\[390px\]:text-sm">Guides, tools, online safety, daily news and jobs\.<\/span>/.test(home) &&
         /<span className="hidden md:inline">\s*Live Ghana data deals, instant scam checks/.test(home) && /text-\[2\.5rem\] sm:text-6xl/.test(home) &&
         home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
+      // 25 Dec 2026 (owner): five phone hero changes.
+      check("phone hero: scam titles are at most 2 lines with an arrow, in a 244px radar, so the whole gold strip fits a 390x701 screen",
+        /<span className="line-clamp-2 flex-1 min-w-0">\{a\.title\}<\/span>\s*<ChevronRight /.test(home) && /relative h-\[244px\] -mx-6 overflow-hidden/.test(home));
+      check("phone hero: LOL.exe stays away until the hero is mostly scrolled past, on phones only",
+        /<section id="home-hero"/.test(home) && /getElementById\("home-hero"\)/.test(home) && /covering \|\| \(phone && !!f\.away\?\.\(\)\)/.test(home));
+      check("hero search: the whole box is a label (tap anywhere to type), 44px tall, 16px text on phones",
+        /<label\s+className=\{cn\(\s*"flex items-center[^"]*min-h-11 /.test(hts) && /text-base md:text-lg \[&::/.test(hts));
+      check("hero photos: the two original pictures have light phone copies (under 80KB)",
+        ["hero-ghana-v2", "hero-ghana-dev2"].every((n) => src("src/lib/heroSlides.ts").includes(`/images/hero/${n}-phone.webp`) &&
+          readFileSync(join(ROOT, `public/images/hero/${n}-phone.webp`)).length < 80 * 1024));
     }
     {
       // 12 Dec 2026 (owner): the Rundown tab you are not reading glows until a tab is tapped, and the
