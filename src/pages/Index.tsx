@@ -236,26 +236,28 @@ function ScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; classNam
   );
 }
 
-// Phones only (owner's pick "R01", 12 Dec 2026): the same radar, centred and 300px wide, with the
+// Phones only (owner's pick "R01", 12 Dec 2026): the same radar, centred and 260px wide, with the
 // 3 newest alerts. Each dot sits well inside the rings and its box opens away from the edge
 // (right, left, right). Spots are px from the radar's centre, so the dots stay inside on any phone width.
 const PHONE_SPOTS = [
-  { dx: -100, dy: -84, side: "right" },
+  { dx: -82, dy: -76, side: "right" },
   { dx: 95, dy: 0, side: "left" },
-  { dx: -75, dy: 88, side: "right" },
+  { dx: -75, dy: 82, side: "right" },
 ] as const;
 
 function PhoneScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; className?: string }) {
   return (
-    <div className={cn("relative h-[244px] -mx-6 overflow-hidden", className)}>
+    // The 260px circle shows whole (owner, 25 Dec 2026): it reaches 8px past this 244px box at the top
+    // and bottom, into empty space, so only the sides are clipped.
+    <div className={cn("relative h-[244px] -mx-6 overflow-x-clip", className)}>
       <div
         aria-hidden="true"
-        className="absolute left-1/2 top-1/2 w-[300px] h-[300px] -ml-[150px] -mt-[150px] rounded-full"
-        style={{ background: "repeating-radial-gradient(circle closest-side, transparent 0 24.4%, rgba(248,113,113,0.3) 24.4% 25%)" }}
+        className="absolute left-1/2 top-1/2 w-[260px] h-[260px] -ml-[130px] -mt-[130px] rounded-full"
+        style={{ background: "repeating-radial-gradient(circle closest-side, transparent 0 24.2%, rgba(248,113,113,0.3) 24.2% 25%)" }}
       />
       <div
         aria-hidden="true"
-        className="hp-sweep absolute left-1/2 top-1/2 w-[300px] h-[300px] -ml-[150px] -mt-[150px] rounded-full"
+        className="hp-sweep absolute left-1/2 top-1/2 w-[260px] h-[260px] -ml-[130px] -mt-[130px] rounded-full"
         style={{ background: "conic-gradient(from 0deg, rgba(248,113,113,0.42), rgba(248,113,113,0) 70deg)" }}
       />
       {alerts.slice(0, 3).map((a, i) => {

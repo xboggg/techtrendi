@@ -3733,8 +3733,8 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       const phoneSpots = [...home.matchAll(/\{ dx: (-?\d+), dy: (-?\d+), side: "(right|left)" \}/g)].map((m) => ({ dx: +m[1], dy: +m[2], side: m[3] }));
       const ring = Number(home.match(/hp-sweep absolute left-1\/2 top-1\/2 w-\[(\d+)px\]/)?.[1] ?? 0) / 2;
       const deskSpots = [...(home.match(/const spots = \[([\s\S]*?)\];/)?.[1] ?? "").matchAll(/\{ left: (\d+), top: (\d+) \}/g)].map((m) => [+m[1], +m[2]]);
-      check("phone hero: 3 radar dots, each well inside the 300px rings (dot edge at least 12px in), boxes open away from the nearest edge (right, left, right)",
-        ring === 150 && phoneSpots.length === 3 && phoneSpots.every((s) => Math.hypot(s.dx, s.dy) + 6 <= ring - 12) &&
+      check("phone hero: 3 radar dots, each well inside the 260px rings (dot edge at least 12px in), boxes open away from the nearest edge (right, left, right)",
+        ring === 130 && phoneSpots.length === 3 && phoneSpots.every((s) => Math.hypot(s.dx, s.dy) + 6 <= ring - 12) &&
         phoneSpots.map((s) => s.side).join() === "right,left,right" && phoneSpots.every((s) => (s.side === "right") === (s.dx < 0)) &&
         /<PhoneScamRadar alerts=\{radarAlerts\} className="md:hidden" \/>/.test(home) && /alerts\.slice\(0, 3\)\.map/.test(home),
         JSON.stringify(phoneSpots));
@@ -3754,7 +3754,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
       // 25 Dec 2026 (owner): five phone hero changes.
       check("phone hero: scam titles are at most 2 lines with an arrow, in a 244px radar, so the whole gold strip fits a 390x701 screen",
-        /<span className="line-clamp-2 flex-1 min-w-0">\{a\.title\}<\/span>\s*<ChevronRight /.test(home) && /relative h-\[244px\] -mx-6 overflow-hidden/.test(home));
+        /<span className="line-clamp-2 flex-1 min-w-0">\{a\.title\}<\/span>\s*<ChevronRight /.test(home) && /relative h-\[244px\] -mx-6 overflow-x-clip/.test(home));
+      check("phone hero: the scam radar shows its whole circle (260px rings, not cut at the top or bottom)",
+        (home.match(/w-\[260px\] h-\[260px\] -ml-\[130px\] -mt-\[130px\] rounded-full/g) ?? []).length === 2);
       check("phone hero: LOL.exe stays away until the hero is mostly scrolled past, on phones only",
         /<section id="home-hero"/.test(home) && /getElementById\("home-hero"\)/.test(home) && /covering \|\| \(phone && !!f\.away\?\.\(\)\)/.test(home));
       check("hero search: the whole box is a label (tap anywhere to type), 44px tall, 16px text on phones",
