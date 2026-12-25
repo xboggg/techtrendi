@@ -3809,6 +3809,9 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /id="phone-nav-card"/.test(hdr) && /SITE_NAV\.filter\(\(item\) => item\.key === phoneSel\)/.test(hdr) &&
         /<PhonePanel navKey=\{item\.key\} onPick=\{\(\) => setIsMobileMenuOpen\(false\)\} \/>/.test(hdr) &&
         hdr.indexOf('id="phone-nav-card"') < hdr.indexOf('aria-label="Menu"') && !/phoneOpen/.test(hdr));
+      check("phones: no round account button in the top bar; its links (dashboard, profile, admin, sign out) are all in the phone menu's Account card (owner, 25 Dec 2026)",
+        /aria-label="Your account"\s+className="flex max-md:hidden /.test(hdr) &&
+        ["/dashboard", "/profile", "/admin"].every((h) => hdr.split(`to="${h}"`).length === 3) && hdr.split("handleSignOut").length === 4);
       check("phone homepage: the small search button hides only while the big hero search box is on screen (owner, 25 Dec 2026)",
         /isHomepage && heroSearchInView && "max-md:hidden"/.test(hdr) && /getElementById\("hero-search"\)/.test(hdr) &&
         /setHeroSearchInView\(false\); \/\/ no big box/.test(hdr) && /id="hero-search"/.test(src("src/components/home/HeroToolSearch.tsx")));

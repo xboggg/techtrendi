@@ -187,11 +187,13 @@ export function Header() {
             {user ? (
               // The account menu opens in a layer of its own (z-50), which the open phone menu (z-60)
               // would cover, so opening it closes the phone menu first (Codex P2, #94).
+              // Not on phones (owner, 25 Dec 2026): with it, the search button ran over the logo. The
+              // phone menu's "Account" card holds the same links, so keep the two lists in step.
               <DropdownMenu onOpenChange={(open) => { if (open) setIsMobileMenuOpen(false); }}>
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Your account"
-                    className="flex items-center gap-2 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-200"
+                    className="flex max-md:hidden items-center gap-2 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-200"
                   >
                     <div className="relative w-9 h-9 rounded-full bg-gradient-primary flex items-center justify-center shadow-sm">
                       <span className="text-primary-foreground text-sm font-semibold">
@@ -316,6 +318,17 @@ export function Header() {
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       Dashboard
+                    </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={cn(
+                        "flex items-center justify-center gap-1.5 min-h-[46px] px-3 rounded-xl bg-muted/60 text-[15px] font-semibold text-foreground hover:bg-muted transition-colors",
+                        isAdmin && "col-span-2"
+                      )}
+                    >
+                      <User className="w-4 h-4" />
+                      My Profile
                     </Link>
                   </div>
                   <button
