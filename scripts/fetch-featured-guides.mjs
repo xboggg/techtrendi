@@ -1,8 +1,8 @@
-// Prebuild: bake the homepage guide cards (the 8 newest published articles, plus up to 3 that
-// are starred "Feature on Homepage" in admin, the same lists src/pages/Index.tsx loads) into
+// Prebuild: bake the homepage guide cards (the 12 newest published articles plus this week's
+// starred and well-read picks, chosen by the same src/lib/homeGuides.js the page uses) into
 // src/data/featured-guides.json, so the prerendered homepage shows the current guides and their
-// pictures on first paint. Starred guides carry "is_featured": true; stars that are not among the
-// 8 newest are added at the END, so the list stays newest-first (owner, 12 Dec 2026).
+// pictures on first paint. The nine to show carry "spot" 1-9; picks that are not among the
+// 12 newest are added at the END, so the list stays newest-first (owner, 25 Dec 2026).
 // Until 3 Nov 2026 this file was a hand-made copy from March whose pictures pointed to a
 // storage bucket that no longer exists (broken images for Google and first-time visitors).
 //
@@ -16,6 +16,7 @@
 //
 // Run on its own: node scripts/fetch-featured-guides.mjs
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { arrangeHomeGuides } from "../src/lib/homeGuides.js";
 
 const FILE = "src/data/featured-guides.json";
 const TIMEOUT_MS = 10000;
@@ -42,24 +43,32 @@ async function run() {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    const cols = "select=id,title,slug,excerpt,category,cover_image,read_time_minutes&is_published=eq.true&order=created_at.desc";
+    const cols = "select=id,title,slug,excerpt,category,cover_image,read_time_minutes,tags&is_published=eq.true";
     const get = (q) => fetch(`${url.replace(/\/$/, "")}/rest/v1/articles?${cols}&${q}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}`, "Accept-Profile": "techtrendi", Accept: "application/json" },
       signal: ctrl.signal,
     });
-    const [res, starRes] = await Promise.all([get("limit=8"), get("is_featured=eq.true&limit=3")]);
+    const [res, starRes, popRes] = await Promise.all([
+      get("order=created_at.desc&limit=12"),
+      get("is_featured=eq.true&order=created_at.desc&limit=60"),
+      get("order=views.desc.nullslast&limit=24"),
+    ]);
     if (!res.ok) { log(`HTTP ${res.status}. KEPT the committed file.`); return; }
     const newest = await res.json();
-    // Star lookup failed -> bake the newest guides without stars (the page re-reads the stars anyway).
-    let starred = [];
-    if (starRes.ok) starred = await starRes.json();
-    else log(`stars: HTTP ${starRes.status}, baking without stars.`);
-    const list = Array.isArray(newest) ? newest : [];
-    const stars = Array.isArray(starred) ? starred.filter((r) => r && r.id !== undefined) : [];
-    const starIds = new Set(stars.map((r) => String(r.id)));
-    const shown = new Set(list.map((r) => r && String(r.id)));
-    const rows = [...list, ...stars.filter((r) => !shown.has(String(r.id)))];
-    const guides = rows.filter((r) => r && okSlug(r.slug) && typeof r.title === "string" && r.title).map((r) => ({
+    // Stars or well-read list not readable -> bake without them (the page re-reads both anyway).
+    const rowsOf = async (r, what) => {
+      if (!r.ok) { log(`${what}: HTTP ${r.status}, baking without them.`); return []; }
+      const d = await r.json();
+      return Array.isArray(d) ? d.filter(good) : [];
+    };
+    const good = (r) => r && r.id !== undefined && okSlug(r.slug) && typeof r.title === "string" && r.title;
+    const rows = arrangeHomeGuides({
+      newest: Array.isArray(newest) ? newest.filter(good) : [],
+      stars: await rowsOf(starRes, "stars"),
+      popular: await rowsOf(popRes, "well-read"),
+      now: Date.now(),
+    });
+    const guides = rows.map((r) => ({
       id: String(r.id),
       title: r.title,
       slug: r.slug,
@@ -67,7 +76,7 @@ async function run() {
       category: str(r.category) ?? "",
       cover_image: okUrl(r.cover_image) ? r.cover_image : null,
       read_time_minutes: Number.isFinite(Number(r.read_time_minutes)) && r.read_time_minutes !== null ? Number(r.read_time_minutes) : null,
-      ...(starIds.has(String(r.id)) ? { is_featured: true } : {}),
+      ...(r.spot ? { spot: r.spot } : {}),
     }));
     if (!guides.length) { log("no published articles. KEPT the committed file."); return; }
     const text = JSON.stringify(guides, null, 1) + "\n";

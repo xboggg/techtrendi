@@ -21,7 +21,7 @@ import {
 } from "../src/lib/dataBundles";
 import { validateDataset, compareToBaseline, contentKey, compareBundles, isStrictlyNewer, captureTime, MAX_NETWORK_DROP, VOLATILE_FIELDS, REQUIRED_MB_PER_GB } from "../src/lib/dataBundleSchema.js";
 import { resolveSnapshot } from "../src/lib/bundleSnapshot";
-import { orderGuides } from "../src/lib/orderGuides";
+import { arrangeHomeGuides, guideWeek, inSeason, weeklyStars } from "../src/lib/homeGuides.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DATA_FILE = join(ROOT, "src/data/ghanaDataBundles.json");
@@ -3761,23 +3761,40 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /^\s*!on && "rt-nudge",$/m.test(tabs) && !/nudge=\{chosen === null\}/.test(tabs) && !/nudge &&/.test(tabs) &&
         /\.rt-nudge \{ animation: rt-nudge 2\.6s ease-in-out infinite; \}/.test(css) &&
         /@media \(prefers-reduced-motion: reduce\) \{\s*\.rt-nudge \{ animation: none; box-shadow: inset 0 0 0 1px/.test(css));
-      const g = (id: string, category: string, is_featured = false) => ({ id, category, is_featured });
+      // 25 Dec 2026 (owner: "Weekly"): stars are a list the 3 pictures rotate through every Friday; the
+      // headlines are the 2 newest + 4 well-read guides on other topics; December guides are seasonal.
+      const WEEK = 7 * 86400000, fri = Date.UTC(2026, 11, 25), after = Date.UTC(2027, 0, 8);
+      const g = (id: string, category: string, tags: string[] = []) => ({ id, slug: id, category, tags });
+      const cats = ["Phones", "Security", "Health Tech", "How-To", "AI Tech", "Gaming", "Smart Income", "Green Tech", "Accessories", "Remote Work"];
+      const newest = Array.from({ length: 12 }, (_, i) => g(`n${i}`, cats[i % 10], i < 3 ? ["December in GH"] : []));
+      const popular = Array.from({ length: 24 }, (_, i) => g(`p${i}`, cats[i % 10]));
+      const starList = Array.from({ length: 11 }, (_, i) => g(`s${i}`, cats[i % 7]));
+      const at = (now: number, stars = starList, pop = popular) =>
+        arrangeHomeGuides({ newest, stars, popular: pop, now }).filter((x) => x.spot).sort((a, b) => a.spot! - b.spot!);
+      const money = (l: { category: string }[]) => l.filter((x) => ["How-To", "Smart Income"].includes(x.category)).length;
       const ids = (l: { id: string }[]) => l.map((x) => x.id).join();
-      const newest = [g("m1", "Smart Income"), g("t1", "Phones"), g("m2", "How-To"), g("t2", "Security"), g("t3", "AI Tech"), g("t4", "Gaming")];
-      check("guides: no stars -> exactly the old order (newest non-money guide leads, at most one money/how-to picture)",
-        ids(orderGuides(newest)) === "t1,m1,t2,m2,t3,t4", ids(orderGuides(newest)));
-      const starredOld = [...newest, g("s1", "Health Tech", true), g("s2", "Smart Income", true)];
-      check("guides: starred guides take the picture spots first (newest star first, even money ones), the rest fill from the newest with no second money picture, headlines stay newest-first",
-        ids(orderGuides(starredOld)) === "s1,s2,t1,m1,m2,t2,t3,t4", ids(orderGuides(starredOld)));
-      const fourStars = [g("a", "Phones", true), g("b", "Phones", true), g("c", "Phones", true), g("d", "Phones", true), g("e", "Phones")];
-      check("guides: at most 3 stars take picture spots; a 4th star is an ordinary headline in date order",
-        ids(orderGuides(fourStars)) === "a,b,c,d,e", ids(orderGuides(fourStars)));
+      check("guides: the week turns over on Friday 00:00 Ghana time and holds until the next Friday",
+        guideWeek(fri) === guideWeek(fri + WEEK - 1) && guideWeek(fri - 1) === guideWeek(fri) - 1 && guideWeek(fri + WEEK) === guideWeek(fri) + 1);
+      const cycle = [0, 1, 2, 3].map((k) => weeklyStars(starList, fri + k * WEEK));
+      check("guides: always 3 different stars, and every star has a turn within one round",
+        cycle.every((s) => new Set(s.map((x) => x.id)).size === 3) && new Set(cycle.flat().map((x) => x.id)).size === 11);
+      const weeks = Array.from({ length: 30 }, (_, k) => at(fri + k * WEEK));
+      check("guides: every week fills nine different spots: 3 stars, 2 newest, 4 well-read on other topics",
+        weeks.every((l) => l.length === 9 && new Set(l.map((x) => x.id)).size === 9 && l.slice(0, 3).every((x) => x.id[0] === "s") &&
+          l.slice(3, 5).every((x) => x.id[0] === "n") && l.slice(5).every((x) => x.id[0] === "p" && !l.slice(0, 3).some((y) => y.category === x.category))));
+      check("guides: a money/how-to guide never takes the big picture while another star is there",
+        weeks.every((l) => money(l.slice(0, 1)) === 0));
+      check("guides: December visitor guides show in season and leave from 6 January to 31 October",
+        inSeason(Date.UTC(2027, 0, 5, 23)) && !inSeason(Date.UTC(2027, 0, 6)) && !inSeason(Date.UTC(2027, 9, 31)) && inSeason(Date.UTC(2027, 10, 1)) &&
+        ids(at(fri).slice(3, 5)) === "n0,n1" && ids(at(after).slice(3, 5)) === "n3,n4" && !at(after, newest).some((x) => x.tags.length));
+      check("guides: no stars or no well-read list still fills nine spots, with at most one money/how-to picture; the list stays newest-first",
+        at(fri, [], []).length === 9 && money(at(fri, []).slice(0, 3)) <= 1 && at(fri, starList.slice(0, 1)).length === 9 &&
+        ids(arrangeHomeGuides({ newest, stars: starList, popular, now: fri }).slice(0, 12)) === ids(newest));
       const idx = src("src/pages/Index.tsx"), bake = src("scripts/fetch-featured-guides.mjs");
-      check("guides: the page and the build both read up to 3 published starred guides, add them AFTER the newest (so the newest guide stays first), and the section uses orderGuides",
-        /\.eq\("is_published", true\)\.eq\("is_featured", true\)\.order\("created_at", \{ ascending: false \}\)\.limit\(3\)/.test(idx) &&
-        /setFeaturedGuides\(\[\.\.\.marked, \.\.\.stars\.filter/.test(idx) && /get\("is_featured=eq\.true&limit=3"\)/.test(bake) &&
-        /const rows = \[\.\.\.list, \.\.\.stars\.filter/.test(bake) && /finally\(\(\) => process\.exit\(0\)\)/.test(bake) &&
-        /const ordered = orderGuides\(guides\)\.slice\(0, 9\);/.test(src("src/components/home/GuidesSection.tsx")));
+      check("guides: the page and the build both use arrangeHomeGuides on published guides, and the section shows the spots",
+        /setFeaturedGuides\(arrangeHomeGuides\(\{/.test(idx) && (idx.match(/from\("articles"\)\.select\(GUIDE_COLS\)\.eq\("is_published", true\)/g) ?? []).length === 3 &&
+        /const rows = arrangeHomeGuides\(\{/.test(bake) && /&is_published=eq\.true"/.test(bake) && /finally\(\(\) => process\.exit\(0\)\)/.test(bake) &&
+        /guides\.filter\(\(g\) => g\.spot\)/.test(src("src/components/home/GuidesSection.tsx")));
     }
     {
       // 12 Dec 2026 (owner, board PhoneMenu1 -> #104): the phone menu used to open with every section

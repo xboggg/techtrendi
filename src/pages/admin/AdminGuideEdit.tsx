@@ -401,7 +401,7 @@ export default function AdminGuideEdit() {
               />
               <Label htmlFor="is_featured" className="cursor-pointer flex items-center gap-1">
                 <Star className="w-4 h-4 text-yellow-500" />
-                Featured
+                Star for homepage (pictures change every Friday)
               </Label>
             </div>
             <div className="flex items-center gap-3">
