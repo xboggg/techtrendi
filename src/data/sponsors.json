@@ -32,7 +32,7 @@
     }
    ],
    "name": "CyclopX Unlox",
-   "intro": "Stuck with a phone that only works on one network? CyclopX Unlox removes the network lock from your own phone, so it accepts the SIM card you choose. Any brand, any model, done with professional unlocking tools.",
+   "intro": "Stuck with a phone that only works on one network? CyclopX Unlox removes the network lock from your own phone, so it takes the SIM you choose.",
    "phone": "233536616401",
    "steps": [
     {
@@ -49,6 +49,24 @@
     }
    ],
    "ctaText": "Message CyclopX Unlox on WhatsApp with your phone model and network.",
+   "product": {
+    "note": "Netflix, Prime Video and paid TV channels need your own subscription.",
+    "text": "Turn your TV into a smart TV that brings its own internet. Put a SIM card from any network into the box and watch YouTube, Netflix and Prime Video in 4K.",
+    "image": "/sponsored/cyclopx-unlox-cube-tv-box.jpg",
+    "label": "Brand new · Premium version",
+    "price": "GH₵1,200",
+    "title": "Android TV Box + 4G/5G Router",
+    "features": [
+     "4K Ultra-HD streaming on apps like YouTube, Netflix and Prime Video",
+     "Android TV box and 4G/5G Wi-Fi router in one device",
+     "Built-in SIM slot that works with all networks",
+     "Built-in power backup for when the light goes off",
+     "2GB RAM and up to 32GB storage"
+    ],
+    "imageAlt": "Android TV box with its remote, HDMI cable and power adapter",
+    "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'm interested in the Android TV box + 4G/5G router.",
+    "shortTitle": "TV Box + Router"
+   },
    "promise": {
     "title": "Fast, secure, reliable",
     "detail": "Professional service"
@@ -76,9 +94,120 @@
     "text": "Many phones bought or sent from the US are locked to one American network, so a Ghana SIM won't work in them. Once the phone is unlocked, you can use your MTN, Telecel or AT SIM like any other phone.",
     "title": "Got a phone from abroad?"
    },
-   "cardText": "Phone and carrier unlocking for your own phone. Any brand, any network.",
+   "cardText": "Phone and carrier unlocking for your own phone, plus a TV box, branded T-shirts, an LED wall clock, SSD enclosures and a leather wallet.",
    "ctaTitle": "Ready to unlock your phone?",
    "headline": "Unlock your phone. Use any network.",
+   "products": [
+    {
+     "note": "Ask on WhatsApp about sizes and colours.",
+     "text": "Put your logo, business name or your own design on a premium quality T-shirt. Made for your business, your team, an event or a special gift.",
+     "label": "Premium quality",
+     "title": "Branded T-Shirts",
+     "images": [
+      {
+       "alt": "White T-shirt printed with a full-colour Ghana flag face design",
+       "src": "/sponsored/cyclopx-unlox-tshirt-ghana.jpg"
+      },
+      {
+       "alt": "Grey T-shirt printed with the CyclopX Unlox brand design",
+       "src": "/sponsored/cyclopx-unlox-tshirt-brand.jpg"
+      }
+     ],
+     "prices": [
+      {
+       "label": "Front design only",
+       "amount": "GH₵250"
+      },
+      {
+       "label": "Front and back design",
+       "amount": "GH₵300"
+      }
+     ],
+     "features": [
+      "Your logo, photo or artwork printed in full colour",
+      "Choose a front design only, or front and back",
+      "Premium quality T-shirts",
+      "Good for businesses, staff, teams, events and gifts",
+      "Order on WhatsApp: send your design and tell us how many you need"
+     ],
+     "imagesCaption": "Sample designs",
+     "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'm interested in branded T-shirts.",
+     "shortTitle": "Branded T-Shirts"
+    },
+    {
+     "text": "A bright LED wall clock that shows the time, day, date and room temperature at a glance. Change the settings from your seat with the remote control.",
+     "image": "/sponsored/cyclopx-unlox-cube-clock.jpg",
+     "label": "Brand new",
+     "price": "GH₵300",
+     "title": "LED Digital Wall Clock",
+     "features": [
+      "Shows the time (12 or 24-hour), day of the week and date",
+      "Indoor temperature in °C or °F",
+      "Two alarms",
+      "Wireless remote control",
+      "Adjustable brightness, with a night dimming mode",
+      "USB powered, with a backup battery that keeps your time settings",
+      "Size: 18.5 cm × 18.5 cm"
+     ],
+     "imageAlt": "LED digital wall clock showing the time, day, date and temperature",
+     "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'm interested in the LED digital wall clock.",
+     "shortTitle": "LED Wall Clock"
+    },
+    {
+     "title": "HEATZ ZL07 SSD Enclosure",
+     "shortTitle": "HEATZ ZL07 Enclosure",
+     "text": "A metal case for your own M.2 SSD. It turns it into a drive you can carry.",
+     "image": "/sponsored/cyclopx-unlox-cube-heatz-zl07.jpg",
+     "imageAlt": "HEATZ ZL07 metal SSD enclosure",
+     "price": "GH₵280",
+     "features": [
+      "Fits NVMe and SATA M.2 drives",
+      "Up to 10 Gbps (NVMe) or 6 Gbps (SATA)",
+      "Drives up to 4TB, sizes 2230 to 2280",
+      "Type-C, with no tools needed"
+     ],
+     "note": "Enclosure only. SSD not included.",
+     "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'm interested in the HEATZ ZL07 SSD enclosure."
+    },
+    {
+     "title": "HEATZ ZL13 SSD Enclosure",
+     "shortTitle": "HEATZ ZL13 Enclosure",
+     "text": "A tough aluminium case for your own M.2 SSD. Plug it in and go.",
+     "image": "/sponsored/cyclopx-unlox-cube-heatz-zl13.jpg",
+     "imageAlt": "HEATZ ZL13 aluminium SSD enclosure",
+     "price": "GH₵300",
+     "features": [
+      "Fits NVMe and SATA M.2 drives",
+      "Up to 10 Gbps (USB 3.2 Gen 2)",
+      "Aluminium body that helps it stay cool",
+      "No tools needed"
+     ],
+     "note": "Enclosure only. SSD not included.",
+     "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'm interested in the HEATZ ZL13 SSD enclosure."
+    },
+    {
+     "title": "Leather Cash Wrap Wallet",
+     "shortTitle": "Cash Wrap Wallet",
+     "text": "A leather wallet that wraps tight around your cash.",
+     "image": "/sponsored/cyclopx-unlox-cube-wallet.jpg",
+     "imageAlt": "Leather cash wrap wallet holding banknotes",
+     "images": [
+      {
+       "src": "/sponsored/cyclopx-unlox-cube-wallet-colours.jpg",
+       "alt": "The wallet in grey, red, olive, purple and blue"
+      }
+     ],
+     "price": "GH₵250",
+     "features": [
+      "Snap closure you can adjust",
+      "Elastic band keeps notes in place",
+      "Slim brass money clip",
+      "Comes in different colours"
+     ],
+     "note": "Ask on WhatsApp which colours are available.",
+     "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'm interested in the leather cash wrap wallet. Which colours do you have?"
+    }
+   ],
    "services": [
     {
      "title": "All phone unlocks",
@@ -113,7 +242,10 @@
    "phoneDisplay": "+233 536 616 401",
    "socialHandle": "@CyclopXunlox",
    "socialNetworks": "TikTok, Instagram and Facebook",
-   "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'd like to unlock my phone."
+   "whatsappMessage": "Hi CyclopX Unlox, I saw your ad on TechTrendi. I'd like to unlock my phone.",
+   "whatsappLabel": "Unlock on WhatsApp",
+   "moreTitle": "More about phone unlocking",
+   "servicesTitle": "Which phones can they unlock?"
   }
  }
 ]
