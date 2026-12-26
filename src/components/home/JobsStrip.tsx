@@ -316,6 +316,7 @@ export function JobsStrip() {
             {MapView && (
               <MapView
                 country={country}
+                wide={wide}
                 counts={{ GH: count("GH"), NG: count("NG") }}
                 labels={MAP_FIELDS.map((f) => {
                   const n = fields[country]?.[f];
@@ -326,7 +327,7 @@ export function JobsStrip() {
               />
             )}
           </div>
-          <div className="jm-soft mx-auto flex max-w-[420px] items-center justify-between gap-3 text-xs md:max-w-[760px]">
+          <div className="jm-soft mx-auto flex max-w-[420px] items-center text-xs md:max-w-[760px]">
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
@@ -335,7 +336,6 @@ export function JobsStrip() {
               {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
               {paused ? "Play motion" : "Pause motion"}
             </button>
-            <span className="ml-auto italic">Illustrative connections</span>
           </div>
         </div>
 

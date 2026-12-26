@@ -1,7 +1,7 @@
 // The map in the homepage Jobs section (see JobsStrip.tsx). The drawing is decoration and hidden from screen
 // readers. The labels at the ends of the lines are real links to those jobs on the Jobs page.
-// The lines are drawings. They leave from the chosen country and end out at sea, so they never point at a
-// place we don't have jobs data for.
+// The lines are drawings. They leave from the chosen country and every one ends at a label, out at sea, so they
+// never point at a place we don't have jobs data for.
 // Loaded on its own when the visitor gets near the section, so the homepage itself stays light.
 import { BarChart3, Code2, Headphones, Laptop, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,51 +12,68 @@ import { AFRICA, BEADS_L, BEADS_M, BEADS_S, CENTRE, CONTOURS, DUST_FAR, DUST_NEA
 const W = 940;
 const H = 700;
 const SHAPE: Record<Country, string> = { GH: GHANA, NG: NIGERIA };
-/** Where each line ends: beside its label on computers. */
-const ENDS: [number, number][] = [[690, 92], [704, 236], [690, 380]];
-/** How high each line bends on its way out. */
-const BENDS: [number, number, number, number][] = [[330, 110, 520, 50], [400, 210, 560, 170], [420, 290, 560, 300]];
-const line = (c: Country, i: number) => {
-  const [x, y] = CENTRE[c];
-  const [ax, ay, bx, by] = BENDS[i];
-  return `M${x} ${y}C${ax} ${ay} ${bx} ${by} ${ENDS[i][0]} ${ENDS[i][1]}`;
+/** Where each line ends, and how it bends on its way out ([x, y] of its two bend points).
+ *  wide  = computers: the end sits beside its label.
+ *  small = phones and tablets: the lower two run further down and end under their labels, which sit in the
+ *          empty sea below the Horn of Africa and below Madagascar. */
+type Size = "wide" | "small";
+type Route = { end: [number, number]; bend: [number, number, number, number] };
+const ROUTES: Record<Size, Route[]> = {
+  wide: [
+    { end: [690, 92], bend: [330, 110, 520, 50] },
+    { end: [704, 236], bend: [400, 210, 560, 170] },
+    { end: [690, 380], bend: [420, 290, 560, 300] },
+  ],
+  small: [
+    { end: [690, 92], bend: [330, 110, 520, 50] },
+    { end: [800, 400], bend: [400, 210, 640, 250] },
+    { end: [800, 664], bend: [420, 290, 600, 440] },
+  ],
 };
+const SIZES: Size[] = ["wide", "small"];
+const line = (c: Country, { end, bend }: Route) => `M${CENTRE[c].join(" ")}C${bend.join(" ")} ${end.join(" ")}`;
 /** The place t (0 to 1) of the way along a line, as a move in % of the map's own size. */
-const at = (c: Country, i: number, t: number) => {
+const at = (c: Country, { end, bend }: Route, t: number) => {
   const [x, y] = CENTRE[c];
-  const [ax, ay, bx, by] = BENDS[i];
+  const [ax, ay, bx, by] = bend;
   const on = (p0: number, p1: number, p2: number, p3: number) =>
     (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
-  return `translate(${((on(x, ax, bx, ENDS[i][0]) / W) * 100).toFixed(2)}%,${((on(y, ay, by, ENDS[i][1]) / H) * 100).toFixed(2)}%)`;
+  return `translate(${((on(x, ax, bx, end[0]) / W) * 100).toFixed(2)}%,${((on(y, ay, by, end[1]) / H) * 100).toFixed(2)}%)`;
 };
 const STEPS = 16;
 /** One trip takes 70% of the 9 seconds, fading in at the start and out at the end; then a short rest. */
-const TRAVEL_CSS = (["GH", "NG"] as Country[])
-  .flatMap((c) =>
-    ENDS.map((_, i) => {
+const TRAVEL_CSS = SIZES.flatMap((size) =>
+  (["GH", "NG"] as Country[]).flatMap((c) =>
+    ROUTES[size].map((route, i) => {
       const steps = Array.from({ length: STEPS + 1 }, (_s, k) => {
         const o = k === 0 || k === STEPS ? 0 : k === 1 ? 0.6 : 1;
-        return `${((k / STEPS) * 70).toFixed(2)}%{transform:${at(c, i, k / STEPS)};opacity:${o}}`;
+        return `${((k / STEPS) * 70).toFixed(2)}%{transform:${at(c, route, k / STEPS)};opacity:${o}}`;
       });
-      return `@keyframes jm-go-${c}-${i}{${steps.join("")}100%{transform:${at(c, i, 1)};opacity:0}}`;
+      return `@keyframes jm-go-${size}-${c}-${i}{${steps.join("")}100%{transform:${at(c, route, 1)};opacity:0}}`;
     })
   )
-  .join("");
+).join("");
 const ICONS: Partial<Record<Field, LucideIcon>> = { tech: Code2, data: BarChart3, support: Headphones };
 /** One label per line, in the same order. */
 export type MapLabel = { field: Field; name: string; count: string | null; to: string };
+/** Phones and tablets show "Work from home" and these two (owner's choice, 26 Dec 2026). */
+const SMALL_FIELDS: Field[] = ["tech", "support"];
 const COUNTRIES: Country[] = ["GH", "NG"];
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 
 export function JobsMap({
-  country, counts, labels, homeLink, onOpen,
+  country, wide, counts, labels, homeLink, onOpen,
 }: {
   country: Country;
+  /** At Tailwind's xl and up; must match the xl: classes below. */
+  wide: boolean;
   counts: Record<Country, string | null>;
   labels: MapLabel[];
   homeLink: string;
   onOpen: () => void;
 }) {
+  const size: Size = wide ? "wide" : "small";
+  const routes = ROUTES[size];
   const from = <span className="sr-only"> from {COUNTRY_NAME[country]}</span>;
   return (
     <>
@@ -111,13 +128,13 @@ export function JobsMap({
         ))}
         {COUNTRIES.map((c) => (
           <g key={c} className={cn("jm-links", c === country && "is-on")}>
-            {ENDS.map((e, i) => (
+            {routes.map((route, i) => (
               <g key={i}>
-                <path d={line(c, i)} pathLength={1} className="jm-line jm-line-glow" style={{ transitionDelay: `${0.25 + i * 0.25}s` }} />
-                <path d={line(c, i)} pathLength={1} className="jm-line" style={{ transitionDelay: `${0.25 + i * 0.25}s` }} />
+                <path d={line(c, route)} pathLength={1} className="jm-line jm-line-glow" style={{ transitionDelay: `${0.25 + i * 0.25}s` }} />
+                <path d={line(c, route)} pathLength={1} className="jm-line" style={{ transitionDelay: `${0.25 + i * 0.25}s` }} />
                 <g className="jm-end" style={{ transitionDelay: `${1.7 + i * 0.25}s` }}>
-                  <circle cx={e[0]} cy={e[1]} r="26" fill="url(#jm-spark)" />
-                  <circle cx={e[0]} cy={e[1]} r="6" className="jm-end-core" />
+                  <circle cx={route.end[0]} cy={route.end[1]} r="26" fill="url(#jm-spark)" />
+                  <circle cx={route.end[0]} cy={route.end[1]} r="6" className="jm-end-core" />
                 </g>
               </g>
             ))}
@@ -138,14 +155,14 @@ export function JobsMap({
       {/* 3. The travelling lights. Each one is a full-size, empty layer carrying one glowing dot, moved with
           transform only, so even a slow phone never has to redraw the map. */}
       <style>{TRAVEL_CSS}</style>
-      {ENDS.flatMap((_, i) =>
+      {routes.flatMap((route, i) =>
         [0, 1].map((n) => (
           <span
-            key={`${country}${i}${n}`}
+            key={`${size}${country}${i}${n}`}
             className="jm-light absolute inset-0"
             style={{
-              transform: at(country, i, n ? 0.72 : 0.36), // where it rests when motion is turned off
-              animationName: `jm-go-${country}-${i}`,
+              transform: at(country, route, n ? 0.72 : 0.36), // where it rests when motion is turned off
+              animationName: `jm-go-${size}-${country}-${i}`,
               animationDelay: `${2.4 + i * 1.5 + n * 4.5}s`,
             }}
           >
@@ -177,7 +194,7 @@ export function JobsMap({
           to={to}
           onClick={onOpen}
           className="jm-chip hidden xl:flex"
-          style={{ left: pct(ENDS[i][0] + 12, W), top: pct(ENDS[i][1], H) }}
+          style={{ left: pct(ROUTES.wide[i].end[0] + 12, W), top: pct(ROUTES.wide[i].end[1], H) }}
         >
           <Icon className="h-5 w-5 flex-none" aria-hidden="true" />
           <span className="leading-tight">
@@ -189,12 +206,18 @@ export function JobsMap({
         </Link>
       );
     })}
-    <Link to={homeLink} onClick={onOpen} className="jm-chip jm-chip-small flex xl:hidden" style={{ right: 0, top: pct(ENDS[0][1], H) }}>
-      <Laptop className="h-4 w-4 flex-none" aria-hidden="true" />
-      Work from home
-      <span className="sr-only">: jobs</span>
-      {from}
-    </Link>
+    {/* Phones and tablets: small labels without numbers, in the same order as the lines. The narrowest phones have no room for the icon. */}
+    {[{ key: "home", name: "Work from home", to: homeLink, Icon: Laptop }, ...SMALL_FIELDS.flatMap((f) => {
+      const l = labels.find((x) => x.field === f);
+      return l ? [{ key: f as string, name: l.name, to: l.to, Icon: ICONS[f] ?? Laptop }] : [];
+    })].map(({ key, name, to, Icon }, i) => (
+      <Link key={key} to={to} onClick={onOpen} className="jm-chip jm-chip-small flex xl:hidden" style={{ right: 0, top: pct(ROUTES.small[i].end[1], H) }}>
+        <Icon className="hidden h-4 w-4 flex-none min-[375px]:block" aria-hidden="true" />
+        <span className="whitespace-nowrap">{name}</span>
+        <span className="sr-only">: jobs</span>
+        {from}
+      </Link>
+    ))}
     </>
   );
 }
