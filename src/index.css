@@ -952,6 +952,14 @@ body {
    can be pushed sideways by finger or mouse; pan-y keeps up/down page scrolling for the browser. */
 .hp-tape { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
 .hp-tape.is-dragging { cursor: grabbing; }
+/* Phones: words fade in and out at the strip's two ends instead of being cut mid-letter (owner, 26 Dec
+   2026). Same amber-400 as the strip; taps and pushes go straight through. */
+@media (max-width: 767px) {
+  .hp-tape { position: relative; }
+  .hp-tape::before, .hp-tape::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 32px; pointer-events: none; }
+  .hp-tape::before { left: 0; background: linear-gradient(to right, rgb(251 191 36), rgb(251 191 36 / 0)); }
+  .hp-tape::after { right: 0; background: linear-gradient(to left, rgb(251 191 36), rgb(251 191 36 / 0)); }
+}
 .hp-tape-run { display: flex; width: max-content; will-change: transform; }
 @keyframes hp-sweep { to { transform: rotate(360deg); } }
 .hp-sweep { animation: hp-sweep 6s linear infinite; }

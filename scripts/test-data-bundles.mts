@@ -3754,9 +3754,19 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
       // 25 Dec 2026 (owner): five phone hero changes.
       check("phone hero: scam titles are at most 2 lines with an arrow, in a 244px radar, so the whole gold strip fits a 390x701 screen",
-        /<span className="line-clamp-2 flex-1 min-w-0">\{a\.title\}<\/span>\s*<ChevronRight /.test(home) && /relative h-\[244px\] -mx-6 overflow-x-clip/.test(home));
+        /<span className="line-clamp-2 flex-1 min-w-0">\{PHONE_ALERT_LABELS\[a\.slug\] \?\? a\.title\}<\/span>\s*<ChevronRight /.test(home) && /relative h-\[244px\] -mx-6 overflow-x-clip/.test(home));
       check("phone hero: the scam radar shows its whole circle (260px rings, not cut at the top or bottom)",
         (home.match(/w-\[260px\] h-\[260px\] -ml-\[130px\] -mt-\[130px\] rounded-full/g) ?? []).length === 2);
+      // 26 Dec 2026 (owner): four small changes after the outside reviews.
+      check("phone hero: short scam names (45 letters at most, no politician's name), a softer sweep on phones only",
+        (() => {
+          const names = [...(home.match(/const PHONE_ALERT_LABELS[^{]*\{([\s\S]*?)\n\};/)?.[1] ?? "").matchAll(/": "([^"]+)"/g)].map((m) => m[1]);
+          return names.length >= 3 && names.every((n) => n.length <= 45 && !/Mahama|Bawumia/i.test(n));
+        })() && (home.match(/rgba\(248,113,113,0\.21\)/g) ?? []).length === 1 && (home.match(/rgba\(248,113,113,0\.42\)/g) ?? []).length === 1);
+      check("phone hero: the chat button's place is checked before it loads and again when the cookie notice closes",
+        !/if \(!document\.querySelector\(ASSISTANT_SELECTOR\)\) return null/.test(home) && /attributeFilter: \["style"\]/.test(home) && /cookieBar\.disconnect\(\)/.test(home));
+      check("gold strip: soft edges on phones that let taps through",
+        /@media \(max-width: 767px\) \{\s*\.hp-tape \{ position: relative; \}\s*\.hp-tape::before, \.hp-tape::after \{[^}]*pointer-events: none/.test(src("src/index.css")));
       check("phone hero: LOL.exe stays away until the hero is mostly scrolled past, on phones only",
         /<section id="home-hero"/.test(home) && /getElementById\("home-hero"\)/.test(home) && /covering \|\| \(phone && !!f\.away\?\.\(\)\)/.test(home));
       check("hero search: the whole box is a label (tap anywhere to type), 44px tall, 16px text on phones",
