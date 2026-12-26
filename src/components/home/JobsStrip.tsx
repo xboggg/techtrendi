@@ -269,7 +269,10 @@ export function JobsStrip() {
             <br />
             Working everywhere.
           </h2>
-          <p className="jm-soft mt-2 text-[15px] lg:text-lg">Find opportunities from Ghana and Nigeria.</p>
+          <p className="jm-soft mt-2 text-[15px] lg:text-lg">
+            <span className="block">Jobs you can apply for from Ghana or Nigeria.</span>{" "}
+            <span className="block">Most are work from home.</span>
+          </p>
         </div>
 
         <fieldset className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-1 md:gap-3 md:self-center">
