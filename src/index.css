@@ -1214,3 +1214,75 @@ body {
 .reduce-motion .sh-story *, .reduce-motion .sh-dot-v, .reduce-motion .sh-dot-h, .reduce-motion .sh-step,
 .reduce-motion .sh-scan, .reduce-motion .sh-draw, .reduce-motion .sh-rise, .reduce-motion .sh-live { animation: none !important; }
 .reduce-motion .sh-dot-v, .reduce-motion .sh-dot-h, .reduce-motion .sh-live, .reduce-motion .sh-story .sh-ping { display: none; }
+
+/* Homepage Jobs map (JobsStrip.tsx + JobsMap.tsx; owner's pick 26 Dec 2026). Same layout in both themes; only
+   these colours change. Light mode swaps the glow for soft shadows. */
+.jobs-map {
+  --jm-bg: linear-gradient(120deg, #fdfaf2, #f8f2e3); --jm-text: #0b1736; --jm-soft: #47536b;
+  --jm-land: #e1e7ef; --jm-dot: #a9b5c6; --jm-lines: #b9c4d3; --jm-coast: #7f8ea5; --jm-contour: #cbd4e0;
+  --jm-gold: #a86505; --jm-gold-fill: #e8a317; --jm-green: #08703f; --jm-green-fill: #12a05f; --jm-off: .55;
+  --jm-card: #fffdf8; --jm-card-line: #75849b; --jm-tint: 12%; --jm-core: #fff; --jm-glow: 0;
+  --jm-shadow: 0 6px 18px -8px rgb(11 23 54 / .28);
+  background: var(--jm-bg); color: var(--jm-text); border-top: 1px solid #ece3cf;
+}
+.dark .jobs-map {
+  --jm-bg: radial-gradient(90% 120% at 68% 40%, #0a1f47, #051029 70%); --jm-text: #fbf6ea; --jm-soft: #b6c1d8;
+  --jm-land: #0b1d40; --jm-dot: #3d5580; --jm-lines: #2b4270; --jm-coast: #d9b668; --jm-contour: #1d3767;
+  --jm-gold: #fcd25a; --jm-gold-fill: #d99a1c; --jm-green: #3fe0a0; --jm-green-fill: #0f9d63; --jm-off: .5;
+  --jm-card: #0a1836; --jm-card-line: #64769a; --jm-tint: 14%; --jm-core: #fffbe9; --jm-glow: .22;
+  --jm-shadow: 0 0 0 transparent;
+  border-top-color: #14264c;
+}
+.jm-GH { --jm-c: var(--jm-gold); --jm-f: var(--jm-gold-fill); }
+.jm-NG { --jm-c: var(--jm-green); --jm-f: var(--jm-green-fill); }
+.jm-soft { color: var(--jm-soft); }
+.jm-pick { background: var(--jm-card); box-shadow: inset 0 0 0 1.5px var(--jm-card-line), var(--jm-shadow); transition: background-color .3s, box-shadow .3s; }
+.jm-pick:has(:checked) { background: color-mix(in srgb, var(--jm-c) var(--jm-tint), var(--jm-card)); box-shadow: inset 0 0 0 2.5px var(--jm-c), var(--jm-shadow); }
+.jm-pick:has(:focus-visible), .jm-cta:focus-visible, .jm-pause:focus-visible { outline: 3px solid var(--jm-text); outline-offset: 3px; }
+.jm-tick { box-shadow: inset 0 0 0 2px var(--jm-card-line); }
+.jm-pick:has(:checked) .jm-tick { background: var(--jm-c); color: var(--jm-card); box-shadow: none; }
+.jm-pause:hover { color: var(--jm-text); }
+
+.jm-map svg { opacity: 0; transition: opacity .9s ease-out; }
+.jm-map[data-drawn="true"] svg { opacity: 1; }
+.jm-land { fill: var(--jm-land); }
+.jm-dot { fill: var(--jm-dot); }
+.jm-contours, .jm-borders, .jm-coast { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.jm-contours { stroke: var(--jm-contour); stroke-width: 1; }
+.jm-borders { stroke: var(--jm-lines); stroke-width: 1; }
+.jm-coast { stroke: var(--jm-coast); stroke-width: 3; stroke-dasharray: 0 5.5; }
+.jm-country { fill: var(--jm-f); fill-opacity: .3; stroke: var(--jm-c); stroke-width: 1.5; stroke-linejoin: round; transition: fill-opacity .5s, stroke-width .5s; }
+.jm-country.is-on { fill-opacity: .9; stroke-width: 3; }
+.jm-stalk { stroke: var(--jm-c); stroke-width: 2; fill: none; }
+.jm-pin { opacity: var(--jm-off); transition: opacity .5s; }
+.jm-pin.is-on { opacity: 1; }
+.jm-halo { fill: var(--jm-c); opacity: .3; }
+.jm-core { fill: var(--jm-core); stroke: var(--jm-c); stroke-width: 3; }
+.jm-links { opacity: 0; transition: opacity .6s; }
+.jm-links.is-on { opacity: 1; }
+.jm-line { fill: none; stroke: var(--jm-c); stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
+.jm-end { fill: var(--jm-core); stroke: var(--jm-c); stroke-width: 3; opacity: 0; transition: opacity .5s; }
+.jm-map[data-drawn="true"] .jm-line { stroke-dashoffset: 0; }
+.jm-map[data-drawn="true"] .jm-end { opacity: 1; }
+
+/* A light is one round dot (a dash of no length) sliding along its line. */
+.jm-lights { will-change: transform; pointer-events: none; }
+.jm-light { fill: none; stroke: var(--jm-c); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 2; stroke-dashoffset: 0; opacity: 0; animation: jm-travel 9s linear infinite; animation-play-state: paused; }
+.jm-light-glow { stroke-width: 26; stroke-opacity: var(--jm-glow); }
+.jm-map[data-moving="true"] .jm-light { animation-play-state: running; }
+@keyframes jm-travel { 0% { stroke-dashoffset: 0; opacity: 0; } 8% { opacity: 1; } 62% { opacity: 1; } 70%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+
+.jm-tag, .jm-chip { position: absolute; background: var(--jm-card); box-shadow: inset 0 0 0 1px var(--jm-card-line), var(--jm-shadow); }
+.jm-tag { padding: 7px 13px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--jm-c), var(--jm-shadow); transition: box-shadow .4s; }
+.jm-tag.is-on { box-shadow: inset 0 0 0 2.5px var(--jm-c), var(--jm-shadow); }
+.jm-chip { transform: translateY(-50%); align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.jm-chip > svg { color: var(--jm-gold); }
+.jm-chip-small { gap: 6px; padding: 7px 11px; border-radius: 999px; font-size: 13px; }
+
+/* Motion turned off: a finished, still map and no pause button (there is nothing to pause). */
+@media (prefers-reduced-motion: reduce) {
+  .jobs-map *, .jobs-map svg { transition: none !important; animation: none !important; }
+  .jm-lights, .jm-pause { display: none; }
+}
+.reduce-motion .jobs-map * { transition: none !important; animation: none !important; }
+.reduce-motion .jm-lights, .reduce-motion .jm-pause { display: none; }

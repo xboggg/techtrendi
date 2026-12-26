@@ -3,7 +3,7 @@
 //   1. Hero: "What's trending in tech", the tool search, the scam-alert radar and the gold strip of live facts.
 //   2. Guides + The Rundown (World / Ghana & Africa).
 //   Sponsored card (src/data/sponsors.ts), same place as before: after the stories, before Online Safety.
-//   3. Online Safety.  4. Free tools (X15 light / X04 dark).  5. Jobs (Y04 / Y11).
+//   3. Online Safety.  4. Free tools (X15 light / X04 dark).  5. Jobs (connected map).
 //   6. WhatsApp channel (Z01 / Z17).  7. Creepy Tech, the last section before the footer.
 // The old homepage (news blocks, admin ticker, comic tools) is in git history: reverting the
 // "Homepage: switch to the new design" commit brings it back in one step.
@@ -586,7 +586,7 @@ export default function Index() {
         <TryToolSection />
       </div>
 
-      {/* 5. JOBS: Y04 light / Y11 dark (owner's pick 10 Dec 2026) */}
+      {/* 5. JOBS: connected map (owner's pick 26 Dec 2026) */}
       <div className="home-lazy">
         <JobsStrip />
       </div>

@@ -1,24 +1,21 @@
-// Homepage section 5, the Jobs strip. Two looks, picked by the owner on 10 Dec 2026:
-//   light mode = design Y04 "Ghana | Nigeria side by side": both countries with their own live count, one tap opens that country's jobs.
-//   dark mode  = design Y11 "Terminal": a command-line window types out today's numbers and the newest jobs.
-// Both looks are in the page; Tailwind's dark: class shows one (same as the tools section).
-// (The earlier Y20 calendar version is saved in DOCS/home-preview-saved/2026-12-10-y04-y11/before/.)
+// Homepage section 5, Jobs: "Connected map" (owner's pick, 26 Dec 2026). One layout for light and dark mode;
+// the colours are the --jm-* values in index.css and follow the site's own theme button.
+//   phones    = headline, country choice, map, count, button, in one column.
+//   computers = headline, country choice with counts, and button on the left; the map on the right.
+// (Before this: Y04 light cards / Y11 dark terminal, owner's pick 10 Dec 2026; see git history.)
 //
 // Everything is live from the Jobs API (the same requests the Jobs page makes, src/lib/careers.ts):
-//   all open to the country · work from home · located in the country · new today · the 3 newest jobs.
+//   all open to the country · work from home · located in the country · new today.
 // If a request fails, that number is left out; nothing is ever made up.
-// The numbers are only asked for when the section comes near the screen (it is far down the page).
+// The numbers and the map are only asked for when the section comes near the screen (it is far down the page).
 // The country choice uses the same browser key as the Jobs page (tt_careers_country), so the Jobs page
 // opens on the country the visitor picked here.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Pause, Play } from "lucide-react";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 import { cn } from "@/lib/utils";
-import {
-  COUNTRY_NAME, EMPTY_STATE, isJobId, jobsUrl, postedAgo,
-  type BoardState, type Country, type Job, type JobPage,
-} from "@/lib/careers";
+import { COUNTRY_NAME, EMPTY_STATE, jobsUrl, type BoardState, type Country, type JobPage } from "@/lib/careers";
 
 // The jobs board's address. Written out (not CAREERS_BASE): only the board itself may link through
 // CAREERS_BASE (scripts/test-careers.mts keeps the old preview address from leaking onto the site).
@@ -27,7 +24,7 @@ const JOBS_PAGE = "/careers";
 const COUNTRY_KEY = "tt_careers_country"; // must match COUNTRY_KEY in src/pages/careers/CareersBoard.tsx
 const COUNTRIES: Country[] = ["GH", "NG"];
 
-type StripData = { total: number | null; remote: number | null; local: number | null; today: number | null; jobs: Job[] };
+type StripData = { total: number | null; remote: number | null; local: number | null; today: number | null };
 const cache = new Map<Country, Promise<StripData>>();
 
 function getPage(country: Country, s: Partial<BoardState>, limit: number): Promise<JobPage> {
@@ -40,7 +37,7 @@ function loadStrip(country: Country): Promise<StripData> {
   let p = cache.get(country);
   if (!p) {
     p = Promise.allSettled([
-      getPage(country, {}, 3),
+      getPage(country, {}, 1),
       getPage(country, { kind: "remote" }, 1),
       getPage(country, { kind: "local" }, 1),
       getPage(country, { posted: "day" }, 1),
@@ -52,7 +49,6 @@ function loadStrip(country: Country): Promise<StripData> {
         remote: n(remote),
         local: n(local),
         today: n(today),
-        jobs: all.status === "fulfilled" ? all.value.items.slice(0, 3) : [],
       };
     });
     p.catch(() => cache.delete(country)); // try again on the next visit
@@ -71,252 +67,49 @@ function rememberCountry(c: Country) {
   }
 }
 
-function NigeriaFlag({ className = "w-4 h-[11px]" }: { className?: string }) {
-  return (
+function Flag({ country }: { country: Country }) {
+  const size = "h-5 w-[30px] min-[390px]:h-6 min-[390px]:w-9 rounded-[4px]";
+  return country === "GH" ? (
+    <span aria-hidden="true" className="inline-flex flex-none">
+      <GhanaFlag className={size} />
+    </span>
+  ) : (
     <span
       aria-hidden="true"
-      className={cn("inline-block rounded-[1px] ring-1 ring-slate-200 dark:ring-slate-600", className)}
-      style={{ background: "linear-gradient(90deg,#008751 0 33%,#fff 33% 66%,#008751 66%)" }}
+      className={cn("inline-block flex-none ring-1 ring-black/10", size)}
+      style={{ background: "linear-gradient(90deg,#008751 0 33.3%,#fff 33.3% 66.6%,#008751 66.6%)" }}
     />
   );
 }
 
-function Flag({ country, big = false }: { country: Country; big?: boolean }) {
-  const size = big ? "w-[22px] h-[15px]" : "w-4 h-[11px]";
-  return country === "GH" ? (
-    <span aria-hidden="true" className="inline-flex">
-      <GhanaFlag className={cn(size, "rounded-[1px]")} />
-    </span>
-  ) : (
-    <NigeriaFlag className={size} />
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* LIGHT MODE: Y04 "Ghana | Nigeria side by side"                      */
-/* ------------------------------------------------------------------ */
-
-function CountryCard({ country, d, failed }: { country: Country; d?: StripData; failed: boolean }) {
-  const gh = country === "GH";
-  const name = COUNTRY_NAME[country];
-  const loading = !d && !failed;
+/** Work from home · in the country · new today. Any number we don't have is left out. */
+function Facts({ country, d, className }: { country: Country; d?: StripData; className?: string }) {
   const facts = d
     ? [
         d.remote != null ? `${fmt(d.remote)} from home` : null,
-        d.local != null ? `${fmt(d.local)} in ${name}` : null,
+        d.local != null ? `${fmt(d.local)} in ${COUNTRY_NAME[country]}` : null,
         // Left out when it is 0: "0 new today" reads like the board is broken (audit, 10 Dec 2026).
         d.today ? `${fmt(d.today)} new today` : null,
       ].filter(Boolean)
     : [];
-  return (
-    <Link
-      to={JOBS_PAGE}
-      onClick={() => rememberCountry(country)}
-      className={cn(
-        "group flex flex-col gap-1.5 md:gap-2.5 p-3.5 md:px-6 md:py-5 rounded-2xl border-[1.5px] transition-shadow hover:shadow-md",
-        gh
-          ? "border-amber-300 bg-[linear-gradient(135deg,#fef3c7,#fff_60%)]"
-          : "border-green-300 bg-[linear-gradient(135deg,#dcfce7,#fff_60%)]"
-      )}
-    >
-      <span className="flex items-center gap-2 text-sm md:text-base font-black text-slate-900">
-        <Flag country={country} big />
-        In {name}
-      </span>
-      {d?.total != null ? (
-        <span className="block text-[32px] md:text-[46px] leading-none font-black tracking-[-0.03em] tabular-nums text-slate-900">
-          {fmt(d.total)}
-        </span>
-      ) : loading ? (
-        <span aria-hidden="true" className="block h-8 md:h-[46px] w-32 md:w-44 rounded-lg bg-slate-200/80 animate-pulse" />
-      ) : null}
-      <span className="text-[13px] md:text-sm font-bold leading-snug text-slate-900">
-        {d?.total != null ? "jobs you can apply for from " : "Jobs you can apply for from "}
-        {name}
-      </span>
-      {facts.length > 0 && (
-        <span className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] md:text-[12.5px] font-bold text-slate-600">
-          {facts.map((f) => (
-            <span key={f}>{f}</span>
-          ))}
-        </span>
-      )}
-      <span className={cn("inline-flex items-center gap-1.5 text-[13.5px] font-black", gh ? "text-amber-700" : "text-green-700")}>
-        See {name} jobs
-        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-      </span>
-    </Link>
-  );
+  return <p className={cn("jm-soft min-h-5 text-[13px] font-medium", className)}>{facts.join(" · ")}</p>;
 }
 
-function LightLook({ data, failed }: { data: Partial<Record<Country, StripData>>; failed: Partial<Record<Country, boolean>> }) {
-  return (
-    <div className="dark:hidden flex flex-col gap-3 md:gap-4">
-      <div className="flex flex-col gap-1">
-        <span className="text-[11px] md:text-xs font-extrabold tracking-[0.14em] text-green-700">JOBS</span>
-        <h2 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-slate-900">
-          <span className="md:hidden">Pick your country</span>
-          <span className="hidden md:inline">Pick your country. The jobs are waiting.</span>
-        </h2>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4">
-        {COUNTRIES.map((c) => (
-          <CountryCard key={c} country={c} d={data[c]} failed={!!failed[c]} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* DARK MODE: Y11 "Terminal"                                           */
-/* ------------------------------------------------------------------ */
-
-// Lines appear one after another, like a command being typed out. Only when the visitor allows motion.
-const TERMINAL_CSS =
-  "@keyframes ttTermIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}" +
-  "@keyframes ttTermBlink{0%,49%{opacity:1}50%,100%{opacity:0}}" +
-  "@media (prefers-reduced-motion:no-preference){" +
-  ".tt-term-line{animation:ttTermIn .35s ease-out both}" +
-  ".tt-term-cursor{animation:ttTermBlink 1.1s step-end infinite}}";
-
-function CountrySwitch({ country, onPick }: { country: Country; onPick: (c: Country) => void }) {
-  return (
-    <div role="group" aria-label="Jobs open to people in" className="inline-flex gap-0.5 p-[3px] rounded-full bg-slate-800 self-start">
-      {COUNTRIES.map((k) => (
-        <button
-          key={k}
-          type="button"
-          onClick={() => onPick(k)}
-          aria-pressed={country === k}
-          className={cn(
-            "inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full text-xs font-extrabold transition-colors",
-            country === k ? "bg-white text-slate-900 shadow-sm" : "text-slate-300 hover:text-white"
-          )}
-        >
-          <Flag country={k} />
-          {COUNTRY_NAME[k]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Terminal({ country, d, failed, now }: { country: Country; d?: StripData; failed: boolean; now: Date | null }) {
-  const name = COUNTRY_NAME[country];
-  const loading = !d && !failed;
-  const counts = d
-    ? [
-        d.total != null ? `${fmt(d.total)} open` : null,
-        d.remote != null ? `${fmt(d.remote)} from home` : null,
-        d.local != null ? `${fmt(d.local)} in ${name}` : null,
-      ].filter(Boolean)
-    : [];
-  // Each line gets a growing delay, so they appear in order. key={country} on the caller replays it on a switch.
-  let step = 0;
-  const delay = () => ({ animationDelay: `${(step++) * 0.22}s` });
-  return (
-    <div className="rounded-xl bg-[#020617] border border-[#1e293b] overflow-hidden min-w-0">
-      <div className="h-6 flex items-center gap-1.5 px-2.5 bg-[#111827]" aria-hidden="true">
-        <span className="w-[9px] h-[9px] rounded-full bg-[#f87171]" />
-        <span className="w-[9px] h-[9px] rounded-full bg-[#fbbf24]" />
-        <span className="w-[9px] h-[9px] rounded-full bg-[#4ade80]" />
-        <span className="ml-2 text-[10.5px] text-slate-500 font-mono">jobs — techtrendi</span>
-      </div>
-      <div className="px-3 py-2.5 md:px-[18px] md:py-3.5 font-mono text-[11px] md:text-[13px] leading-[1.7] text-slate-200">
-        <span className="tt-term-line block truncate" style={delay()}>
-          <span className="text-amber-500" aria-hidden="true">$ </span>
-          jobs --open-to {name.toLowerCase()} --new today
-        </span>
-        {loading && (
-          <span className="tt-term-line block text-slate-500" style={delay()}>
-            loading…
-          </span>
-        )}
-        {failed && !d && (
-          <span className="tt-term-line block text-slate-400" style={delay()}>
-            Could not load the numbers. Open the job board below.
-          </span>
-        )}
-        {counts.length > 0 && (
-          <span className="tt-term-line block truncate text-green-400" style={delay()}>
-            <span aria-hidden="true">✓ </span>
-            {counts.join(" · ")}
-          </span>
-        )}
-        {!!d?.today && (
-          <span className="tt-term-line block truncate text-green-400" style={delay()}>
-            <span aria-hidden="true">✓ </span>
-            {fmt(d.today)} new today
-          </span>
-        )}
-        {d?.jobs.map((j, i) => {
-          const when = now ? postedAgo(j.posted_at, now) : "";
-          return (
-            <Link
-              key={j.id}
-              to={isJobId(j.id) ? `${JOBS_PAGE}?job=${j.id}` : JOBS_PAGE}
-              onClick={() => rememberCountry(country)}
-              className={cn("tt-term-line truncate hover:underline decoration-slate-500", i === 2 ? "hidden md:block" : "block")}
-              style={delay()}
-            >
-              {when && <span className="text-green-400">[{when}] </span>}
-              {j.title}
-              {j.company && <span className="text-slate-400"> — {j.company}</span>}
-            </Link>
-          );
-        })}
-        <span className="tt-term-line block" style={delay()} aria-hidden="true">
-          <span className="text-amber-500">$ </span>
-          <span className="tt-term-cursor inline-block w-2 h-3.5 bg-slate-200 align-middle" />
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function DarkLook({
-  country, onPick, d, failed, now,
-}: { country: Country; onPick: (c: Country) => void; d?: StripData; failed: boolean; now: Date | null }) {
-  const button = (
-    <Link
-      to={JOBS_PAGE}
-      onClick={() => rememberCountry(country)}
-      className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-white text-slate-900 hover:bg-slate-200 text-sm font-extrabold transition-colors"
-    >
-      Open the job board <ArrowRight className="w-4 h-4" aria-hidden="true" />
-    </Link>
-  );
-  return (
-    <div className="hidden dark:block">
-      <style>{TERMINAL_CSS}</style>
-      <div className="flex flex-col gap-2.5 md:grid md:grid-cols-[250px_minmax(0,1fr)] md:gap-7 md:items-center">
-        <div className="flex flex-col gap-2.5 md:gap-3">
-          <span className="hidden md:block text-xs font-extrabold tracking-[0.14em] text-green-400">JOBS</span>
-          {/* Only one of the two looks is ever shown, so only one of the two headings is read out */}
-          <h2 className="text-lg md:text-2xl font-black tracking-tight leading-tight text-white">Today&#8217;s jobs, fresh from the server</h2>
-          <CountrySwitch country={country} onPick={onPick} />
-          <div className="hidden md:flex">{button}</div>
-        </div>
-        <Terminal key={country} country={country} d={d} failed={failed} now={now} />
-        <div className="md:hidden flex flex-col">{button}</div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
+type MapComponent = typeof import("./JobsMap").JobsMap;
 
 export function JobsStrip() {
   const ref = useRef<HTMLElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
   const [country, setCountry] = useState<Country>("GH");
-  const [now, setNow] = useState<Date | null>(null);
   const [near, setNear] = useState(false);
   const [data, setData] = useState<Partial<Record<Country, StripData>>>({});
   const [failed, setFailed] = useState<Partial<Record<Country, boolean>>>({});
+  const [MapView, setMapView] = useState<MapComponent | null>(null);
+  const [drawn, setDrawn] = useState(false); // the lines draw themselves once, the first time the map is seen
+  const [onScreen, setOnScreen] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    setNow(new Date());
     try {
       if (window.localStorage.getItem(COUNTRY_KEY) === "NG") setCountry("NG");
     } catch {
@@ -324,7 +117,7 @@ export function JobsStrip() {
     }
   }, []);
 
-  // Ask for the numbers only when the section is close to the screen.
+  // Ask for the numbers and the map only when the section is close to the screen.
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") {
@@ -344,10 +137,11 @@ export function JobsStrip() {
     return () => io.disconnect();
   }, []);
 
-  // Both countries: the light look shows them side by side, and the dark look's switch then answers at once.
   useEffect(() => {
     if (!near) return;
     let live = true;
+    // If the map can't be fetched, the section still works without it. Asked for first, so it never waits behind the numbers.
+    import("./JobsMap").then((m) => live && setMapView(() => m.JobsMap)).catch(() => undefined);
     for (const c of COUNTRIES) {
       loadStrip(c)
         .then((d) => live && setData((old) => ({ ...old, [c]: d })))
@@ -358,21 +152,119 @@ export function JobsStrip() {
     };
   }, [near]);
 
+  // Draw once when the map is first seen; stop the moving lights whenever it is off the screen.
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el || !MapView) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setDrawn(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const seen = entries[entries.length - 1].isIntersecting;
+        setOnScreen(seen);
+        if (seen) setDrawn(true);
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [MapView]);
+
   const pick = (c: Country) => {
     setCountry(c);
     rememberCountry(c);
   };
 
+  const count = (c: Country) => (data[c]?.total != null ? fmt(data[c]!.total!) : null);
+  const waiting = (c: Country) => !data[c] && !failed[c];
+  const name = COUNTRY_NAME[country];
+
   return (
-    <section
-      ref={ref}
-      id="jobs"
-      aria-label="Jobs"
-      className="py-8 md:py-10 bg-white border-t border-slate-200 dark:bg-[#0f172a] dark:border-[#1e293b]"
-    >
-      <div className="container">
-        <LightLook data={data} failed={failed} />
-        <DarkLook country={country} onPick={pick} d={data[country]} failed={!!failed[country]} now={now} />
+    <section ref={ref} id="jobs" aria-label="Jobs" className="jobs-map relative overflow-hidden py-7 md:py-10 lg:py-12">
+      <div className="container relative grid gap-3 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] md:grid-rows-[1fr_auto_1fr] md:gap-x-6 md:gap-y-6 lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)] lg:gap-x-10">
+        <div className="md:self-end">
+          <h2 className="text-[clamp(25px,8.2vw,34px)] md:text-[32px] lg:text-[44px] font-black leading-[1.08] tracking-[-0.03em]">
+            Rooted here.
+            <br />
+            Working everywhere.
+          </h2>
+          <p className="jm-soft mt-2 text-[15px] lg:text-lg">Find opportunities from Ghana and Nigeria.</p>
+        </div>
+
+        <fieldset className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-1 md:gap-3 md:self-center">
+          <legend className="sr-only">Show jobs you can apply for from</legend>
+          {COUNTRIES.map((c) => (
+            <label key={c} className={cn("jm-pick relative flex min-h-[52px] cursor-pointer items-center gap-2 min-[390px]:gap-2.5 rounded-xl px-2.5 min-[390px]:px-3 md:min-h-[76px] md:gap-4 md:rounded-2xl md:px-5", `jm-${c}`)}>
+              <input
+                type="radio"
+                name="jobs-map-country"
+                value={c}
+                checked={country === c}
+                onChange={() => pick(c)}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              />
+              {/* The very narrowest phones have no room for the flag beside the name */}
+              <span className="hidden min-[340px]:inline-flex">
+                <Flag country={c} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] min-[390px]:text-base font-bold leading-tight md:text-xl">{COUNTRY_NAME[c]}</span>
+                {/* Phones show the count under the map instead */}
+                <span className="jm-soft hidden text-[15px] leading-snug tabular-nums md:block">
+                  {count(c) ? `${count(c)} jobs` : waiting(c) ? <span aria-hidden="true">…</span> : "See the jobs"}
+                </span>
+              </span>
+              <span aria-hidden="true" className="jm-tick flex h-5 w-5 min-[390px]:h-6 min-[390px]:w-6 flex-none items-center justify-center rounded-full md:h-7 md:w-7">
+                {country === c && <Check className="h-4 w-4" strokeWidth={3.5} />}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="relative md:col-start-2 md:row-span-3 md:row-start-1 md:self-center">
+          <div
+            ref={mapRef}
+            data-drawn={drawn}
+            data-moving={onScreen && !paused}
+            className="jm-map relative mx-auto aspect-[940/700] w-full max-w-[420px] md:max-w-[760px]"
+          >
+            {MapView && <MapView country={country} counts={{ GH: count("GH"), NG: count("NG") }} />}
+          </div>
+          <div className="jm-soft mx-auto flex max-w-[420px] items-center justify-between gap-3 text-xs md:max-w-[760px]">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              className="jm-pause -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-semibold"
+            >
+              {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+              {paused ? "Play motion" : "Pause motion"}
+            </button>
+            <span className="ml-auto italic">Illustrative connections</span>
+          </div>
+        </div>
+
+        <div className="md:self-start">
+          <p aria-live="polite" className="flex min-h-9 items-center justify-center gap-2.5 text-lg md:hidden">
+            <Flag country={country} />
+            <span>
+              {count(country) ? <b className="text-2xl font-black tabular-nums">{count(country)}</b> : null}
+              {count(country) ? " jobs from " : waiting(country) ? "Counting jobs from " : "Jobs from "}
+              <b>{name}</b>
+            </span>
+          </p>
+          <Facts country={country} d={data[country]} className="mb-3 text-center md:text-left" />
+          <Link
+            to={JOBS_PAGE}
+            onClick={() => rememberCountry(country)}
+            className="jm-cta flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-blue-600 px-7 text-[17px] font-bold text-white transition-colors hover:bg-blue-700 md:inline-flex md:w-auto"
+          >
+            Find my next role
+            <span className="sr-only">: jobs from {name}</span>
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
