@@ -6,7 +6,7 @@
 import { Headphones, Laptop, Layers } from "lucide-react";
 import { COUNTRY_NAME, type Country } from "@/lib/careers";
 import { cn } from "@/lib/utils";
-import { AFRICA, BORDERS, CENTRE, CONTOURS, GHANA, NIGERIA } from "./jobsMapPaths";
+import { AFRICA, BEADS_L, BEADS_M, BEADS_S, CENTRE, CONTOURS, DUST_FAR, DUST_NEAR, GHANA, NIGERIA } from "./jobsMapPaths";
 
 const W = 940;
 const H = 700;
@@ -20,6 +20,27 @@ const line = (c: Country, i: number) => {
   const [ax, ay, bx, by] = BENDS[i];
   return `M${x} ${y}C${ax} ${ay} ${bx} ${by} ${ENDS[i][0]} ${ENDS[i][1]}`;
 };
+/** The place t (0 to 1) of the way along a line, as a move in % of the map's own size. */
+const at = (c: Country, i: number, t: number) => {
+  const [x, y] = CENTRE[c];
+  const [ax, ay, bx, by] = BENDS[i];
+  const on = (p0: number, p1: number, p2: number, p3: number) =>
+    (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
+  return `translate(${((on(x, ax, bx, ENDS[i][0]) / W) * 100).toFixed(2)}%,${((on(y, ay, by, ENDS[i][1]) / H) * 100).toFixed(2)}%)`;
+};
+const STEPS = 16;
+/** One trip takes 70% of the 9 seconds, fading in at the start and out at the end; then a short rest. */
+const TRAVEL_CSS = (["GH", "NG"] as Country[])
+  .flatMap((c) =>
+    ENDS.map((_, i) => {
+      const steps = Array.from({ length: STEPS + 1 }, (_s, k) => {
+        const o = k === 0 || k === STEPS ? 0 : k === 1 ? 0.6 : 1;
+        return `${((k / STEPS) * 70).toFixed(2)}%{transform:${at(c, i, k / STEPS)};opacity:${o}}`;
+      });
+      return `@keyframes jm-go-${c}-${i}{${steps.join("")}100%{transform:${at(c, i, 1)};opacity:0}}`;
+    })
+  )
+  .join("");
 const LABELS = [
   { Icon: Laptop, text: "Remote design" },
   { Icon: Headphones, text: "Global support" },
@@ -31,50 +52,98 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 export function JobsMap({ country, counts }: { country: Country; counts: Record<Country, string | null> }) {
   return (
     <div aria-hidden="true" className="absolute inset-0 select-none">
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" focusable="false">
+      {/* 1. The still picture: gold beads on the coast, gold dust and flowing lines inside. Drawn once. */}
+      <svg viewBox={`0 0 ${W} ${H}`} className="jm-still absolute inset-0 h-full w-full overflow-visible" focusable="false">
         <defs>
-          <pattern id="jm-dots" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
-            <circle cx="3" cy="3" r="1.15" className="jm-dot" />
-          </pattern>
+          <filter id="jm-blur" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+          <radialGradient id="jm-ground" gradientUnits="userSpaceOnUse" cx="333" cy="686" r="250" gradientTransform="translate(0 617) scale(1 .1)">
+            <stop offset="0" className="jm-ground-a" />
+            <stop offset="1" className="jm-ground-b" />
+          </radialGradient>
         </defs>
+        {/* The curve of the ground under the southern tip */}
+        <path d="M30 716Q333 658 636 716Z" fill="url(#jm-ground)" />
+        <path d="M30 716Q333 658 636 716" fill="none" stroke="url(#jm-ground)" className="jm-ground-edge" />
+        <path d={AFRICA} className="jm-coast-glow" filter="url(#jm-blur)" />
         <path d={AFRICA} className="jm-land" />
-        <path d={AFRICA} fill="url(#jm-dots)" />
         <path d={CONTOURS} className="jm-contours" />
-        <path d={BORDERS} className="jm-borders" />
-        <path d={AFRICA} className="jm-coast" />
+        <path d={DUST_FAR} className="jm-bead jm-dust-far" />
+        <path d={DUST_NEAR} className="jm-bead jm-dust-near" />
+        <path d={BEADS_S} className="jm-bead jm-bead-s" />
+        <path d={BEADS_M} className="jm-bead jm-bead-m" />
+        <path d={BEADS_L} className="jm-bead jm-bead-l" />
+      </svg>
+
+      {/* 2. What the country choice changes: the two countries, their lines and their pins. */}
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" focusable="false">
+        <defs>
+          {COUNTRIES.map((c) => (
+            <radialGradient key={c} id={`jm-fill-${c}`} className={`jm-${c}`} gradientUnits="userSpaceOnUse" cx={CENTRE[c][0]} cy={CENTRE[c][1]} r={c === "GH" ? 38 : 58}>
+              <stop offset="0" className="jm-fill-a" />
+              <stop offset="1" className="jm-fill-b" />
+            </radialGradient>
+          ))}
+          <filter id="jm-blur-wide" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="8" />
+          </filter>
+          <radialGradient id="jm-spark">
+            <stop offset="0" className="jm-spark-a" />
+            <stop offset="0.35" className="jm-spark-b" />
+            <stop offset="1" className="jm-spark-c" />
+          </radialGradient>
+        </defs>
         {COUNTRIES.map((c) => (
-          <path key={c} d={SHAPE[c]} className={cn("jm-country", `jm-${c}`, c === country && "is-on")} />
+          <g key={c} className={cn("jm-country", `jm-${c}`, c === country && "is-on")}>
+            <path d={SHAPE[c]} className="jm-country-glow" filter="url(#jm-blur-wide)" />
+            <path d={SHAPE[c]} className="jm-country-shape" fill={`url(#jm-fill-${c})`} />
+          </g>
         ))}
-        {/* Little stalks from the two count labels to their countries (wide screens only) */}
-        <path d={`M${CENTRE.GH[0]} ${CENTRE.GH[1]}L132 174`} className="jm-stalk jm-GH hidden xl:block" />
-        <path d={`M${CENTRE.NG[0]} ${CENTRE.NG[1]}L300 372`} className="jm-stalk jm-NG hidden xl:block" />
         {COUNTRIES.map((c) => (
-          <g key={c} className={cn("jm-links", `jm-${c}`, c === country && "is-on")}>
+          <g key={c} className={cn("jm-links", c === country && "is-on")}>
             {ENDS.map((e, i) => (
               <g key={i}>
+                <path d={line(c, i)} pathLength={1} className="jm-line jm-line-glow" style={{ transitionDelay: `${0.25 + i * 0.25}s` }} />
                 <path d={line(c, i)} pathLength={1} className="jm-line" style={{ transitionDelay: `${0.25 + i * 0.25}s` }} />
-                <circle cx={e[0]} cy={e[1]} r="5" className="jm-end" style={{ transitionDelay: `${1.7 + i * 0.25}s` }} />
+                <g className="jm-end" style={{ transitionDelay: `${1.7 + i * 0.25}s` }}>
+                  <circle cx={e[0]} cy={e[1]} r="26" fill="url(#jm-spark)" />
+                  <circle cx={e[0]} cy={e[1]} r="6" className="jm-end-core" />
+                </g>
               </g>
             ))}
           </g>
         ))}
+        {/* Little stalks from the two count labels to their countries (wide screens only) */}
+        <path d={`M${CENTRE.GH[0]} ${CENTRE.GH[1]}L132 174`} className="jm-stalk jm-GH hidden xl:block" />
+        <path d={`M${CENTRE.NG[0]} ${CENTRE.NG[1]}L300 374`} className="jm-stalk jm-NG hidden xl:block" />
         {COUNTRIES.map((c) => (
           <g key={c} className={cn("jm-pin", `jm-${c}`, c === country && "is-on")}>
-            <circle cx={CENTRE[c][0]} cy={CENTRE[c][1]} r="19" className="jm-halo" />
-            <circle cx={CENTRE[c][0]} cy={CENTRE[c][1]} r="7" className="jm-core" />
+            <circle cx={CENTRE[c][0]} cy={CENTRE[c][1]} r="24" className="jm-halo" />
+            <circle cx={CENTRE[c][0]} cy={CENTRE[c][1]} r="15" className="jm-halo" />
+            <circle cx={CENTRE[c][0]} cy={CENTRE[c][1]} r="8" className="jm-core" />
           </g>
         ))}
       </svg>
 
-      {/* The travelling lights sit on their own layer, so the map under them is not redrawn while they move. */}
-      <svg viewBox={`0 0 ${W} ${H}`} className="jm-lights absolute inset-0 h-full w-full" focusable="false">
-        {ENDS.map((_, i) => (
-          <g key={`${country}${i}`} className={`jm-${country}`}>
-            <path d={line(country, i)} pathLength={1} className="jm-light jm-light-glow" style={{ animationDelay: `${2.4 + i * 2.3}s` }} />
-            <path d={line(country, i)} pathLength={1} className="jm-light" style={{ animationDelay: `${2.4 + i * 2.3}s` }} />
-          </g>
-        ))}
-      </svg>
+      {/* 3. The travelling lights. Each one is a full-size, empty layer carrying one glowing dot, moved with
+          transform only, so even a slow phone never has to redraw the map. */}
+      <style>{TRAVEL_CSS}</style>
+      {ENDS.flatMap((_, i) =>
+        [0, 1].map((n) => (
+          <span
+            key={`${country}${i}${n}`}
+            className="jm-light absolute inset-0"
+            style={{
+              transform: at(country, i, n ? 0.72 : 0.36), // where it rests when motion is turned off
+              animationName: `jm-go-${country}-${i}`,
+              animationDelay: `${2.4 + i * 1.5 + n * 4.5}s`,
+            }}
+          >
+            <span className="jm-light-dot" />
+          </span>
+        ))
+      )}
 
       {/* Count labels on the map: wide screens only (phones show the count under the map) */}
       {COUNTRIES.map((c) =>

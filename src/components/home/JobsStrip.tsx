@@ -95,6 +95,34 @@ function Facts({ country, d, className }: { country: Country; d?: StripData; cla
   return <p className={cn("jm-soft min-h-5 text-[13px] font-medium", className)}>{facts.join(" · ")}</p>;
 }
 
+/** The flowing lines behind the section: blue at the top left, gold at the bottom right. Decoration only. */
+const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round((v + (b[i] - v) * t) * 10) / 10);
+const wave = (n: number, from: number[], to: number[]) =>
+  Array.from({ length: n }, (_, i) => {
+    const [mx, my, ...c] = mix(from, to, i / (n - 1));
+    return `M${mx} ${my}C${c.join(" ")}`;
+  });
+const BLUE_WAVE = wave(15, [-10, 190, 50, 60, 95, 92, 190, 98, 280, 104, 310, 50, 345, -10], [-10, 60, 20, 40, 60, 34, 90, 26, 130, 14, 150, 4, 170, -10]);
+const GOLD_WAVE = wave(17, [0, 250, 110, 130, 190, 200, 290, 170, 390, 140, 410, 40, 520, 6], [60, 270, 160, 190, 230, 262, 330, 240, 420, 220, 450, 130, 520, 104]);
+
+function Waves() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <svg viewBox="0 0 350 210" className="jm-waves-blue absolute left-0 top-0 w-[210px] md:w-[300px] xl:w-[420px]" focusable="false">
+        {BLUE_WAVE.map((d, i) => (
+          <path key={i} d={d} className="jm-wave-blue" style={{ opacity: 0.75 - i * 0.045 }} />
+        ))}
+      </svg>
+      <svg viewBox="0 0 510 260" className="jm-waves-gold absolute bottom-0 right-0 w-[230px] md:w-[400px] xl:w-[600px]" focusable="false">
+        <path d={GOLD_WAVE[0]} className="jm-wave-gold jm-wave-shine" />
+        {GOLD_WAVE.map((d, i) => (
+          <path key={i} d={d} className="jm-wave-gold" style={{ opacity: i ? 0.5 - i * 0.024 : 0.95 }} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 type MapComponent = typeof import("./JobsMap").JobsMap;
 
 export function JobsStrip() {
@@ -183,6 +211,7 @@ export function JobsStrip() {
 
   return (
     <section ref={ref} id="jobs" aria-label="Jobs" className="jobs-map relative overflow-hidden py-7 md:py-10 lg:py-12">
+      <Waves />
       <div className="container relative grid gap-3 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] md:grid-rows-[1fr_auto_1fr] md:gap-x-6 md:gap-y-6 lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)] lg:gap-x-10">
         <div className="md:self-end">
           <h2 className="text-[clamp(25px,8.2vw,34px)] md:text-[32px] lg:text-[44px] font-black leading-[1.08] tracking-[-0.03em]">
@@ -209,6 +238,7 @@ export function JobsStrip() {
               <span className="hidden min-[340px]:inline-flex">
                 <Flag country={c} />
               </span>
+              <span aria-hidden="true" className="jm-rule hidden h-9 w-px flex-none md:block" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] min-[390px]:text-base font-bold leading-tight md:text-xl">{COUNTRY_NAME[c]}</span>
                 {/* Phones show the count under the map instead */}
@@ -258,7 +288,7 @@ export function JobsStrip() {
           <Link
             to={JOBS_PAGE}
             onClick={() => rememberCountry(country)}
-            className="jm-cta flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-blue-600 px-7 text-[17px] font-bold text-white transition-colors hover:bg-blue-700 md:inline-flex md:w-auto"
+            className="jm-cta flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#0a5cf5] px-7 text-[17px] font-bold text-white transition-colors hover:bg-[#084ccc] md:inline-flex md:w-auto"
           >
             Find my next role
             <span className="sr-only">: jobs from {name}</span>

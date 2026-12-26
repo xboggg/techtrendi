@@ -1216,73 +1216,111 @@ body {
 .reduce-motion .sh-dot-v, .reduce-motion .sh-dot-h, .reduce-motion .sh-live, .reduce-motion .sh-story .sh-ping { display: none; }
 
 /* Homepage Jobs map (JobsStrip.tsx + JobsMap.tsx; owner's pick 26 Dec 2026). Same layout in both themes; only
-   these colours change. Light mode swaps the glow for soft shadows. */
+   these colours change. Dark mode glows like the owner's picture; light mode swaps the glow for soft shadows. */
 .jobs-map {
   --jm-bg: linear-gradient(120deg, #fdfaf2, #f8f2e3); --jm-text: #0b1736; --jm-soft: #47536b;
-  --jm-land: #e1e7ef; --jm-dot: #a9b5c6; --jm-lines: #b9c4d3; --jm-coast: #7f8ea5; --jm-contour: #cbd4e0;
-  --jm-gold: #a86505; --jm-gold-fill: #e8a317; --jm-green: #08703f; --jm-green-fill: #12a05f; --jm-off: .55;
-  --jm-card: #fffdf8; --jm-card-line: #75849b; --jm-tint: 12%; --jm-core: #fff; --jm-glow: 0;
-  --jm-shadow: 0 6px 18px -8px rgb(11 23 54 / .28);
+  --jm-land: #e3e9f1; --jm-contour: #a9b8cd; --jm-contour-o: .6;
+  --jm-bead: #b27a12; --jm-bead-hi: #96620a; --jm-dust: #a8864a; --jm-edge-glow: #d9a441; --jm-edge-o: .28;
+  --jm-gold: #a86505; --jm-gold-in: #f4b62f; --jm-gold-out: #f0c464; --jm-green: #08703f; --jm-green-in: #2fbf7d; --jm-green-out: #86d3ac;
+  --jm-line: #a86505; --jm-line-glow: 0; --jm-hot: #a86505; --jm-halo: #e29a1c; --jm-halo-o: .55;
+  --jm-card: #fffdf8; --jm-card-line: #75849b; --jm-tint: 12%; --jm-tag-tint: 0%; --jm-core: #fff; --jm-off: .6;
+  --jm-wave-a: #9db4d6; --jm-wave-b: #cf9a3c; --jm-ground: #d9a441; --jm-ground-o: .3;
+  --jm-shadow: 0 6px 18px -8px rgb(11 23 54 / .28); --jm-card-glow: 0 0 0 transparent; --jm-k: 1.45;
   background: var(--jm-bg); color: var(--jm-text); border-top: 1px solid #ece3cf;
 }
 .dark .jobs-map {
-  --jm-bg: radial-gradient(90% 120% at 68% 40%, #0a1f47, #051029 70%); --jm-text: #fbf6ea; --jm-soft: #b6c1d8;
-  --jm-land: #0b1d40; --jm-dot: #3d5580; --jm-lines: #2b4270; --jm-coast: #d9b668; --jm-contour: #1d3767;
-  --jm-gold: #fcd25a; --jm-gold-fill: #d99a1c; --jm-green: #3fe0a0; --jm-green-fill: #0f9d63; --jm-off: .5;
-  --jm-card: #0a1836; --jm-card-line: #64769a; --jm-tint: 14%; --jm-core: #fffbe9; --jm-glow: .22;
-  --jm-shadow: 0 0 0 transparent;
+  --jm-bg: radial-gradient(70% 90% at 62% 45%, #06173d, #020d29 75%); --jm-text: #fbf6ea; --jm-soft: #b6c1d8;
+  --jm-land: #04122e; --jm-contour: #3f73c8; --jm-contour-o: .6;
+  --jm-bead: #ffc857; --jm-bead-hi: #ffe9b0; --jm-dust: #e9b04a; --jm-edge-glow: #ff9d1e; --jm-edge-o: .8;
+  --jm-gold: #ffd04f; --jm-gold-in: #f5a50f; --jm-gold-out: #4a3208; --jm-green: #35f0a6; --jm-green-in: #10c878; --jm-green-out: #054330;
+  --jm-line: #ffdc8a; --jm-line-glow: .22; --jm-hot: #fffaf0; --jm-halo: #ff9d1e; --jm-halo-o: 1;
+  --jm-card: #0a1636; --jm-card-line: #64769a; --jm-tint: 9%; --jm-tag-tint: 14%; --jm-core: #fffdf2; --jm-off: .85;
+  --jm-wave-a: #2f6fd6; --jm-wave-b: #f0a33a; --jm-ground: #ff9d1e; --jm-ground-o: .75;
+  --jm-shadow: 0 0 0 transparent; --jm-card-glow: 0 0 22px -4px color-mix(in srgb, var(--jm-c) 55%, transparent);
   border-top-color: #14264c;
 }
-.jm-GH { --jm-c: var(--jm-gold); --jm-f: var(--jm-gold-fill); }
-.jm-NG { --jm-c: var(--jm-green); --jm-f: var(--jm-green-fill); }
+/* Beads and lines are drawn in map units, so they are made a little fatter where the map is small. */
+@media (min-width: 1280px) { .jobs-map { --jm-k: 1; } }
+.jm-GH { --jm-c: var(--jm-gold); --jm-in: var(--jm-gold-in); --jm-out: var(--jm-gold-out); }
+.jm-NG { --jm-c: var(--jm-green); --jm-in: var(--jm-green-in); --jm-out: var(--jm-green-out); }
 .jm-soft { color: var(--jm-soft); }
 .jm-pick { background: var(--jm-card); box-shadow: inset 0 0 0 1.5px var(--jm-card-line), var(--jm-shadow); transition: background-color .3s, box-shadow .3s; }
-.jm-pick:has(:checked) { background: color-mix(in srgb, var(--jm-c) var(--jm-tint), var(--jm-card)); box-shadow: inset 0 0 0 2.5px var(--jm-c), var(--jm-shadow); }
+.jm-pick:has(:checked) { background: color-mix(in srgb, var(--jm-c) var(--jm-tint), var(--jm-card)); box-shadow: inset 0 0 0 2.5px var(--jm-c), var(--jm-shadow), var(--jm-card-glow); }
+.dark .jm-pick { --jm-card-glow: 0 0 22px -4px color-mix(in srgb, var(--jm-c) 55%, transparent); }
 .jm-pick:has(:focus-visible), .jm-cta:focus-visible, .jm-pause:focus-visible { outline: 3px solid var(--jm-text); outline-offset: 3px; }
 .jm-tick { box-shadow: inset 0 0 0 2px var(--jm-card-line); }
 .jm-pick:has(:checked) .jm-tick { background: var(--jm-c); color: var(--jm-card); box-shadow: none; }
+.jm-rule { background: var(--jm-card-line); }
+.jm-pick:has(:checked) .jm-rule { background: var(--jm-c); }
 .jm-pause:hover { color: var(--jm-text); }
+
+.jm-wave-blue, .jm-wave-gold { fill: none; stroke: var(--jm-wave-a); stroke-width: 1; }
+.jm-wave-gold { stroke: var(--jm-wave-b); }
+.jm-wave-shine { stroke-width: 9; opacity: .14; }
+.jm-waves-blue { opacity: .8; -webkit-mask-image: radial-gradient(75% 90% at 62% 0, #000 30%, transparent); mask-image: radial-gradient(75% 90% at 62% 0, #000 30%, transparent); }
+.jm-waves-gold { opacity: .8; -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 75%); mask-image: linear-gradient(to right, transparent 4%, #000 75%); }
 
 .jm-map svg { opacity: 0; transition: opacity .9s ease-out; }
 .jm-map[data-drawn="true"] svg { opacity: 1; }
+.jm-still { will-change: transform; }
 .jm-land { fill: var(--jm-land); }
-.jm-dot { fill: var(--jm-dot); }
-.jm-contours, .jm-borders, .jm-coast { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.jm-contours { stroke: var(--jm-contour); stroke-width: 1; }
-.jm-borders { stroke: var(--jm-lines); stroke-width: 1; }
-.jm-coast { stroke: var(--jm-coast); stroke-width: 3; stroke-dasharray: 0 5.5; }
-.jm-country { fill: var(--jm-f); fill-opacity: .3; stroke: var(--jm-c); stroke-width: 1.5; stroke-linejoin: round; transition: fill-opacity .5s, stroke-width .5s; }
-.jm-country.is-on { fill-opacity: .9; stroke-width: 3; }
-.jm-stalk { stroke: var(--jm-c); stroke-width: 2; fill: none; }
-.jm-pin { opacity: var(--jm-off); transition: opacity .5s; }
-.jm-pin.is-on { opacity: 1; }
-.jm-halo { fill: var(--jm-c); opacity: .3; }
-.jm-core { fill: var(--jm-core); stroke: var(--jm-c); stroke-width: 3; }
+.jm-ground-edge { stroke-width: 2.5; }
+.jm-ground-a { stop-color: var(--jm-ground); stop-opacity: var(--jm-ground-o); }
+.jm-ground-b { stop-color: var(--jm-ground); stop-opacity: 0; }
+.jm-coast-glow { fill: none; stroke: var(--jm-edge-glow); stroke-width: calc(9px * var(--jm-k)); stroke-linejoin: round; opacity: var(--jm-edge-o); }
+.jm-contours { fill: none; stroke: var(--jm-contour); stroke-width: calc(1px * var(--jm-k)); stroke-linejoin: round; stroke-linecap: round; opacity: var(--jm-contour-o); }
+.jm-bead { fill: none; stroke: var(--jm-bead); stroke-linecap: round; }
+.jm-dust-far { stroke: var(--jm-dust); stroke-width: calc(1.7px * var(--jm-k)); opacity: .7; }
+.jm-dust-near { stroke: var(--jm-dust); stroke-width: calc(2.3px * var(--jm-k)); opacity: .95; }
+.jm-bead-s { stroke-width: calc(3px * var(--jm-k)); }
+.jm-bead-m { stroke-width: calc(4.1px * var(--jm-k)); }
+.jm-bead-l { stroke: var(--jm-bead-hi); stroke-width: calc(5.2px * var(--jm-k)); }
+
+.jm-country { opacity: var(--jm-off); transition: opacity .5s; }
+.jm-country.is-on { opacity: 1; }
+.jm-fill-a { stop-color: var(--jm-in); }
+.jm-fill-b { stop-color: var(--jm-out); }
+.jm-country-shape { stroke: var(--jm-c); stroke-width: 2.25; stroke-linejoin: round; transition: stroke-width .5s; }
+.jm-country.is-on .jm-country-shape { stroke-width: 3.5; }
+.jm-country-glow { fill: none; stroke: var(--jm-c); stroke-width: 12; opacity: calc(var(--jm-edge-o) * .45); transition: opacity .5s; }
+.jm-country.is-on .jm-country-glow { opacity: var(--jm-edge-o); }
+.jm-stalk { stroke: var(--jm-c); stroke-width: 4; stroke-linecap: round; fill: none; }
+.jm-halo { fill: var(--jm-in); opacity: .38; transition: opacity .5s; }
+.jm-pin:not(.is-on) .jm-halo { opacity: .2; }
+.jm-core { fill: var(--jm-core); stroke: var(--jm-c); stroke-width: 2; }
 .jm-links { opacity: 0; transition: opacity .6s; }
 .jm-links.is-on { opacity: 1; }
-.jm-line { fill: none; stroke: var(--jm-c); stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
-.jm-end { fill: var(--jm-core); stroke: var(--jm-c); stroke-width: 3; opacity: 0; transition: opacity .5s; }
+.jm-line { fill: none; stroke: var(--jm-line); stroke-width: calc(2.4px * var(--jm-k)); stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
+.jm-line-glow { stroke: var(--jm-halo); stroke-width: calc(9px * var(--jm-k)); stroke-opacity: var(--jm-line-glow); }
+.jm-spark-a { stop-color: var(--jm-halo); stop-opacity: var(--jm-halo-o); }
+.jm-spark-b { stop-color: var(--jm-halo); stop-opacity: calc(var(--jm-halo-o) * .35); }
+.jm-spark-c { stop-color: var(--jm-halo); stop-opacity: 0; }
+.jm-end { opacity: 0; transition: opacity .5s; }
+.jm-end-core { fill: var(--jm-core); stroke: var(--jm-line); stroke-width: 2; }
 .jm-map[data-drawn="true"] .jm-line { stroke-dashoffset: 0; }
 .jm-map[data-drawn="true"] .jm-end { opacity: 1; }
 
-/* A light is one round dot (a dash of no length) sliding along its line. */
-.jm-lights { will-change: transform; pointer-events: none; }
-.jm-light { fill: none; stroke: var(--jm-c); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 2; stroke-dashoffset: 0; opacity: 0; animation: jm-travel 9s linear infinite; animation-play-state: paused; }
-.jm-light-glow { stroke-width: 26; stroke-opacity: var(--jm-glow); }
+/* A travelling light: a white-hot middle in a soft halo. Its path is in JobsMap.tsx (TRAVEL_CSS). */
+.jm-light { pointer-events: none; opacity: 0; animation: 9s linear infinite; animation-play-state: paused; }
 .jm-map[data-moving="true"] .jm-light { animation-play-state: running; }
-@keyframes jm-travel { 0% { stroke-dashoffset: 0; opacity: 0; } 8% { opacity: 1; } 62% { opacity: 1; } 70%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+.jm-light-dot {
+  position: absolute; left: 0; top: 0; width: calc(5.6% * var(--jm-k)); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--jm-hot) 15%, color-mix(in srgb, var(--jm-halo) 85%, transparent) 21%, color-mix(in srgb, var(--jm-halo) 38%, transparent) 38%, color-mix(in srgb, var(--jm-halo) 12%, transparent) 68%, transparent);
+}
 
 .jm-tag, .jm-chip { position: absolute; background: var(--jm-card); box-shadow: inset 0 0 0 1px var(--jm-card-line), var(--jm-shadow); }
-.jm-tag { padding: 7px 13px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--jm-c), var(--jm-shadow); transition: box-shadow .4s; }
-.jm-tag.is-on { box-shadow: inset 0 0 0 2.5px var(--jm-c), var(--jm-shadow); }
-.jm-chip { transform: translateY(-50%); align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; }
-.jm-chip > svg { color: var(--jm-gold); }
+.jm-tag { padding: 7px 14px; border-radius: 11px; background: color-mix(in srgb, var(--jm-c) var(--jm-tag-tint), var(--jm-card)); box-shadow: inset 0 0 0 2px var(--jm-c), var(--jm-shadow); transition: box-shadow .4s; }
+.jm-tag.is-on { box-shadow: inset 0 0 0 3px var(--jm-c), var(--jm-shadow); }
+.jm-chip { transform: translateY(-50%); align-items: center; gap: 10px; padding: 13px 15px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.jm-chip > svg { color: var(--jm-gold); opacity: 1; }
 .jm-chip-small { gap: 6px; padding: 7px 11px; border-radius: 999px; font-size: 13px; }
 
-/* Motion turned off: a finished, still map and no pause button (there is nothing to pause). */
+/* Motion turned off: a finished, still map with the lights resting on their lines, and no pause button. */
 @media (prefers-reduced-motion: reduce) {
   .jobs-map *, .jobs-map svg { transition: none !important; animation: none !important; }
-  .jm-lights, .jm-pause { display: none; }
+  .jm-light { opacity: 1; }
+  .jm-pause { display: none; }
 }
 .reduce-motion .jobs-map * { transition: none !important; animation: none !important; }
-.reduce-motion .jm-lights, .reduce-motion .jm-pause { display: none; }
+.reduce-motion .jm-light { opacity: 1; }
+.reduce-motion .jm-pause { display: none; }
