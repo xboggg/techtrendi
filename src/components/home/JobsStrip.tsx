@@ -5,7 +5,8 @@
 // (Before this: Y04 light cards / Y11 dark terminal, owner's pick 10 Dec 2026; see git history.)
 //
 // Everything is live from the Jobs API (the same requests the Jobs page makes, src/lib/careers.ts):
-//   all open to the country · work from home · located in the country · new today.
+//   all open to the country · work from home · located in the country · new today, and on wide screens
+//   the three kinds of work beside the map (MAP_FIELDS), named as on the Jobs page and opening it on them.
 // If a request fails, that number is left out; nothing is ever made up.
 // The numbers and the map are only asked for when the section comes near the screen (it is far down the page).
 // The country choice uses the same browser key as the Jobs page (tt_careers_country), so the Jobs page
@@ -15,7 +16,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Pause, Play } from "lucide-react";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 import { cn } from "@/lib/utils";
-import { COUNTRY_NAME, EMPTY_STATE, jobsUrl, type BoardState, type Country, type JobPage } from "@/lib/careers";
+import {
+  COUNTRY_NAME, EMPTY_STATE, FIELDS, jobsUrl, writeState,
+  type BoardState, type Country, type Field, type JobPage,
+} from "@/lib/careers";
 
 // The jobs board's address. Written out (not CAREERS_BASE): only the board itself may link through
 // CAREERS_BASE (scripts/test-careers.mts keeps the old preview address from leaking onto the site).
@@ -56,6 +60,32 @@ function loadStrip(country: Country): Promise<StripData> {
   }
   return p;
 }
+
+/** The kinds of work beside the map (owner's choice, 26 Dec 2026). Their numbers are asked for only when the
+ *  labels can be seen (WIDE), and only for the chosen country, to stay far below the server's request limit. */
+const MAP_FIELDS: Field[] = ["tech", "data", "support"];
+const WIDE = "(min-width: 1280px)"; // Tailwind's xl, where JobsMap.tsx shows the labels
+type FieldCounts = Partial<Record<Field, number>>;
+const fieldCache = new Map<Country, Promise<FieldCounts>>();
+
+function loadFields(country: Country): Promise<FieldCounts> {
+  let p = fieldCache.get(country);
+  if (!p) {
+    p = Promise.allSettled(MAP_FIELDS.map((f) => getPage(country, { fields: [f] }, 1))).then((all) => {
+      if (all.some((r) => r.status === "rejected")) fieldCache.delete(country); // ask again next time
+      const counts: FieldCounts = {};
+      all.forEach((r, i) => {
+        if (r.status === "fulfilled") counts[MAP_FIELDS[i]] = r.value.total;
+      });
+      return counts;
+    });
+    fieldCache.set(country, p);
+  }
+  return p;
+}
+
+/** The Jobs page, opened on a choice (its own address format, src/lib/careers.ts). */
+const boardLink = (s: Partial<BoardState>) => `${JOBS_PAGE}?${writeState({ ...EMPTY_STATE, ...s })}`;
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
 
@@ -136,6 +166,8 @@ export function JobsStrip() {
   const [drawn, setDrawn] = useState(false); // the lines draw themselves once, the first time the map is seen
   const [onScreen, setOnScreen] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [fields, setFields] = useState<Partial<Record<Country, FieldCounts>>>({});
+  const [wide, setWide] = useState(false);
 
   useEffect(() => {
     try {
@@ -179,6 +211,24 @@ export function JobsStrip() {
       live = false;
     };
   }, [near]);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.(WIDE);
+    if (!mq) return;
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+
+  useEffect(() => {
+    if (!MapView || !wide) return;
+    let live = true;
+    loadFields(country).then((f) => live && setFields((old) => ({ ...old, [country]: f })));
+    return () => {
+      live = false;
+    };
+  }, [MapView, wide, country]);
 
   // Draw once when the map is first seen; stop the moving lights whenever it is off the screen.
   useEffect(() => {
@@ -260,7 +310,18 @@ export function JobsStrip() {
             data-moving={onScreen && !paused}
             className="jm-map relative mx-auto aspect-[940/700] w-full max-w-[420px] md:max-w-[760px]"
           >
-            {MapView && <MapView country={country} counts={{ GH: count("GH"), NG: count("NG") }} />}
+            {MapView && (
+              <MapView
+                country={country}
+                counts={{ GH: count("GH"), NG: count("NG") }}
+                labels={MAP_FIELDS.map((f) => {
+                  const n = fields[country]?.[f];
+                  return { field: f, name: FIELDS[f], count: n != null ? fmt(n) : null, to: boardLink({ fields: [f] }) };
+                })}
+                homeLink={boardLink({ kind: "remote" })}
+                onOpen={() => rememberCountry(country)}
+              />
+            )}
           </div>
           <div className="jm-soft mx-auto flex max-w-[420px] items-center justify-between gap-3 text-xs md:max-w-[760px]">
             <button

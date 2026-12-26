@@ -1247,7 +1247,7 @@ body {
 .jm-pick { background: var(--jm-card); box-shadow: inset 0 0 0 1.5px var(--jm-card-line), var(--jm-shadow); transition: background-color .3s, box-shadow .3s; }
 .jm-pick:has(:checked) { background: color-mix(in srgb, var(--jm-c) var(--jm-tint), var(--jm-card)); box-shadow: inset 0 0 0 2.5px var(--jm-c), var(--jm-shadow), var(--jm-card-glow); }
 .dark .jm-pick { --jm-card-glow: 0 0 22px -4px color-mix(in srgb, var(--jm-c) 55%, transparent); }
-.jm-pick:has(:focus-visible), .jm-cta:focus-visible, .jm-pause:focus-visible { outline: 3px solid var(--jm-text); outline-offset: 3px; }
+.jm-pick:has(:focus-visible), .jm-cta:focus-visible, .jm-pause:focus-visible, .jm-chip:focus-visible { outline: 3px solid var(--jm-text); outline-offset: 3px; }
 .jm-tick { box-shadow: inset 0 0 0 2px var(--jm-card-line); }
 .jm-pick:has(:checked) .jm-tick { background: var(--jm-c); color: var(--jm-card); box-shadow: none; }
 .jm-rule { background: var(--jm-card-line); }
@@ -1311,9 +1311,11 @@ body {
 .jm-tag, .jm-chip { position: absolute; background: var(--jm-card); box-shadow: inset 0 0 0 1px var(--jm-card-line), var(--jm-shadow); }
 .jm-tag { padding: 7px 14px; border-radius: 11px; background: color-mix(in srgb, var(--jm-c) var(--jm-tag-tint), var(--jm-card)); box-shadow: inset 0 0 0 2px var(--jm-c), var(--jm-shadow); transition: box-shadow .4s; }
 .jm-tag.is-on { box-shadow: inset 0 0 0 3px var(--jm-c), var(--jm-shadow); }
-.jm-chip { transform: translateY(-50%); align-items: center; gap: 10px; padding: 13px 15px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.jm-chip { transform: translateY(-50%); align-items: center; gap: 10px; padding: 10px 15px; border-radius: 12px; font-size: 15px; font-weight: 600; transition: box-shadow .2s; }
+.jm-chip:hover { box-shadow: inset 0 0 0 2px var(--jm-gold), var(--jm-shadow); }
 .jm-chip > svg { color: var(--jm-gold); opacity: 1; }
 .jm-chip-small { gap: 6px; padding: 7px 11px; border-radius: 999px; font-size: 13px; }
+.jm-chip-small::after { content: ""; position: absolute; inset: -6px 0; } /* a 44px tall tap area */
 
 /* Motion turned off: a finished, still map with the lights resting on their lines, and no pause button. */
 @media (prefers-reduced-motion: reduce) {

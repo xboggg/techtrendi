@@ -1,10 +1,11 @@
-// The map in the homepage Jobs section (see JobsStrip.tsx). Decoration only: everything here is hidden from
-// screen readers, because the country choice, the counts and the button are real page text next to it.
+// The map in the homepage Jobs section (see JobsStrip.tsx). The drawing is decoration and hidden from screen
+// readers. The labels at the ends of the lines are real links to those jobs on the Jobs page.
 // The lines are drawings. They leave from the chosen country and end out at sea, so they never point at a
 // place we don't have jobs data for.
 // Loaded on its own when the visitor gets near the section, so the homepage itself stays light.
-import { Headphones, Laptop, Layers } from "lucide-react";
-import { COUNTRY_NAME, type Country } from "@/lib/careers";
+import { BarChart3, Code2, Headphones, Laptop, type LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
+import { COUNTRY_NAME, type Country, type Field } from "@/lib/careers";
 import { cn } from "@/lib/utils";
 import { AFRICA, BEADS_L, BEADS_M, BEADS_S, CENTRE, CONTOURS, DUST_FAR, DUST_NEAR, GHANA, NIGERIA } from "./jobsMapPaths";
 
@@ -41,16 +42,24 @@ const TRAVEL_CSS = (["GH", "NG"] as Country[])
     })
   )
   .join("");
-const LABELS = [
-  { Icon: Laptop, text: "Remote design" },
-  { Icon: Headphones, text: "Global support" },
-  { Icon: Layers, text: "Tech opportunities" },
-];
+const ICONS: Partial<Record<Field, LucideIcon>> = { tech: Code2, data: BarChart3, support: Headphones };
+/** One label per line, in the same order. */
+export type MapLabel = { field: Field; name: string; count: string | null; to: string };
 const COUNTRIES: Country[] = ["GH", "NG"];
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 
-export function JobsMap({ country, counts }: { country: Country; counts: Record<Country, string | null> }) {
+export function JobsMap({
+  country, counts, labels, homeLink, onOpen,
+}: {
+  country: Country;
+  counts: Record<Country, string | null>;
+  labels: MapLabel[];
+  homeLink: string;
+  onOpen: () => void;
+}) {
+  const from = <span className="sr-only"> from {COUNTRY_NAME[country]}</span>;
   return (
+    <>
     <div aria-hidden="true" className="absolute inset-0 select-none">
       {/* 1. The still picture: gold beads on the coast, gold dust and flowing lines inside. Drawn once. */}
       <svg viewBox={`0 0 ${W} ${H}`} className="jm-still absolute inset-0 h-full w-full overflow-visible" focusable="false">
@@ -158,21 +167,34 @@ export function JobsMap({ country, counts }: { country: Country; counts: Record<
           </span>
         ) : null
       )}
-
-      {LABELS.map(({ Icon, text }, i) => (
-        <span
-          key={text}
-          className="jm-chip hidden xl:flex"
-          style={{ left: pct(ENDS[i][0] + 12, W), top: pct(ENDS[i][1], H), maxWidth: pct(W - ENDS[i][0] - 12, W) }}
-        >
-          <Icon className="h-5 w-5 flex-none" />
-          <span className="leading-tight">{text}</span>
-        </span>
-      ))}
-      <span className="jm-chip jm-chip-small flex xl:hidden" style={{ right: 0, top: pct(ENDS[0][1], H) }}>
-        <Laptop className="h-4 w-4 flex-none" />
-        Remote work
-      </span>
     </div>
+
+    {labels.map(({ field, name, count, to }, i) => {
+      const Icon = ICONS[field] ?? Laptop;
+      return (
+        <Link
+          key={field}
+          to={to}
+          onClick={onOpen}
+          className="jm-chip hidden xl:flex"
+          style={{ left: pct(ENDS[i][0] + 12, W), top: pct(ENDS[i][1], H) }}
+        >
+          <Icon className="h-5 w-5 flex-none" aria-hidden="true" />
+          <span className="leading-tight">
+            <span className="block whitespace-nowrap">{name}</span>
+            {/* The line keeps its height while the number loads, and stays empty if it can't be had */}
+            <span className="jm-soft block min-h-[17px] text-[13px] font-medium tabular-nums">{count ? `${count} jobs` : ""}</span>
+          </span>
+          {from}
+        </Link>
+      );
+    })}
+    <Link to={homeLink} onClick={onOpen} className="jm-chip jm-chip-small flex xl:hidden" style={{ right: 0, top: pct(ENDS[0][1], H) }}>
+      <Laptop className="h-4 w-4 flex-none" aria-hidden="true" />
+      Work from home
+      <span className="sr-only">: jobs</span>
+      {from}
+    </Link>
+    </>
   );
 }
