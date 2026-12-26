@@ -67,6 +67,17 @@ const NEUTRAL_ALERT_LABELS: Record<string, string> = {
 const POLITICIAN_NAMES =
   /\b(Akufo[- ]Addo|Nana Addo|Bawumia|Mahama|Opoku[- ]Agyemang|Kennedy Agyapong|Agyapong|Kyerematen|Asiedu Nketia|Sammy Gyamfi)\b/gi;
 
+// Phones only (owner, 26 Dec 2026): short names that fit the radar's 2-line boxes without "…". The
+// full title stays on the alert's own page. An alert not listed here shows its normal title.
+const PHONE_ALERT_LABELS: Record<string, string> = {
+  "fake-kfc-ghana-momo-checkout-jotform": "Fake KFC Ghana Christmas MoMo pages",
+  "fake-mahama-christmas-gh500-cash-reward": "Fake politician GH₵500 Christmas cash",
+  "fake-december-show-tickets-and-short-let-deposits": "Fake December tickets and short-let deposits",
+  "fake-usa-dv-2027-visa-lottery-link": "Fake “USA DV 2027” visa lottery link",
+  "fake-avast-junk-files-pop-up": "Fake “Avast” junk files pop-up",
+  "fake-datamart-ghana-cheap-data-site": "Fake “DataMart Ghana” cheap data site",
+};
+
 function homeAlert(a: ScamAlertPreview): ScamAlertPreview {
   const label = NEUTRAL_ALERT_LABELS[a.slug] ?? a.title.replace(POLITICIAN_NAMES, "politician");
   return { slug: a.slug, title: label };
@@ -120,9 +131,9 @@ const FLOATS: { cls: string; own: string; css: string; away?: () => boolean; res
     own: ASSISTANT_SELECTOR,
     css: `${ASSISTANT_SELECTOR}:not(:focus-visible) { opacity: 0 !important; transform: translateY(24px) scale(0.9) !important; pointer-events: none !important; }`,
     // AIChatInterface: a 56px circle, 24px from the right and from the bottom (above the cookie bar).
-    // Its resting place, so the check also works while it is hidden.
+    // Its resting place, so the check also works while it is hidden, and before it has loaded: on a slow
+    // page it used to arrive after the check and sit on a scam alert (owner, 26 Dec 2026).
     rest: () => {
-      if (!document.querySelector(ASSISTANT_SELECTOR)) return null;
       const root = document.documentElement;
       const lift = parseFloat(getComputedStyle(root).getPropertyValue("--cookie-bar-h")) || 0;
       const right = root.clientWidth - 24;
@@ -180,7 +191,11 @@ function useFloatsOutOfTheWay() {
     const first = [setTimeout(check, 100), setTimeout(check, 800), setTimeout(check, 3000)];
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", soon);
+    // Closing the cookie notice drops the chat button to the bottom (--cookie-bar-h on <html>): check again.
+    const cookieBar = new MutationObserver(soon);
+    cookieBar.observe(root, { attributes: true, attributeFilter: ["style"] });
     return () => {
+      cookieBar.disconnect();
       style.remove();
       window.removeEventListener("scroll", soon);
       window.removeEventListener("resize", soon);
@@ -258,7 +273,8 @@ function PhoneScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; cla
       <div
         aria-hidden="true"
         className="hp-sweep absolute left-1/2 top-1/2 w-[260px] h-[260px] -ml-[130px] -mt-[130px] rounded-full"
-        style={{ background: "conic-gradient(from 0deg, rgba(248,113,113,0.42), rgba(248,113,113,0) 70deg)" }}
+        // Half as strong as the computer radar's sweep, so the alerts stay easy to read (owner, 26 Dec 2026).
+        style={{ background: "conic-gradient(from 0deg, rgba(248,113,113,0.21), rgba(248,113,113,0) 70deg)" }}
       />
       {alerts.slice(0, 3).map((a, i) => {
         const spot = PHONE_SPOTS[i];
@@ -279,7 +295,7 @@ function PhoneScamRadar({ alerts, className }: { alerts: ScamAlertPreview[]; cla
             {/* Two lines at most, and an arrow to show it opens (owner, 25 Dec 2026). The width keeps the
                 lowest box 8px off the screen's edge on the narrowest phones. */}
             <span className="flex items-center gap-1.5 w-[min(224px,calc(50vw+53px))] rounded-lg border border-white/15 bg-slate-900/70 pl-2.5 pr-1.5 py-1.5 text-[12.5px] font-bold leading-snug text-white">
-              <span className="line-clamp-2 flex-1 min-w-0">{a.title}</span>
+              <span className="line-clamp-2 flex-1 min-w-0">{PHONE_ALERT_LABELS[a.slug] ?? a.title}</span>
               <ChevronRight className="w-4 h-4 flex-none text-amber-300" aria-hidden="true" />
             </span>
           </Link>
