@@ -5,8 +5,8 @@
 // (Before this: Y04 light cards / Y11 dark terminal, owner's pick 10 Dec 2026; see git history.)
 //
 // Everything is live from the Jobs API (the same requests the Jobs page makes, src/lib/careers.ts):
-//   all open to the country · work from home · located in the country · new today, and on wide screens
-//   the three kinds of work beside the map (MAP_FIELDS), named as on the Jobs page and opening it on them.
+//   all open to the country · work from home · located in the country · new today, and the
+//   kinds of work beside the map (MAP_FIELDS), named as on the Jobs page and opening it on them.
 // If a request fails, that number is left out; nothing is ever made up.
 // The numbers and the map are only asked for when the section comes near the screen (it is far down the page).
 // The country choice uses the same browser key as the Jobs page (tt_careers_country), so the Jobs page
@@ -61,10 +61,10 @@ function loadStrip(country: Country): Promise<StripData> {
   return p;
 }
 
-/** The kinds of work beside the map (owner's choice, 26 Dec 2026). Their numbers are asked for only when the
- *  labels can be seen (WIDE), and only for the chosen country, to stay far below the server's request limit. */
+/** The kinds of work beside the map (owner's choice, 26 Dec 2026). Their numbers are asked for only once
+ *  the map is loaded, and only for the chosen country, to stay far below the server's request limit. */
 const MAP_FIELDS: Field[] = ["tech", "data", "support"];
-const WIDE = "(min-width: 1280px)"; // Tailwind's xl, where JobsMap.tsx shows the labels
+const WIDE = "(min-width: 1280px)"; // Tailwind's xl, where JobsMap.tsx switches to the computer layout
 type FieldCounts = Partial<Record<Field, number>>;
 const fieldCache = new Map<Country, Promise<FieldCounts>>();
 
@@ -222,13 +222,13 @@ export function JobsStrip() {
   }, []);
 
   useEffect(() => {
-    if (!MapView || !wide) return;
+    if (!MapView) return;
     let live = true;
     loadFields(country).then((f) => live && setFields((old) => ({ ...old, [country]: f })));
     return () => {
       live = false;
     };
-  }, [MapView, wide, country]);
+  }, [MapView, country]);
 
   // Draw once when the map is first seen; stop the moving lights whenever it is off the screen.
   useEffect(() => {
@@ -323,6 +323,7 @@ export function JobsStrip() {
                   return { field: f, name: FIELDS[f], count: n != null ? fmt(n) : null, to: boardLink({ fields: [f] }) };
                 })}
                 homeLink={boardLink({ kind: "remote" })}
+                homeCount={data[country]?.remote != null ? fmt(data[country]!.remote!) : null}
                 onOpen={() => rememberCountry(country)}
               />
             )}

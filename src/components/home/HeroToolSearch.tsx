@@ -34,7 +34,7 @@ const QUICK_LINKS: { label: string; url: string; icon: LucideIcon; color: string
   ...(DATA_PRICES ? [{ label: "Data prices", url: DATA_PRICES.href, icon: BarChart3, color: "text-yellow-400" }] : []),
   { label: "Is it a scam?", url: "/tools/ghana-scam-checker", icon: Search, color: "text-rose-400" },
   { label: "Tax calculator", url: "/tools/ghana-tax-calculator", icon: Calculator, color: "text-emerald-400" },
-  { label: "ECG bill", url: "/tools/ecg-bill-estimator", icon: Zap, color: "text-blue-400" },
+  { label: "ECG estimator", url: "/tools/ecg-bill-estimator", icon: Zap, color: "text-blue-400" },
 ];
 
 /** Tools whose words contain every typed word; title matches first. */

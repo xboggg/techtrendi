@@ -62,7 +62,7 @@ const COUNTRIES: Country[] = ["GH", "NG"];
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 
 export function JobsMap({
-  country, wide, counts, labels, homeLink, onOpen,
+  country, wide, counts, labels, homeLink, homeCount, onOpen,
 }: {
   country: Country;
   /** At Tailwind's xl and up; must match the xl: classes below. */
@@ -70,6 +70,8 @@ export function JobsMap({
   counts: Record<Country, string | null>;
   labels: MapLabel[];
   homeLink: string;
+  /** Work-from-home jobs open to the chosen country; null while loading or if it can't be had. */
+  homeCount: string | null;
   onOpen: () => void;
 }) {
   const size: Size = wide ? "wide" : "small";
@@ -206,15 +208,17 @@ export function JobsMap({
         </Link>
       );
     })}
-    {/* Phones and tablets: small labels without numbers, in the same order as the lines. The narrowest phones have no room for the icon. */}
-    {[{ key: "home", name: "Work from home", to: homeLink, Icon: Laptop }, ...SMALL_FIELDS.flatMap((f) => {
+    {/* Phones and tablets: small labels, in the same order as the lines. The narrowest phones have no room for the icon. */}
+    {[{ key: "home", name: "Work from home", count: homeCount, to: homeLink, Icon: Laptop }, ...SMALL_FIELDS.flatMap((f) => {
       const l = labels.find((x) => x.field === f);
-      return l ? [{ key: f as string, name: l.name, to: l.to, Icon: ICONS[f] ?? Laptop }] : [];
-    })].map(({ key, name, to, Icon }, i) => (
+      return l ? [{ key: f as string, name: l.name, count: l.count, to: l.to, Icon: ICONS[f] ?? Laptop }] : [];
+    })].map(({ key, name, count, to, Icon }, i) => (
       <Link key={key} to={to} onClick={onOpen} className="jm-chip jm-chip-small flex xl:hidden" style={{ right: 0, top: pct(ROUTES.small[i].end[1], H) }}>
         <Icon className="hidden h-4 w-4 flex-none min-[375px]:block" aria-hidden="true" />
-        <span className="whitespace-nowrap">{name}</span>
-        <span className="sr-only">: jobs</span>
+        <span className="leading-tight">
+          <span className="block whitespace-nowrap">{name}</span>
+          <span className="jm-soft block min-h-[15px] text-[12px] font-medium leading-[15px] tabular-nums">{count ? `${count} jobs` : ""}</span>
+        </span>
         {from}
       </Link>
     ))}
