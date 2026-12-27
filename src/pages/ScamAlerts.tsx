@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import {
   ShieldAlert,
   Search,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   AlertTriangle,
@@ -19,10 +20,11 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLoaderData } from "react-router-dom";
 import { ScamScreenshot, alertImages } from "@/components/security/ScamScreenshot";
 import { ScamAlertShareMenu } from "@/components/security/ScamAlertShare";
 import { type ScamAlert, alertPath, severityConfig } from "@/lib/scamAlerts";
+import type { ScamAlertListItem } from "@/ssg/news-data";
 
 interface ThreatLevel {
   level: string;
@@ -86,6 +88,8 @@ function timeAgo(dateStr: string): string {
 }
 
 export default function ScamAlerts() {
+  // Every published alert, baked in at build time so each one always has a plain link (27 Dec 2026).
+  const allAlerts = (useLoaderData() as ScamAlertListItem[] | null) ?? [];
   const [alerts, setAlerts] = useState<ScamAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
@@ -460,6 +464,25 @@ export default function ScamAlerts() {
           </div>
         )}
 
+        {/* Every alert in one list. Closed until tapped; the links are always in the page. */}
+        {allAlerts.length > 0 && (
+          <details className="group mt-10 rounded-xl border border-border bg-card" data-testid="all-alerts">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+              See all scam alerts in one list
+              <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <ul className="border-t border-border px-5 py-2">
+              {allAlerts.map((a) => (
+                <li key={a.slug} className="border-b border-border/60 last:border-0">
+                  <Link to={`/scam-alerts/${a.slug}`} className="block py-3 text-sm text-foreground underline-offset-4 hover:text-red-600 hover:underline dark:hover:text-red-400">
+                    {a.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         {/* Bottom CTA */}
         <div className="mt-16">
           <div className="rounded-xl border border-border bg-card p-8 md:p-10 text-center">
@@ -476,6 +499,11 @@ export default function ScamAlerts() {
                 Report a Scam Now
               </Link>
             </Button>
+            <p className="mt-4 text-sm">
+              <Link to="/scam-stories" className="inline-block py-2 font-semibold text-foreground underline underline-offset-4 hover:text-red-600 dark:hover:text-red-400">
+                Share your scam story
+              </Link>
+            </p>
           </div>
         </div>
       </section>

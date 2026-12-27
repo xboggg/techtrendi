@@ -322,6 +322,21 @@ export async function scamAlertLoader({ params }: { params: { slug?: string } })
   return { alert: row, others };
 }
 
+// /scam-alerts (27 Dec 2026): the page fetches its cards in the browser, so its saved HTML linked to no
+// alert at all and older alerts had no plain link anywhere on the site. This bakes a short list of every
+// published alert (slug + title) into the page.
+export interface ScamAlertListItem {
+  slug: string;
+  title: string;
+}
+
+export async function scamAlertsListLoader(): Promise<ScamAlertListItem[] | null> {
+  if (!import.meta.env.SSR) return null;
+  return (await getScamAlerts())
+    .filter((r) => typeof r.title === "string")
+    .map((r) => ({ slug: r.slug as string, title: r.title as string }));
+}
+
 // Homepage (new design, 10 Dec 2026): the newest scam alerts (the hero radar) and The Rundown
 // editions (the box beside the guides) are baked into the page, so they are in the first HTML and the
 // radar never starts on old placeholder alerts. A failed fetch here NEVER fails the build: the list is
