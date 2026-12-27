@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,36 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Zap, Info } from "lucide-react";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
-
-// ---------------------------------------------------------------------------
-// TARIFF — PURC Q3 2026 review, effective 1 July 2026, kept for Q4 2026.
-// PURC raised energy charges 3.49% for ALL customer categories and left service
-// charges unchanged (Graphic/Citi 22 Jun 2026; GNA Sep 2026). The one band PURC
-// quoted (lifeline 86.9 → 89.93 GHp/kWh) is exactly Q2 × 1.0349, so the other
-// bands below are the Q2 2026 values × 1.0349 (checked 28 Nov 2026).
-// Maintainer: PURC reviews quarterly — update TARIFF_AS_OF + the rates.
-// ---------------------------------------------------------------------------
-const TARIFF_AS_OF = "PURC Q3 2026 (effective 1 July 2026, unchanged for Q4)";
-
-const RATE_LIFELINE = 0.8993; // GHS/kWh, for total monthly use ≤ 30 kWh
-const SERVICE_LIFELINE = 2.13; // GHS/month
-const RATE_TIER1 = 2.037537; // GHS/kWh, first 300 kWh (non-lifeline)
-const RATE_TIER2 = 2.692273; // GHS/kWh, above 300 kWh
-const SERVICE_RESIDENTIAL = 10.730886; // GHS/month
-
-function computeBill(kwh: number) {
-  if (kwh <= 0) {
-    return { type: "—", energy: 0, service: 0, total: 0 };
-  }
-  if (kwh <= 30) {
-    const energy = kwh * RATE_LIFELINE;
-    return { type: "Lifeline", energy, service: SERVICE_LIFELINE, total: energy + SERVICE_LIFELINE };
-  }
-  const tier1 = Math.min(kwh, 300) * RATE_TIER1;
-  const tier2 = Math.max(0, kwh - 300) * RATE_TIER2;
-  const energy = tier1 + tier2;
-  return { type: "Residential", energy, service: SERVICE_RESIDENTIAL, total: energy + SERVICE_RESIDENTIAL };
-}
+import { type Tariff, TARIFFS, computeBill, tariffOn, nextTariff } from "@/lib/ecgTariff";
 
 function formatGHS(value: number): string {
   return `GHS ${value.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -86,7 +57,23 @@ export default function ECGBillEstimator() {
   }, [rows]);
 
   const kwh = mode === "kwh" ? Math.max(0, parseFloat(directKwh) || 0) : applianceKwh;
-  const bill = useMemo(() => computeBill(kwh), [kwh]);
+
+  // The built page always starts with the first set of rates; the visitor's date then picks the
+  // right one. (Reading the clock while building would make the page redraw with errors.)
+  const [tariff, setTariff] = useState<Tariff>(TARIFFS[0]);
+  useEffect(() => {
+    const pick = () => setTariff(tariffOn(Date.now()));
+    pick();
+    const id = setInterval(pick, 60_000); // a page left open at midnight changes over by itself
+    return () => clearInterval(id);
+  }, []);
+  const bill = useMemo(() => computeBill(kwh, tariff), [kwh, tariff]);
+  const index = TARIFFS.indexOf(tariff);
+  const next = nextTariff(tariff);
+  const other = next ?? TARIFFS[index - 1];
+  const otherBill = useMemo(() => (other ? computeBill(kwh, other) : null), [kwh, other]);
+  // From the rounded totals, so the three figures on the page always add up.
+  const difference = otherBill ? Math.abs(Math.round(otherBill.total * 100) - Math.round(bill.total * 100)) / 100 : 0;
 
   const setRow = (id: string, field: "qty" | "hours", value: string) =>
     setRows((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
@@ -94,10 +81,10 @@ export default function ECGBillEstimator() {
   return (
     <Layout>
       <SEOHead
-        title="ECG Bill Estimator Ghana 2026 - Electricity Cost Calculator"
-        description="Estimate your ECG electricity bill in Ghana using the official PURC 2026 residential tariff. Enter your units or estimate from your appliances. Free, no sign-up."
+        title="ECG Bill Estimator Ghana 2027 - Electricity Cost Calculator"
+        description="Estimate your ECG electricity bill in Ghana using the official PURC residential tariff, with the new January 2027 rates. Enter your units or estimate from your appliances. Free, no sign-up."
         canonical="/tools/ecg-bill-estimator"
-        keywords={["ecg bill calculator", "electricity bill ghana", "purc tariff 2026", "ecg prepaid calculator", "kwh cost ghana", "electricity cost estimator"]}
+        keywords={["ecg bill calculator", "electricity bill ghana", "purc tariff 2027", "ecg prepaid calculator", "kwh cost ghana", "electricity cost estimator"]}
       />
 
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
@@ -231,11 +218,28 @@ export default function ECGBillEstimator() {
             </CardContent>
           </Card>
 
+          {/* Before the change: what the bill becomes. After it: what it was. */}
+          {other && otherBill && kwh > 0 && (
+            <div className="mt-4 rounded-xl border border-border bg-card p-4" data-testid="ecg-compare">
+              <p className="font-semibold text-foreground">
+                {next ? `New rates start on ${next.startsLabel}` : `New rates started on ${tariff.startsLabel}`}
+              </p>
+              <p className="mt-1 text-sm text-foreground">
+                {next
+                  ? <>The same {kwh.toFixed(0)} units will cost about <strong>{formatGHS(otherBill.total)}</strong>. That is {formatGHS(difference)} more a month.</>
+                  : <>The same {kwh.toFixed(0)} units used to cost about <strong>{formatGHS(otherBill.total)}</strong>. That is {formatGHS(difference)} more a month now.</>}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                PURC raised electricity rates by 3.80%. The monthly service charge did not change.
+              </p>
+            </div>
+          )}
+
           {/* Disclaimer */}
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3">
             <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <p className="text-xs text-foreground">
-              Based on the <strong>{TARIFF_AS_OF}</strong> residential tariff
+              Based on the <strong>{tariff.label}</strong> residential tariff
               (energy + service charge). Your actual bill also includes small
               statutory levies (street-lighting, national-electrification and
               applicable VAT/NHIL), so the real figure is a little higher. PURC
