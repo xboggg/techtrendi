@@ -1,0 +1,24 @@
+/* Homepage WhatsApp section: spreads the Pocket Printer's floor and glow across the whole section.
+   The printer's own look and movement live in components/interactive/motion-demos.css (owner's file). */
+.wp-section { position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 66% 76%, #ffefb5, transparent 55%), linear-gradient(#fffef9 4%, #fff9e4 35%, #ffdf89 100%); }
+.dark .wp-section { background: radial-gradient(ellipse 60% 75% at 68% 70%, #338bff20, transparent 70%), hsl(var(--background)); }
+.wp-floor { position: absolute; inset: 0; z-index: -1; pointer-events: none; color: #c98b1c80;
+  -webkit-mask-image: linear-gradient(transparent 10%, #000 55%); mask-image: linear-gradient(transparent 10%, #000 55%); }
+.dark .wp-floor { color: #338bff78; }
+.wp-floor svg { display: block; width: 100%; height: 100%; stroke-width: 1.45px; }
+
+/* The section carries the floor, so the printer drops its own card, floor and edge. */
+.wp-section .ttx-print { max-width: 560px; overflow: visible; padding-bottom: 0; border-radius: 0; background: none; box-shadow: none; font-family: inherit; }
+.wp-section .ttx-floor { display: none; }
+@media (max-width: 767px) {
+  .wp-section .ttx-print { width: calc(100% + 24px); margin-inline: -12px; }
+}
+@media (min-width: 768px) {
+  /* Floor lines are softer behind the words. */
+  .wp-floor svg { -webkit-mask-image: linear-gradient(90deg, #0005 8%, #000 52%); mask-image: linear-gradient(90deg, #0005 8%, #000 52%); }
+}
+@media (min-width: 1024px) {
+  /* As in the design: the button sits on the floor to the right of the paper. */
+  .wp-section .ttx-print > .ttx-action { position: absolute; right: 0; bottom: 5cqi; }
+}

@@ -591,14 +591,9 @@ export default function Index() {
         <JobsStrip />
       </div>
 
-      {/* 6. WHATSAPP: Z01 light / Z17 dark (owner's pick 10 Dec 2026). The phone picture shows the
-          latest real Rundown, guide and scam alert. */}
+      {/* 6. WHATSAPP: the Pocket Printer (owner's pick 27 Dec 2026), with a link to the latest Rundown. */}
       <div className="home-lazy">
-        <WhatsAppSection
-          rundown={rundownEditions[0] ? { kind: "rundown", title: rundownEditions[0].title, date: rundownEditions[0].created_at } : undefined}
-          guide={featuredGuides[0] ? { kind: "guide", title: featuredGuides[0].title, date: featuredGuides[0].created_at ?? featuredGuides[0].updated_at } : undefined}
-          alert={radarAlerts[0] ? { kind: "alert", title: radarAlerts[0].title } : undefined}
-        />
+        <WhatsAppSection latest={rundownEditions[0] ? { title: rundownEditions[0].title, slug: rundownEditions[0].slug } : undefined} />
       </div>
 
       {/* 7. CREEPY TECH, the last section before the footer (owner's decision 10 Dec 2026). */}
