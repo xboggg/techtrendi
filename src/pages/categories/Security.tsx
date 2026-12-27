@@ -783,8 +783,8 @@ export default function Security() {
             <h2 className="text-3xl md:text-4xl font-bold text-foreground">Your daily safety boost</h2>
             <p className="text-muted-foreground mt-2">A new tip and a quick quiz every day.</p>
           </Reveal>
-          {/* Phones: tip, quiz, stamp, share. Wide screens: share sits under the tip, so the three columns match. */}
-          <div className="grid gap-5 items-start lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+          {/* Phones: tip, quiz, stamp, share. Wide screens: share sits under the tip, and all three columns end at the same line. */}
+          <div className="grid gap-5 items-start lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:items-stretch">
             <div className="min-w-0"><DailyTip /></div>
             <div className="min-w-0 lg:row-span-2"><DailyQuizWidget /></div>
             <RedFlagStamp className="min-w-0 lg:row-span-2" />

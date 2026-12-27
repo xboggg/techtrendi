@@ -43,7 +43,7 @@ export function ShareWithFamily({ tipText, articleTitle, shareUrl, className }: 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "rounded-2xl border border-pink-500/20 bg-gradient-to-r from-pink-50 to-rose-50 dark:from-pink-950/20 dark:to-rose-950/20 p-5 md:p-6",
+        "rounded-2xl border border-pink-500/20 bg-gradient-to-r from-pink-50 to-rose-50 dark:from-pink-950/20 dark:to-rose-950/20 p-5 md:p-6 lg:flex lg:h-full lg:flex-col",
         className
       )}
     >
@@ -61,7 +61,7 @@ export function ShareWithFamily({ tipText, articleTitle, shareUrl, className }: 
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:flex-1 lg:grid-cols-2 lg:gap-3">
         {channels.map((channel, i) => {
           const Icon = channel.icon;
           return (
@@ -71,7 +71,7 @@ export function ShareWithFamily({ tipText, articleTitle, shareUrl, className }: 
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white dark:bg-white/5 border border-border/50 hover:shadow-lg transition-all duration-200",
+                "flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white dark:bg-white/5 border border-border/50 hover:shadow-lg transition-all duration-200 lg:justify-center",
                 channel.hoverColor
               )}
               whileHover={{ y: -3 }}
@@ -87,7 +87,7 @@ export function ShareWithFamily({ tipText, articleTitle, shareUrl, className }: 
 
         <motion.button
           onClick={copyToClipboard}
-          className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white dark:bg-white/5 border border-border/50 hover:shadow-lg transition-all duration-200"
+          className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white dark:bg-white/5 border border-border/50 hover:shadow-lg transition-all duration-200 lg:justify-center"
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.95 }}
         >
