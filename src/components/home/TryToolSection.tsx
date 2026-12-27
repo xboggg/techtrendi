@@ -107,7 +107,7 @@ function ToolRow({ pick, hiddenOnPhone }: { pick: ToolPick; hiddenOnPhone: boole
       to={tool.href}
       className={cn(
         "group items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 md:px-3.5 md:py-3 hover:border-primary/40 hover:shadow-sm transition-all",
-        "dark:bg-[#0b1222] dark:border-[#1e293b] dark:hover:border-amber-400/50",
+        "dark:bg-[#111827] dark:border-[#1e293b] dark:hover:border-amber-400/50",
         hiddenOnPhone ? "hidden sm:flex" : "flex"
       )}
     >
@@ -279,7 +279,7 @@ export function TryToolSection() {
     <section
       id="free-tools"
       aria-label="Free tools"
-      className="py-12 md:py-16 bg-muted/40 border-y border-border dark:bg-[#111827] dark:border-[#1e293b]"
+      className="py-12 md:py-16 bg-muted/40 border-y border-border dark:bg-background"
     >
       <div className="container">
         {/* Phone: heading, dial or mixer, tools. Laptop: dial/mixer on the left, tools on the right. */}
@@ -325,7 +325,7 @@ export function TryToolSection() {
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Free tools · Mixer</span>
               <h2 className="text-2xl md:text-3xl font-black tracking-tight mt-1 text-white">Turn up who you are</h2>
               <p className="text-sm text-slate-400 mt-1">Push up every slider that fits you. You can be more than one thing.</p>
-              <div className="mt-4 flex justify-between gap-1 rounded-2xl bg-[#0b1222] border border-[#1e293b] px-2 py-3 lg:px-3.5 lg:py-[18px]">
+              <div className="mt-4 flex justify-between gap-1 rounded-2xl bg-[#111827] border border-[#1e293b] px-2 py-3 lg:px-3.5 lg:py-[18px]">
                 {PERSONAS.map((p) => (
                   <Fader key={p.id} persona={p} on={on.includes(p.id)} onToggle={() => toggle(p.id)} />
                 ))}
@@ -359,7 +359,7 @@ export function TryToolSection() {
                   <button
                     type="button"
                     onClick={() => setShowAll(true)}
-                    className="sm:hidden inline-flex items-center justify-center gap-1.5 h-11 rounded-xl border border-border bg-card text-sm font-bold text-foreground dark:bg-[#0b1222] dark:border-[#1e293b]"
+                    className="sm:hidden inline-flex items-center justify-center gap-1.5 h-11 rounded-xl border border-border bg-card text-sm font-bold text-foreground dark:bg-[#111827] dark:border-[#1e293b]"
                   >
                     Show {extra} more {extra === 1 ? "tool" : "tools"}
                     <ChevronDown className="w-4 h-4" aria-hidden="true" />
@@ -367,7 +367,7 @@ export function TryToolSection() {
                 )}
               </>
             ) : (
-              <p className="rounded-xl border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground dark:bg-[#0b1222] dark:border-[#1e293b]">
+              <p className="rounded-xl border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground dark:bg-[#111827] dark:border-[#1e293b]">
                 <span className="dark:hidden">Tap a colour on the dial to see your tools.</span>
                 <span className="hidden dark:inline">Push a slider up to see your tools.</span>
               </p>
