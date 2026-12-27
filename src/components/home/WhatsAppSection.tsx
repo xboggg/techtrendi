@@ -223,10 +223,10 @@ function LightLook({ rundown, guide }: { rundown: ChannelPost; guide: ChannelPos
   );
 }
 
-// Z17: dark mode, in WhatsApp's own dark colours.
+// Z17: dark mode. The section uses the site's normal dark; only the phone keeps WhatsApp's own dark colours (27 Dec 2026).
 function DarkLook({ rundown, alert }: { rundown: ChannelPost; alert: ChannelPost }) {
   return (
-    <div className="hidden dark:block bg-[#0b141a]">
+    <div className="hidden dark:block bg-background">
       <div className="container py-4 md:py-7">
         <div className="max-w-5xl mx-auto grid gap-2.5 md:gap-10 md:grid-cols-[minmax(0,1fr)_240px] md:items-center">
           <div className="flex flex-col gap-2.5">
@@ -257,7 +257,7 @@ export function WhatsAppSection({ rundown, guide, alert }: { rundown?: ChannelPo
     <section
       id="whatsapp"
       aria-label="Follow TechTrendi on WhatsApp"
-      className="border-t border-slate-200 dark:border-[#1e293b]"
+      className="border-t border-slate-200 dark:border-border"
     >
       <LightLook rundown={r} guide={g} />
       <DarkLook rundown={r} alert={a} />

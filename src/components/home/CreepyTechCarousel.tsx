@@ -369,7 +369,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
   }, [showCreepy, showCyber]);
 
   return (
-    <section className="py-12 md:py-16 bg-zinc-950 relative overflow-hidden">
+    <section className="py-12 md:py-16 bg-zinc-950 dark:bg-background dark:border-t dark:border-border relative overflow-hidden">
       {/* Subtle grid bg */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div
