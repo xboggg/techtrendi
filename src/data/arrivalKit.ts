@@ -35,16 +35,18 @@ export const ENTRY: KitSection = {
   id: "entry",
   title: "Before you fly: your entry papers",
   lead: "Check which of the three routes your passport is on, then apply only on the official website.",
-  checked: "14 Dec 2026",
+  checked: "27 Dec 2026",
   points: [
     "The only official website is evisa.immigration.gov.gh. Type it yourself. Do not use a link an \"agent\" sends you.",
     "Its checker gives you one of three answers: visa-free, a free ETA (Electronic Travel Authorisation), or a paid eVisa.",
-    "The eVisa costs US$260 to US$442, depending on how fast you need it. The ETA is free.",
+    "The standard eVisa costs US$260. The faster, dearer options (Priority and Express) are paused until further notice, so apply early. The ETA is free.",
     "Do not plan on getting a visa at the airport. The official pages we read describe no visa on arrival.",
+    "Fill in the Ghana Health Service health declaration within 48 hours before you depart. It is free, and every arriving passenger must do it. You get a QR code: show it to Port Health when you land.",
   ],
   links: [
     { label: "Read our eVisa and ETA guide", href: "/blog/ghana-e-visa-eta-guide" },
     { label: "Official visa website", href: "https://evisa.immigration.gov.gh/", external: true },
+    { label: "Official health form (free)", href: "https://ehds.ghs.gov.gh/declaration", external: true },
   ],
 };
 
@@ -132,7 +134,8 @@ export const EMERGENCY: EmergencyNumber[] = [
 ];
 
 export const SOURCES: { label: string; url: string; note: string }[] = [
-  { label: "Ghana eVisa and ETA portal", url: "https://evisa.immigration.gov.gh/", note: "Ghana Immigration Service, read 14 Dec 2026" },
+  { label: "Ghana eVisa and ETA portal", url: "https://evisa.immigration.gov.gh/", note: "Ghana Immigration Service, read 27 Dec 2026" },
+  { label: "Ghana health declaration form", url: "https://ehds.ghs.gov.gh/declaration", note: "Ghana Health Service, read 27 Dec 2026" },
   { label: "UK travel advice: getting help in Ghana", url: "https://www.gov.uk/foreign-travel-advice/ghana/getting-help", note: "112 for emergencies, read 14 Dec 2026" },
   { label: "Canada travel advice: Ghana", url: "https://travel.gc.ca/assistance/embassies-consulates/ghana", note: "112, and police 191 or 18555, read 14 Dec 2026" },
   { label: "Cyber Security Authority", url: "https://www.csa.gov.gh/", note: "292 and WhatsApp 050 160 3111" },
