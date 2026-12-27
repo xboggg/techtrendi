@@ -13,54 +13,55 @@ interface QuickQuestion {
   emoji: string;
 }
 
-// Pool of daily questions — rotated by day of year
+// Pool of daily questions — rotated by day of year. Four answers each, with the right one in
+// different places, so it cannot be guessed by position.
 const questionPool: QuickQuestion[] = [
   {
     question: "You get an SMS saying your MoMo account will be blocked unless you send your PIN. What do you do?",
-    options: ["Send the PIN quickly", "Ignore and delete it", "Call the number back"],
-    correctIndex: 1,
+    options: ["Send the PIN quickly", "Call the number back", "Ignore and delete it", "Reply and ask who they are"],
+    correctIndex: 2,
     explanation: "MTN, Telecel and AT will NEVER ask for your PIN via SMS. This is always a scam. Delete it.",
     emoji: "📱",
   },
   {
     question: "What makes a strong password?",
-    options: ["Your birthday", "A mix of letters, numbers, and symbols (12+ characters)", "Your pet's name"],
-    correctIndex: 1,
+    options: ["Your birthday", "Your phone number", "Your pet's name", "A mix of letters, numbers, and symbols (12+ characters)"],
+    correctIndex: 3,
     explanation: "Strong passwords are at least 12 characters with a mix of uppercase, lowercase, numbers, and symbols.",
     emoji: "🔑",
   },
   {
     question: "Someone on WhatsApp is offering you a job paying GHS 1,000/day with no experience needed. What is this?",
-    options: ["A great opportunity", "Probably a scam", "A government programme"],
-    correctIndex: 1,
+    options: ["Probably a scam", "A great opportunity", "A government programme", "A normal part-time job"],
+    correctIndex: 0,
     explanation: "If a job offer sounds too good to be true, it is. Real jobs don't recruit through random WhatsApp messages.",
     emoji: "💼",
   },
   {
     question: "You're at a hotel. Should you do mobile banking on the hotel's free Wi-Fi?",
-    options: ["Yes, it's convenient", "No, use mobile data instead", "Only if it has a password"],
-    correctIndex: 1,
+    options: ["Yes, it's convenient", "Only if it has a password", "No, use mobile data instead", "Yes, if it is a big hotel"],
+    correctIndex: 2,
     explanation: "Public Wi-Fi, even with a password, can be monitored. Always use your mobile data for banking.",
     emoji: "📶",
   },
   {
     question: "A friend messages you on Facebook asking you to urgently send them money. What should you do first?",
-    options: ["Send it immediately — they need help", "Call them on the phone to verify", "Ask them to send you money first"],
+    options: ["Send it immediately — they need help", "Call them on the phone to verify", "Ask them to send you money first", "Send half now and the rest later"],
     correctIndex: 1,
     explanation: "Scammers hack accounts and message contacts asking for money. Always verify by calling the person directly.",
     emoji: "💬",
   },
   {
     question: "What is two-factor authentication (2FA)?",
-    options: ["Using two passwords", "An extra verification step beyond your password", "Having two accounts"],
-    correctIndex: 1,
+    options: ["Using two passwords", "Having two accounts", "Changing your password every month", "An extra verification step beyond your password"],
+    correctIndex: 3,
     explanation: "2FA adds an extra security layer — like a code sent to your phone — so even if your password is stolen, your account stays safe.",
     emoji: "🔐",
   },
   {
     question: "You receive an email from 'your bank' asking you to click a link to verify your account. The email address looks slightly off. What do you do?",
-    options: ["Click the link and check", "Delete it and go to the bank's website directly", "Reply asking for more information"],
-    correctIndex: 1,
+    options: ["Delete it and go to the bank's website directly", "Click the link and check", "Reply asking for more information", "Call the phone number in the email"],
+    correctIndex: 0,
     explanation: "Phishing emails mimic real companies. Never click links — go directly to the company's official website instead.",
     emoji: "🎣",
   },
