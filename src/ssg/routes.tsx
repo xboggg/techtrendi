@@ -11,7 +11,7 @@ import { CAREERS_ROUTE } from "@/lib/careers";
 import { SPONSORS } from "@/data/sponsors";
 import { EI_TECH_MEMES } from "@/data/eiTech";
 import { TECH_EVENTS } from "@/data/techEvents";
-import { newsLoader, newsStaticPaths, blogLoader, blogStaticPaths, blogListLoader, newsListLoader, productsListLoader, securityPageLoader, newsArchiveLoader, newsArchivePaths, blogArchiveLoader, blogArchivePaths, scamAlertLoader, scamAlertStaticPaths, homeLoader } from "./news-data";
+import { newsLoader, newsStaticPaths, blogLoader, blogStaticPaths, blogListLoader, newsListLoader, productsListLoader, securityPageLoader, newsArchiveLoader, newsArchivePaths, blogArchiveLoader, blogArchivePaths, scamAlertLoader, scamAlertStaticPaths, scamAlertsListLoader, homeLoader } from "./news-data";
 
 // Adapt our default-export pages to vite-react-ssg's lazy ({ Component }).
 // Also recover from stale-deploy chunk failures: after a deploy, a tab holding
@@ -70,7 +70,7 @@ export const routes: RouteRecord[] = [
       { path: "blog/archive/:page", lazy: d(() => import("../pages/Archive")), loader: blogArchiveLoader, getStaticPaths: blogArchivePaths },
       { path: "phones", lazy: d(() => import("../pages/categories/Phones")) },
       { path: "security", lazy: d(() => import("../pages/categories/Security")), loader: securityPageLoader },
-      { path: "scam-alerts", lazy: d(() => import("../pages/ScamAlerts")) },
+      { path: "scam-alerts", lazy: d(() => import("../pages/ScamAlerts")), loader: scamAlertsListLoader },
       // One page per scam alert (21 Nov 2026), so each can be shared with its own title and picture.
       // Short links: the "You are going to:" safety page (no ads). One shell is prebuilt at
       // s/check.html ("Checking this link…") and nginx serves it for every /s/<code>, so
@@ -109,7 +109,7 @@ export const routes: RouteRecord[] = [
       // think-before-you-click retired 2026-12-27: it described an older 12-chapter version of the
       // book (dead chapter links, dead buttons). nginx 301s it to /books/think-before-you-click.
       // ThinkBeforeYouClick.tsx kept so this can be undone.
-      { path: "scam-alerts", lazy: d(() => import("../pages/ScamAlerts")) },
+      { path: "scam-alerts", lazy: d(() => import("../pages/ScamAlerts")), loader: scamAlertsListLoader },
       { path: "report-scam", lazy: d(() => import("../pages/ReportScam")) },
       { path: "scam-stories", lazy: d(() => import("../pages/ScamStories")) },
       // Ei Tech! funny tech memes (11 Nov 2026). One prerendered page per meme in src/data/eiTech.ts.
