@@ -130,12 +130,12 @@ export function DailyQuizWidget() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/30 dark:to-indigo-950/30 p-5 md:p-6 overflow-hidden relative"
+      className="rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/30 dark:to-indigo-950/30 p-5 md:p-6 overflow-hidden relative lg:flex lg:h-full lg:flex-col"
     >
       {/* Background decoration */}
       <div className="absolute top-0 right-0 w-40 h-40 bg-purple-500/5 rounded-full blur-[80px]" />
 
-      <div className="relative">
+      <div className="relative lg:flex lg:flex-1 lg:flex-col">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -165,13 +165,13 @@ export function DailyQuizWidget() {
         </div>
 
         {/* Question */}
-        <p className="text-foreground font-medium text-sm mb-4 leading-relaxed">
+        <p className="text-foreground font-medium text-sm mb-4 leading-relaxed xl:text-base">
           <span className="text-lg mr-1">{todayQuestion.emoji}</span>
           {todayQuestion.question}
         </p>
 
         {/* Options */}
-        <div className="space-y-2">
+        <div className="space-y-2 lg:flex lg:flex-1 lg:flex-col lg:gap-3 lg:space-y-0">
           {todayQuestion.options.map((option, index) => {
             const isSelected = selectedOption === index;
             const isCorrectOption = index === todayQuestion.correctIndex;
@@ -183,7 +183,7 @@ export function DailyQuizWidget() {
                 onClick={() => handleAnswer(index)}
                 disabled={answered}
                 className={cn(
-                  "w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 border",
+                  "w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 border lg:flex-1 xl:px-5 xl:text-base",
                   showResult && isCorrectOption
                     ? "bg-green-100 dark:bg-green-900/30 border-green-500/50 text-green-800 dark:text-green-300"
                     : showResult && isSelected && !isCorrectOption
