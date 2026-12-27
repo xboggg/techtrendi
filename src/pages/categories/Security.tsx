@@ -168,8 +168,9 @@ function MobileCarousel<T>({ items, renderItem, keyFn, accent = "bg-primary" }: 
 const VERDICT_CONFIG = {
   high: { color: "text-red-600 dark:text-red-400", bg: "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800/40", label: "This looks like a SCAM", msg: "Do not send money, codes or your PIN. Do not tap any link. Report it: call or text 292." },
   medium: { color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800/40", label: "Be careful: some warning signs", msg: "Before you do anything, check with the person or company another way, for example on a number you already know." },
-  low: { color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800/40", label: "A few small warning signs", msg: "Probably fine, but if you are not sure, check before you act." },
-  clear: { color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800/40", label: "No scam signs found", msg: "No check is perfect. If someone you don't know asks for money, codes or your PIN, stop." },
+  low: { color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800/40", label: "Check this first", msg: "We saw one small thing. Call the person or company on a number you already know before you pay or tap." },
+  // Never green and never "safe": a new trick can have none of the signs we know.
+  clear: { color: "text-slate-700 dark:text-slate-200", bg: "bg-slate-100 border-slate-300 dark:bg-slate-800/40 dark:border-slate-600/50", label: "We can't tell", msg: "We didn't find the usual scam signs, but that doesn't prove it is real. Before you pay or share anything, call the person or company on a number you already know." },
 } as const;
 
 // The inline diagnostic that replaced the "Choose your path" tile picker.

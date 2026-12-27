@@ -60,10 +60,11 @@ const MARK: Record<Verdict, { color: string; d: string }> = {
   high: { color: "#ef4444", d: "M22 22 L42 42 M42 22 L22 42" },
   medium: { color: "#f59e0b", d: "M32 18 V36 M32 45 V46" },
   low: { color: "#3b82f6", d: "M32 18 V36 M32 45 V46" },
-  clear: { color: "#10b981", d: "M20 33 L28 41 L44 23" },
+  // A question mark, not a tick: "nothing found" is not the same as "safe".
+  clear: { color: "#64748b", d: "M24 26 C24 14 41 15 40 26 C40 32 32 32 32 39 M32 46 V47" },
 };
 
-/** Big drawn ✓ / ✗ / ! for the checker's answer. */
+/** Big drawn ✗ / ! / ? for the checker's answer. */
 export function VerdictMark({ verdict }: { verdict: Verdict }) {
   const m = MARK[verdict];
   return (
