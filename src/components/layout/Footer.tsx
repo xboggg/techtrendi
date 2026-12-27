@@ -178,11 +178,9 @@ function FloatingParticles() {
   );
 }
 
-// Computed once at module load rather than on every render. This can still
-// theoretically mismatch between SSG build and hydration if a page view
-// happens to straddle an actual year boundary (e.g. site built at 23:59:58
-// Dec 31, visitor hydrates at 00:00:01 Jan 1) -- an extremely narrow window,
-// left as-is rather than adding a mount-guard for something this rare.
+// The year baked into the HTML is the year of the last build. From midnight on 1 January until that day's
+// build, a visitor's year is one ahead, which made React throw away and redraw every page (27 Dec 2026).
+// suppressHydrationWarning on the copyright line keeps the built text until the next build, with no error.
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function Footer() {
@@ -341,7 +339,7 @@ export function Footer() {
               <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
                 <Link to="/cookies" className="hover:text-primary transition-colors">Cookie Policy</Link>
                 <span className="text-border">|</span>
-                <span>&copy; {CURRENT_YEAR} TechTrendi. All rights reserved.</span>
+                <span suppressHydrationWarning>{`\u00a9 ${CURRENT_YEAR} TechTrendi. All rights reserved.`}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span>Designed by</span>

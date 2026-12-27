@@ -6,49 +6,8 @@
 
 type Verdict = "high" | "medium" | "low" | "clear";
 
-/** Hero picture: a fake "you've won" message arrives → STOP · SCAM stamp → "You're safe". */
-export function ScamStoryDrawing({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 360 230"
-      role="img"
-      aria-label="A fake message says you have won GHS 2,500 and asks for your MoMo PIN. Stop, it is a scam. You are safe."
-      className={`sh-story w-full h-auto ${className}`}
-    >
-      {/* phone */}
-      <rect x="12" y="14" width="98" height="202" rx="20" fill="#0b1220" stroke="rgba(255,255,255,0.22)" strokeWidth="2" />
-      <rect x="44" y="24" width="34" height="6" rx="3" fill="rgba(255,255,255,0.18)" />
-      <rect x="26" y="150" width="54" height="10" rx="5" fill="rgba(255,255,255,0.08)" />
-      <rect x="26" y="168" width="70" height="10" rx="5" fill="rgba(255,255,255,0.08)" />
-      <rect x="26" y="186" width="42" height="10" rx="5" fill="rgba(255,255,255,0.08)" />
-      {/* new-message ping on the phone */}
-      <circle className="sh-ping" cx="61" cy="70" r="13" fill="none" stroke="#fbbf24" strokeWidth="2" />
-      <circle cx="61" cy="70" r="8" fill="#fbbf24" />
-
-      {/* the scam message */}
-      <g className="sh-bubble">
-        <path d="M136 52 h198 a16 16 0 0 1 16 16 v46 a16 16 0 0 1 -16 16 h-198 a16 16 0 0 1 -16 -16 v-12 l-12 -6 l12 -6 v-22 a16 16 0 0 1 16 -16 z" fill="#1e293b" stroke="#475569" strokeWidth="1.5" />
-        <text x="134" y="84" fontSize="16" fontWeight="800" fill="#ffffff" fontFamily="Inter, system-ui, sans-serif">You've won GHS 2,500!</text>
-        <text x="134" y="108" fontSize="13" fill="#cbd5e1" fontFamily="Inter, system-ui, sans-serif">Send your MoMo PIN to claim</text>
-      </g>
-
-      {/* STOP stamp */}
-      <g transform="translate(235 92) rotate(-8)">
-        <g className="sh-stamp">
-          <rect x="-86" y="-25" width="172" height="50" rx="10" fill="rgba(127,29,29,0.78)" stroke="#ef4444" strokeWidth="4" />
-          <text x="0" y="9" textAnchor="middle" fontSize="23" fontWeight="900" letterSpacing="2" fill="#fca5a5" fontFamily="Inter, system-ui, sans-serif">STOP · SCAM</text>
-        </g>
-      </g>
-
-      {/* You're safe */}
-      <g className="sh-safe">
-        <path d="M192 150 l22 -8 l22 8 v14 c0 14 -10 24 -22 29 c-12 -5 -22 -15 -22 -29 z" fill="rgba(16,185,129,0.18)" stroke="#34d399" strokeWidth="2.5" />
-        <path className="sh-tick" d="M203 167 l7 7 l14 -15" fill="none" stroke="#6ee7b7" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" />
-        <text x="248" y="176" fontSize="17" fontWeight="800" fill="#6ee7b7" fontFamily="Inter, system-ui, sans-serif">You're safe</text>
-      </g>
-    </svg>
-  );
-}
+/** Hero picture: the owner's own animated phone (27 Dec 2026). Its code and styles are used exactly as supplied. */
+export { ScamStoryDrawing } from "./ScamStoryDrawing";
 
 const STEPS = [
   { n: "1", t: "Stop now", d: "Send no more money, codes or PIN. Whatever they tell you, stop." },
