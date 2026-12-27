@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
-import { DailyTip } from "@/components/security/DailyTip";
+import { DailyTip, type Tip } from "@/components/security/DailyTip";
 import { DailyQuizWidget } from "@/components/security/DailyQuizWidget";
 import { RedFlagStamp } from "@/components/security/RedFlagStamp";
 import { ShareWithFamily } from "@/components/security/ShareWithFamily";
@@ -326,6 +326,8 @@ interface SecurityLoaderData {
   threat: ThreatLevel | null;
   articles: Article[];
   articleCount: number;
+  tips?: Tip[];
+  tipsDay?: number;
 }
 
 export default function Security() {
@@ -785,7 +787,7 @@ export default function Security() {
           </Reveal>
           {/* Phones: tip, quiz, stamp, share. Wide screens: share sits under the tip, and all three columns end at the same line. */}
           <div className="grid gap-5 items-start lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:items-stretch">
-            <div className="min-w-0"><DailyTip /></div>
+            <div className="min-w-0"><DailyTip initialTips={loaderData?.tips} builtDay={loaderData?.tipsDay} /></div>
             <div className="min-w-0 lg:row-span-2"><DailyQuizWidget /></div>
             <RedFlagStamp className="min-w-0 lg:row-span-2" />
             <div className="min-w-0 lg:col-start-1 lg:row-start-2"><ShareWithFamily /></div>

@@ -372,7 +372,7 @@ export async function homeLoader(): Promise<HomeData | null> {
 // up here even though it had just been added to the /blog roundup article).
 export async function securityPageLoader() {
   if (!import.meta.env.SSR) return null;
-  const [alerts, threatRows, articleRows] = await Promise.all([
+  const [alerts, threatRows, articleRows, tips] = await Promise.all([
     sbFetch(
       "security_scam_alerts?select=id,slug,title,description,scam_type,severity,emoji,what_to_do,affected_platforms,image_url,image_urls,created_at&is_published=eq.true&is_active=eq.true&order=created_at.desc&limit=6"
     ),
@@ -380,6 +380,8 @@ export async function securityPageLoader() {
       "security_threat_level?select=level,title,description,active_threats,updated_at&order=updated_at.desc&limit=1"
     ),
     getBlogMap(), // reuse the already-cached full article list rather than a 4th fetch
+    // "Did You Know?" card (27 Dec 2026). A failed fetch NEVER fails the build: the browser then loads the tips.
+    sbFetch("security_daily_tips?select=id,tip_text,category,emoji,source&is_published=eq.true&limit=30").catch(() => [] as Row[]),
   ]);
 
   const secTags = ["scam", "security", "phishing", "password", "privacy", "fraud", "cyber", "online safety"];
@@ -393,5 +395,7 @@ export async function securityPageLoader() {
     threat: threatRows[0] ?? null,
     articles: articles.slice(0, 6).map(withoutContent),
     articleCount: articles.length,
+    tips,
+    tipsDay: Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000),
   };
 }

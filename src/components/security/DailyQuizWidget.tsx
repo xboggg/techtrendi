@@ -19,7 +19,7 @@ const questionPool: QuickQuestion[] = [
     question: "You get an SMS saying your MoMo account will be blocked unless you send your PIN. What do you do?",
     options: ["Send the PIN quickly", "Ignore and delete it", "Call the number back"],
     correctIndex: 1,
-    explanation: "MTN, Vodafone, and AirtelTigo will NEVER ask for your PIN via SMS. This is always a scam. Delete it.",
+    explanation: "MTN, Telecel and AT will NEVER ask for your PIN via SMS. This is always a scam. Delete it.",
     emoji: "📱",
   },
   {
