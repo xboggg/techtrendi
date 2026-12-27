@@ -6,6 +6,7 @@ import { SEOHead } from "@/components/seo/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
 import { DailyTip } from "@/components/security/DailyTip";
 import { DailyQuizWidget } from "@/components/security/DailyQuizWidget";
+import { RedFlagStamp } from "@/components/security/RedFlagStamp";
 import { ShareWithFamily } from "@/components/security/ShareWithFamily";
 import { ScamScreenshot, alertImages } from "@/components/security/ScamScreenshot";
 import { ScamAlertShareBar } from "@/components/security/ScamAlertShare";
@@ -782,10 +783,12 @@ export default function Security() {
             <h2 className="text-3xl md:text-4xl font-bold text-foreground">Your daily safety boost</h2>
             <p className="text-muted-foreground mt-2">A new tip and a quick quiz every day.</p>
           </Reveal>
-          <div className="grid lg:grid-cols-3 gap-5 items-start">
-            <DailyTip />
-            <DailyQuizWidget />
-            <ShareWithFamily />
+          {/* Phones: tip, quiz, stamp, share. Wide screens: share sits under the tip, so the three columns match. */}
+          <div className="grid gap-5 items-start lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+            <div className="min-w-0"><DailyTip /></div>
+            <div className="min-w-0 lg:row-span-2"><DailyQuizWidget /></div>
+            <RedFlagStamp className="min-w-0 lg:row-span-2" />
+            <div className="min-w-0 lg:col-start-1 lg:row-start-2"><ShareWithFamily /></div>
           </div>
         </div>
       </section>
