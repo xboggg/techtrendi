@@ -16,7 +16,7 @@
 .ttx-machine:after{left:23%;top:58%;width:60%;height:9%;border-radius:50%;background:var(--contact);transform:rotate(4deg);filter:blur(1cqi)}
 .dark .ttx-print .ttx-action{background:#338bff;color:#0b0c0f;box-shadow:0 4px #185495,0 8px 16px #0007}
 .dark .ttx-safety{--desk:#111317;--msg:#f2f2f2;box-shadow:inset 0 0 0 1px #272c35}
-.ttx-housing{position:absolute;left:17%;top:4cqi;width:80%;aspect-ratio:1456/1080;background:url('./printer-shell.webp') center/contain no-repeat;filter:drop-shadow(1.1cqi 1.7cqi 1cqi var(--contact));animation:ttx-chug 850ms ease-out}
+.ttx-housing{position:absolute;left:17%;top:4cqi;width:80%;aspect-ratio:1456/1080;background:url('/images/home/printer-shell.webp') center/contain no-repeat;filter:drop-shadow(1.1cqi 1.7cqi 1cqi var(--contact));animation:ttx-chug 850ms ease-out}
 .ttx-plate{position:absolute;right:18.7%;top:72%;padding:1cqi .85cqi .8cqi;border-radius:.9cqi;transform:rotate(3deg);background:linear-gradient(130deg,#8091ac,#eef2ff 38%,#95a3bb 78%,#dae4f1);box-shadow:0 .28cqi .3cqi #020a37,0 0 0 .3cqi #09195a,inset 0 .2cqi #fff9;color:#192747;font:900 2.05cqi/1 monospace}
 .ttx-plate:after{content:"";display:block;margin-top:.7cqi;background:repeating-linear-gradient(90deg,#223552 0 .25cqi,transparent .25cqi .5cqi,#223552 .5cqi .95cqi,transparent .95cqi 1.3cqi);height:1.3cqi}
 .ttx-light{position:absolute;right:20%;top:61%;width:2.2cqi;height:2.2cqi;background:#56ffac;border-radius:50%;box-shadow:0 0 0 .55cqi #042058,0 0 2.4cqi #30ffba,inset .3cqi .3cqi .4cqi white;animation:ttx-led 1s}
