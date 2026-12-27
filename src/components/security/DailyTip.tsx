@@ -4,7 +4,7 @@ import { Lightbulb, RefreshCw, Share2, ChevronLeft, ChevronRight } from "lucide-
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
-interface Tip {
+export interface Tip {
   id: string;
   tip_text: string;
   category: string;
@@ -12,12 +12,30 @@ interface Tip {
   source: string | null;
 }
 
-export function DailyTip() {
-  const [tips, setTips] = useState<Tip[]>([]);
+const dayOfYear = () => Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+
+/**
+ * Tips take turns: a fixed order, starting one further along each day, so every day opens on a new tip.
+ * (The old shuffle hashed id + day, which kept the same first tip for months. 27 Dec 2026)
+ */
+const tipsForDay = (list: Tip[], day: number) => {
+  const sorted = [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const start = sorted.length ? day % sorted.length : 0;
+  return [...sorted.slice(start), ...sorted.slice(0, start)];
+};
+
+/**
+ * The tips are built into the page (securityPageLoader), so the card is there from the first moment and
+ * nothing below it jumps. `builtDay` is the day the page was built: the first render must use it, to match
+ * the HTML; today's order follows straight after. The list is then refreshed from the database, as before.
+ */
+export function DailyTip({ initialTips = [], builtDay = 0 }: { initialTips?: Tip[]; builtDay?: number }) {
+  const [tips, setTips] = useState<Tip[]>(() => tipsForDay(initialTips, builtDay));
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
 
   useEffect(() => {
+    setTips((prev) => tipsForDay(prev, dayOfYear()));
     (async () => {
       const { data } = await supabase
         .from("security_daily_tips")
@@ -25,26 +43,11 @@ export function DailyTip() {
         .eq("is_published", true)
         .limit(30);
       if (data && data.length > 0) {
-        // Shuffle and pick today's rotation based on day of year
-        const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-        const shuffled = [...data].sort((a, b) => {
-          const ha = hashString(a.id + dayOfYear);
-          const hb = hashString(b.id + dayOfYear);
-          return ha - hb;
-        });
-        setTips(shuffled);
+        setTips(tipsForDay(data, dayOfYear()));
+        setCurrentIndex((i) => (i < data.length ? i : 0));
       }
     })();
   }, []);
-
-  const hashString = (str: string) => {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
-      hash |= 0;
-    }
-    return hash;
-  };
 
   const currentTip = tips[currentIndex];
 
@@ -115,7 +118,7 @@ export function DailyTip() {
         </div>
 
         {/* Tip content with animation */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentTip.id}
             initial={{ opacity: 0, x: direction > 0 ? 30 : -30 }}
