@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
-import { Shield, ShieldAlert, ShieldCheck, AlertTriangle, Search, Upload, ImageIcon, X, Loader2 } from "lucide-react";
+import { HelpCircle, Shield, ShieldAlert, ShieldCheck, AlertTriangle, Search, Upload, ImageIcon, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VisitingGhanaLink } from "@/components/visit/VisitingGhanaLink";
 import { checkMessage, NUMBER_PATTERNS, type ScamIndicator } from "@/lib/scamPatterns";
@@ -12,10 +12,14 @@ export default function GhanaScamChecker() {
   const [checked, setChecked] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
   const [ocrImage, setOcrImage] = useState<string | null>(null);
+  // Shown when a picture gives no usable words. It must never go into the box: the checker
+  // would then "check" our own sentence and answer as if the picture were fine.
+  const [ocrProblem, setOcrProblem] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const runOCR = useCallback(async (imageFile: File | Blob) => {
     setOcrLoading(true);
+    setOcrProblem(false);
     setChecked(false);
     try {
       const { createWorker } = await import("tesseract.js");
@@ -25,10 +29,14 @@ export default function GhanaScamChecker() {
       const { data: { text } } = await worker.recognize(imageFile);
       await worker.terminate();
       const cleaned = text.replace(/\n{3,}/g, "\n\n").trim();
-      setInput(cleaned);
+      // Fewer than 3 real words means the picture was blurry or had no writing.
+      const readable = (cleaned.match(/[a-z]{3,}/gi) || []).length >= 3;
+      setInput(readable ? cleaned : "");
+      setOcrProblem(!readable);
       setMode("message");
     } catch {
-      setInput("Could not read text from image. Try pasting the message text directly.");
+      setInput("");
+      setOcrProblem(true);
     }
     setOcrLoading(false);
   }, []);
@@ -53,6 +61,7 @@ export default function GhanaScamChecker() {
 
   const clearImage = () => {
     setOcrImage(null);
+    setOcrProblem(false);
     setInput("");
     setChecked(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -78,10 +87,10 @@ export default function GhanaScamChecker() {
   }
 
   const RISK_CONFIG = {
-    high: { icon: ShieldAlert, color: "text-red-600", bg: "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800/40", label: "High Scam Risk", msg: "Multiple serious red flags detected. Do not send money, click links, or share your PIN. Report it: call or text 292 (Cyber Security Authority, free, day and night)." },
-    medium: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800/40", label: "Some Red Flags", msg: "Suspicious patterns detected. Verify the sender's identity through a separate, trusted channel before taking any action." },
-    low: { icon: AlertTriangle, color: "text-blue-600", bg: "bg-blue-50 border-blue-200", label: "Minor Indicators", msg: "A few patterns worth noting. Use your judgment and verify independently if unsure." },
-    clear: { icon: ShieldCheck, color: "text-green-600", bg: "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800/40", label: "No Obvious Red Flags", msg: "No known scam patterns detected. This does not guarantee legitimacy — always verify before acting on any unsolicited contact." },
+    high: { icon: ShieldAlert, color: "text-red-600", bg: "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800/40", label: "This looks like a scam", msg: "Do not send money, tap any link, or share your PIN or code. Report it: call or text 292 (Cyber Security Authority, free, day and night)." },
+    medium: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800/40", label: "Be careful: some warning signs", msg: "Before you do anything, check with the person or company another way, for example on a number you already know." },
+    low: { icon: AlertTriangle, color: "text-blue-600", bg: "bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800/40", label: "Check this first", msg: "We saw one small thing. Call the person or company on a number you already know before you pay or tap." },
+    clear: { icon: HelpCircle, color: "text-slate-600 dark:text-slate-200", bg: "bg-slate-100 border-slate-300 dark:bg-slate-800/40 dark:border-slate-600/50", label: "We can't tell", msg: "We didn't find the usual scam signs, but that doesn't prove it is real. Before you pay or share anything, call the person or company on a number you already know." },
   };
 
   return (
@@ -118,7 +127,7 @@ export default function GhanaScamChecker() {
           {(["message", "number"] as const).map(m => (
             <button
               key={m}
-              onClick={() => { setMode(m); setChecked(false); setInput(""); setOcrImage(null); }}
+              onClick={() => { setMode(m); setChecked(false); setInput(""); setOcrImage(null); setOcrProblem(false); }}
               className={cn(
                 "flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all",
                 mode === m ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary"
@@ -163,9 +172,15 @@ export default function GhanaScamChecker() {
                 </div>
               )}
 
+              {ocrProblem && (
+                <p role="alert" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
+                  We couldn't read the words in this picture. Try a clearer screenshot, or type the message in the box below.
+                </p>
+              )}
+
               <textarea
                 value={input}
-                onChange={e => { setInput(e.target.value); setChecked(false); }}
+                onChange={e => { setInput(e.target.value); setChecked(false); setOcrProblem(false); }}
                 onPaste={handlePaste}
                 placeholder="Paste the suspicious message here, or upload/paste a screenshot above..."
                 rows={5}
@@ -219,8 +234,8 @@ export default function GhanaScamChecker() {
                         <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full",
                           ind.risk === "high" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                           : ind.risk === "medium" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                          : "bg-blue-100 text-blue-700")}>
-                          {ind.risk.toUpperCase()} RISK
+                          : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300")}>
+                          {ind.risk === "high" ? "BIG SIGN" : ind.risk === "medium" ? "SMALL SIGN" : "NOTE"}
                         </span>
                         <span className="text-sm font-semibold text-foreground">{ind.label}</span>
                       </div>
