@@ -148,7 +148,7 @@ Every security article should link to at least 2 of these:
 - `/tools/privacy-checker` — "Check your browsing privacy"
 - `/security` — "Visit the Cyber Safety Hub"
 - `/cyber-awareness` — "Read all 50 Things Everyone Should Know"
-- `/think-before-you-click` — "Get the book"
+- `/books/think-before-you-click` — "Get the book"
 - `/scam-alerts` — "See latest scam alerts"
 - `/report-scam` — "Report a scam"
 

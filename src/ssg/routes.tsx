@@ -106,7 +106,9 @@ export const routes: RouteRecord[] = [
       { path: "green-tech", lazy: d(() => import("../pages/categories/GreenTech")) },
       { path: "creepy-tech", lazy: d(() => import("../pages/CreepyTech")) },
       { path: "cyber-awareness", lazy: d(() => import("../pages/CyberAwareness")) },
-      { path: "think-before-you-click", lazy: d(() => import("../pages/ThinkBeforeYouClick")) },
+      // think-before-you-click retired 2026-12-27: it described an older 12-chapter version of the
+      // book (dead chapter links, dead buttons). nginx 301s it to /books/think-before-you-click.
+      // ThinkBeforeYouClick.tsx kept so this can be undone.
       { path: "scam-alerts", lazy: d(() => import("../pages/ScamAlerts")) },
       { path: "report-scam", lazy: d(() => import("../pages/ReportScam")) },
       { path: "scam-stories", lazy: d(() => import("../pages/ScamStories")) },
