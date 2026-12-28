@@ -79,20 +79,22 @@ export const toolContentData: Record<string, ToolContent> = {
 
   'ecg-bill-estimator': {
     intro:
-      'Ever stood at the meter wondering how much credit to buy? This estimates your monthly ECG bill using Ghana\'s official PURC residential tariff — the real rates, not a guess. Either type in the units (kWh) from your meter, or, if you have no idea, build an estimate from the appliances in your home. It works for both prepaid top-ups and postpaid budgeting.',
+      'Ever stood at the meter wondering how much credit to buy? This tool estimates a month of electricity for a home in Ghana, using the official PURC rates. Enter your units, build an estimate from your appliances, or type how much you want to spend on prepaid and see about how many units you will get. The total includes the energy charge, the monthly service charge and the two electricity levies.',
     howTo: [
-      'Pick a mode: enter your units (kWh) directly, or estimate from your appliances',
-      'For units mode, type the kWh shown on your prepaid meter or ECG bill',
-      'For appliance mode, enter how many of each appliance you have and roughly how many hours a day each runs',
-      'Read your estimated monthly cost, broken into the energy charge and the service charge',
+      'Meter units: type how many units (kWh) you use in a month, or drag the slider',
+      'Appliances: enter how many of each you have and how many hours a day each one runs, or tap the devices in the house',
+      'Prepaid amount: type how much you want to buy, then say if you have already bought units or paid the service charge this month',
+      'Read the breakdown, compare it with your budget, and see what the same use costs in the next tariff period',
     ],
     whyNeedIt:
-      'Electricity is one of the hardest bills to predict, and ECG\'s tariff is tiered — the more you use, the higher the rate on the extra units. Seeing the estimate helps you decide how much credit to load, spot which appliance is quietly draining your wallet (looking at you, water heater), and avoid running out of power at the worst possible moment.',
+      'Electricity is one of the hardest bills to predict, and the price per unit goes up when you pass 30 units and again when you pass 300. Seeing the estimate helps you decide how much credit to load, spot which appliance is quietly draining your wallet (looking at you, water heater), and avoid running out of power at the worst possible moment.',
     faqs: [
-      { q: 'How accurate is this?', a: 'It uses PURC\'s official residential rates (energy charge + monthly service charge) and changes to the new rates by itself at midnight on 1 January 2027, when electricity goes up by 3.80%. Your actual bill also adds small statutory levies — street-lighting, national-electrification and applicable VAT/NHIL — so the real figure is a little higher.' },
-      { q: 'What is the lifeline rate?', a: 'Households using 30 units (kWh) or less in a month qualify for a much cheaper "lifeline" rate. Use even one unit above 30 and you move onto the standard residential tiers.' },
-      { q: 'Where do I find my units?', a: 'Your prepaid meter shows remaining units in kWh, and your ECG bill lists units consumed. If you are not sure, use the appliance mode to estimate.' },
-      { q: 'Why does the rate jump after 300 units?', a: 'The tariff is stepped: the first 300 kWh are charged at one rate, and every unit above 300 is charged at a higher rate. That is why heavy months cost more per unit.' },
+      { q: 'How accurate is this?', a: 'The energy rates and service charge are PURC\'s official figures for the period shown, and the tool moves to the new rates by itself at midnight on 1 January 2027. It adds the 3% public lighting levy and the 2% national electrification levy, on the energy charge only. It is still an estimate: your billing dates, any debt or credit on your account, and rounding can change what you pay.' },
+      { q: 'Do I pay VAT on electricity at home?', a: 'No. Electricity supplied to a home is exempt from VAT, NHIL and the GETFund levy, so none of them is added here. Businesses are charged differently, and this tool is for homes only.' },
+      { q: 'What is the lifeline rate?', a: 'It is a much cheaper rate, with a smaller service charge, for homes that use 30 units (kWh) or less in a month. Go above 30 and the standard rate applies from the very first unit. The tool assumes you qualify at 30 units or less; untick the box if you do not.' },
+      { q: 'Where do I find my units?', a: 'Use the units you consumed in a month, from your ECG bill or your purchase history. The number on a prepaid meter is the credit you have left, which is not the same thing. If you are not sure, use the Appliances tab.' },
+      { q: 'How many units will my prepaid money buy?', a: 'Open Prepaid amount and type what you want to spend. The tool takes off the monthly service charge (if you have not paid it this month) and any other deductions you enter, then the two levies, and turns the rest into units. It cannot see your meter or your account, so check your last receipt for debt or other deductions.' },
+      { q: 'Why does the rate jump after 300 units?', a: 'The tariff is stepped: the first 300 units are charged at one rate, and only the units above 300 are charged at a higher rate. That is why heavy months cost more per unit.' },
     ],
   },
 
