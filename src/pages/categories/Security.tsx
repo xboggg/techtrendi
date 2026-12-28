@@ -15,6 +15,8 @@ import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { checkMessage } from "@/lib/scamPatterns";
 import { getRiskScore, type StoredRiskScore } from "@/lib/riskScoreStorage";
 import { cn } from "@/lib/utils";
+import { SafetyCheckerSlot } from "@/components/safety-checker/SafetyCheckerSlot";
+import { SAFETY_CHECKER_ON } from "@/config/safetyChecker";
 import { ScamStoryDrawing, HelpStepsJourney, ScanOverlay, VerdictMark, LiveDot } from "@/components/security/SafetyAnimations";
 import {
   Shield, ShieldAlert, ShieldCheck, KeyRound, Lock, EyeOff, Globe, AlertTriangle,
@@ -580,14 +582,14 @@ export default function Security() {
           a mood-board tile picker; naturally hands off into Score/Tools. ───────── */}
       <section id="check" className="py-14 md:py-20 bg-background scroll-mt-32">
         <div className="container">
-          <div className="max-w-2xl mx-auto">
+          <div className={cn("mx-auto", SAFETY_CHECKER_ON ? "max-w-5xl" : "max-w-2xl")}>
             <Reveal className="text-center mb-8">
               <span className="text-sm font-semibold tracking-[0.15em] uppercase text-primary">Got a strange message?</span>
               <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-3 tracking-tight">Paste it here. We'll check it.</h2>
               <p className="text-lg text-muted-foreground mt-3">No sign-up. Nothing is saved.</p>
             </Reveal>
             <Reveal delay={0.1}>
-              <InlineScamCheck />
+              <SafetyCheckerSlot legacy={<InlineScamCheck />} />
             </Reveal>
             <Reveal delay={0.15} className="text-center mt-5">
               <p className="text-sm text-muted-foreground">

@@ -490,7 +490,7 @@ export function judgeLink(url: string): LinkKind {
 
 const LINK_BAIT = /\b(?:claim|won|winner|prize|reward|grants?|bonus|eligible|approved|verify|verification|update your|login|log in|id number|pin|suspend\w*|blocked?|penalt\w*|unpaid|overdue|fine|loan|earn|invest\w*|refund|recruit\w*|hiring|visa|unlock|unusual|deactivat\w*|expire[sd]?)\b/;
 
-const LINK_SIGNS: Record<Exclude<LinkKind, "known">, { label: string; strength: Strength | "note"; description: string }> = {
+export const LINK_SIGNS: Record<Exclude<LinkKind, "known">, { label: string; strength: Strength | "note"; description: string }> = {
   fake: { label: "Link made to look like a real company", strength: "strong", description: "This address copies a known name, or hides where it goes. Don't open it. Type the company's real address yourself." },
   risky: { label: "Link on a throwaway-type address", strength: "high", description: "This kind of cheap address is used a lot by scam pages. Never enter your number, PIN, code or card on it." },
   short: { label: "Shortened link: you can't see where it goes", strength: "medium", description: "Short links hide the real address. If you didn't expect it, don't open it." },
