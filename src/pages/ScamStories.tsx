@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { GHANA_REGIONS, COUNTRIES, SCAM_CATEGORIES, categoryLabel, categoryEmoji, getSubmitCooldown, recordSubmit, hasReacted, markReacted } from "@/lib/scamStories";
 import { optimizeImage } from "@/lib/image-optimize";
+import { PRIVATE_BUCKET, isPublicStoryMedia, newStoryFileName } from "@/lib/storyMedia";
 import { cn } from "@/lib/utils";
 
 function formatBytes(bytes: number): string {
@@ -72,11 +73,11 @@ function StoryCard({ story, onReact }: { story: Story; onReact: (id: string) => 
     <div style={{ transform: `rotate(${rotation}deg)` }} className="transition-transform duration-200 hover:z-10 hover:!rotate-0">
       <div className="w-3.5 h-3.5 rounded-full bg-rose-500 mx-auto -mb-1.5 relative top-1.5 shadow-md" />
       <div className="bg-white dark:bg-neutral-900 p-2.5 pb-4 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_20px_rgba(0,0,0,0.4)]">
-        {story.media_type === "photo" && story.media_url ? (
+        {story.media_type === "photo" && isPublicStoryMedia(story.media_url) ? (
           <div className="rounded-[2px] overflow-hidden mb-2.5 bg-muted">
             <img src={story.media_url} alt="" className="w-full h-36 object-cover" loading="lazy" />
           </div>
-        ) : story.media_type === "video" && story.media_url ? (
+        ) : story.media_type === "video" && isPublicStoryMedia(story.media_url) ? (
           <div className="rounded-[2px] overflow-hidden mb-2.5 bg-black">
             <video src={story.media_url} controls className="w-full h-36 object-cover" preload="none" />
           </div>
@@ -177,18 +178,13 @@ function SubmitModal({ open, onClose, onSubmitted }: { open: boolean; onClose: (
 
       if (mediaFile && mediaKind) {
         let uploadBlob: Blob = mediaFile;
-        let fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${mediaFile.name.split(".").pop()}`;
+        if (mediaKind === "photo") uploadBlob = (await optimizeImage(mediaFile)).blob;
 
-        if (mediaKind === "photo") {
-          const optimized = await optimizeImage(mediaFile);
-          uploadBlob = optimized.blob;
-          fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${optimized.fileName}`;
-        }
-
-        const { error: uploadError } = await supabase.storage.from("scam-stories").upload(fileName, uploadBlob);
+        // Private until an admin approves the story, so the row keeps the file's name, not a link.
+        const fileName = newStoryFileName(uploadBlob.type);
+        const { error: uploadError } = await supabase.storage.from(PRIVATE_BUCKET).upload(fileName, uploadBlob, { contentType: uploadBlob.type });
         if (uploadError) throw uploadError;
-        const { data } = supabase.storage.from("scam-stories").getPublicUrl(fileName);
-        media_url = data.publicUrl;
+        media_url = fileName;
         media_type = mediaKind;
       }
 

@@ -70,6 +70,7 @@ const POLITICIAN_NAMES =
 // Phones only (owner, 26 Dec 2026): short names that fit the radar's 2-line boxes without "…". The
 // full title stays on the alert's own page. An alert not listed here shows its normal title.
 const PHONE_ALERT_LABELS: Record<string, string> = {
+  "fake-opay-n15000-christmas-bonus": "Fake OPay ₦15,000 Christmas bonus",
   "fake-kfc-ghana-momo-checkout-jotform": "Fake KFC Ghana Christmas MoMo pages",
   "fake-mahama-christmas-gh500-cash-reward": "Fake politician GH₵500 Christmas cash",
   "fake-december-show-tickets-and-short-let-deposits": "Fake December tickets and short-let deposits",

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { categoryLabel } from "@/lib/scamStories";
+import { deleteStoryMedia, privateStoryLink, publishStoryMedia, storyFileName, unpublishStoryMedia } from "@/lib/storyMedia";
 import toast from "react-hot-toast";
 
 interface ScamStory {
@@ -37,6 +38,39 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
 
 const PER_PAGE = 15;
 
+/** The attached photo or video, opened from the private store with a link that lasts an hour. */
+function StoryMedia({ story }: { story: ScamStory }) {
+  const name = storyFileName(story.media_url);
+  const [link, setLink] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!name) return;
+    let current = true;
+    setLink(null);
+    setFailed(false);
+    privateStoryLink(name)
+      .then((url) => { if (current) setLink(url); })
+      .catch((err) => { console.error(err); if (current) setFailed(true); });
+    return () => { current = false; };
+  }, [name]);
+
+  if (!name) return <p className="text-sm text-muted-foreground">This link is not a file on our site, so it is not opened here.</p>;
+  if (failed) return <p className="text-sm text-destructive">Could not open the file. Refresh the page to try again.</p>;
+  if (!link) return <Loader2 className="w-5 h-5 animate-spin text-primary" />;
+  return (
+    <>
+      {story.media_type === "photo" && <img src={link} alt="" className="max-h-64 rounded-lg border border-border" />}
+      <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-medium text-primary underline">
+        Open the {story.media_type === "video" ? "video" : "photo"} in a new tab
+      </a>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {story.status === "approved" ? "Shown on the public page." : "Private. Only you can open it until you approve the story."}
+      </p>
+    </>
+  );
+}
+
 export default function AdminScamStories() {
   const [stories, setStories] = useState<ScamStory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,6 +80,7 @@ export default function AdminScamStories() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => { fetchStories(); }, []);
 
@@ -85,13 +120,38 @@ export default function AdminScamStories() {
   };
 
   const updateStatus = async (story: ScamStory, newStatus: string) => {
-    const { error } = await supabase
-      .from("security_scam_stories")
-      .update({ status: newStatus, updated_at: new Date().toISOString() })
-      .eq("id", story.id);
-
-    if (error) toast.error("Failed to update status");
-    else { toast.success(`Marked as ${newStatus}`); fetchStories(); }
+    const name = storyFileName(story.media_url);
+    if (newStatus === "approved" && story.media_url && !name) {
+      toast.error("The attached link is not a file on our site, so this story can't be approved.");
+      return;
+    }
+    setBusyId(story.id);
+    try {
+      // Approve: make the public copy first, then show the story.
+      // Undo: hide the story first, then take the public copy away.
+      const media_url = !name ? null : newStatus === "approved" ? await publishStoryMedia(name) : name;
+      const { error } = await supabase
+        .from("security_scam_stories")
+        .update({ status: newStatus, updated_at: new Date().toISOString(), ...(name ? { media_url } : {}) })
+        .eq("id", story.id);
+      if (error) {
+        if (name && newStatus === "approved") await unpublishStoryMedia(name).catch(console.error);
+        throw error;
+      }
+      toast.success(`Marked as ${newStatus}`);
+      if (name && newStatus !== "approved") {
+        await unpublishStoryMedia(name).catch((err) => {
+          console.error(err);
+          toast.error("The story is hidden, but its public file is still up. Change the status once more to try again.");
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update status");
+    } finally {
+      setBusyId(null);
+      fetchStories();
+    }
   };
 
   const saveNote = async (story: ScamStory) => {
@@ -105,10 +165,22 @@ export default function AdminScamStories() {
   };
 
   const deleteStory = async (story: ScamStory) => {
-    if (!confirm(`Delete this story from ${story.name_or_alias}?`)) return;
-    const { error } = await supabase.from("security_scam_stories").delete().eq("id", story.id);
-    if (error) toast.error("Failed to delete");
-    else { toast.success("Deleted"); fetchStories(); }
+    const name = storyFileName(story.media_url);
+    if (!confirm(`Delete this story from ${story.name_or_alias}${name ? `, and its ${story.media_type}` : ""}?`)) return;
+    setBusyId(story.id);
+    try {
+      // The file goes first: if that fails the story is still here, so you can try again.
+      if (name) await deleteStoryMedia(name);
+      const { error } = await supabase.from("security_scam_stories").delete().eq("id", story.id);
+      if (error) throw error;
+      toast.success("Deleted");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete. Please try again.");
+    } finally {
+      setBusyId(null);
+      fetchStories();
+    }
   };
 
   return (
@@ -218,11 +290,7 @@ export default function AdminScamStories() {
                       {story.media_url && (
                         <div className="mb-4">
                           <div className="text-xs text-muted-foreground mb-1">Attached {story.media_type}</div>
-                          {story.media_type === "video" ? (
-                            <video src={story.media_url} controls className="max-h-64 rounded-lg border border-border" />
-                          ) : (
-                            <img src={story.media_url} alt="" className="max-h-64 rounded-lg border border-border" />
-                          )}
+                          <StoryMedia story={story} />
                         </div>
                       )}
 
@@ -261,7 +329,7 @@ export default function AdminScamStories() {
                             variant={story.status === s ? "default" : "outline"}
                             size="sm"
                             onClick={() => updateStatus(story, s)}
-                            disabled={story.status === s}
+                            disabled={story.status === s || busyId === story.id}
                           >
                             {s.charAt(0).toUpperCase() + s.slice(1)}
                           </Button>
@@ -271,6 +339,7 @@ export default function AdminScamStories() {
                           variant="outline"
                           size="sm"
                           onClick={() => deleteStory(story)}
+                          disabled={busyId === story.id}
                           className="text-destructive border-destructive/50 hover:bg-destructive/10"
                         >
                           <Trash2 className="w-4 h-4 mr-1" /> Delete
