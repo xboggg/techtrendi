@@ -4,9 +4,12 @@ import { SEOHead } from "@/components/seo/SEOHead";
 import { HelpCircle, Shield, ShieldAlert, ShieldCheck, AlertTriangle, Search, Upload, ImageIcon, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VisitingGhanaLink } from "@/components/visit/VisitingGhanaLink";
+import { SafetyCheckerSlot } from "@/components/safety-checker/SafetyCheckerSlot";
+import { SAFETY_CHECKER_ON } from "@/config/safetyChecker";
 import { checkMessage, NUMBER_PATTERNS, type ScamIndicator } from "@/lib/scamPatterns";
 
-export default function GhanaScamChecker() {
+// The original checker. Also the fallback for the new one (see SafetyCheckerSlot).
+function ExistingChecker() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<"message" | "number">("message");
   const [checked, setChecked] = useState(false);
@@ -94,6 +97,138 @@ export default function GhanaScamChecker() {
   };
 
   return (
+    <>
+      {/* Mode toggle */}
+      <div className="flex gap-2 mb-5">
+        {(["message", "number"] as const).map(m => (
+          <button
+            key={m}
+            onClick={() => { setMode(m); setChecked(false); setInput(""); setOcrImage(null); setOcrProblem(false); }}
+            className={cn(
+              "flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all",
+              mode === m ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary"
+            )}
+          >
+            {m === "message" ? "Check a Message" : "Check a Number"}
+          </button>
+        ))}
+      </div>
+
+      {/* Input area */}
+      <div className="bg-card border border-border rounded-2xl p-5 mb-4">
+        {mode === "message" ? (
+          <>
+            {/* Screenshot upload area */}
+            <div className="flex gap-2 mb-3">
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={ocrLoading}
+                className="flex items-center gap-2 px-4 py-2 bg-muted border border-dashed border-border rounded-xl text-sm text-muted-foreground hover:border-primary hover:text-primary transition-all"
+              >
+                {ocrLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                {ocrLoading ? "Reading screenshot..." : "Upload screenshot"}
+              </button>
+              <span className="text-xs text-muted-foreground self-center">or paste image (Ctrl+V)</span>
+              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+            </div>
+
+            {/* OCR preview */}
+            {ocrImage && (
+              <div className="relative mb-3 rounded-xl overflow-hidden border border-border">
+                <img src={ocrImage} alt="Uploaded screenshot" className="w-full max-h-48 object-contain bg-muted" />
+                <button onClick={clearImage} className="absolute top-2 right-2 p-1 bg-background/80 rounded-full hover:bg-background">
+                  <X className="w-4 h-4 text-foreground" />
+                </button>
+                {ocrLoading && (
+                  <div className="absolute inset-0 bg-background/70 flex items-center justify-center gap-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                    <span className="text-sm font-medium">Extracting text from image...</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {ocrProblem && (
+              <p role="alert" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
+                We couldn't read the words in this picture. Try a clearer screenshot, or type the message in the box below.
+              </p>
+            )}
+
+            <textarea
+              value={input}
+              onChange={e => { setInput(e.target.value); setChecked(false); setOcrProblem(false); }}
+              onPaste={handlePaste}
+              placeholder="Paste the suspicious message here, or upload/paste a screenshot above..."
+              rows={5}
+              className="w-full bg-muted rounded-xl p-4 text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            />
+
+            {!ocrImage && (
+              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                <ImageIcon className="w-3.5 h-3.5" />
+                You can also paste a screenshot directly into the text area (Ctrl+V / Cmd+V)
+              </p>
+            )}
+          </>
+        ) : (
+          <input
+            type="tel"
+            value={input}
+            onChange={e => { setInput(e.target.value); setChecked(false); }}
+            placeholder="e.g. 0244123456 or +233244123456"
+            className="w-full bg-muted rounded-xl px-4 py-4 text-base border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        )}
+
+        <button
+          onClick={() => setChecked(true)}
+          disabled={!input.trim() || ocrLoading}
+          className="mt-4 w-full flex items-center justify-center gap-2 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        >
+          <Search className="w-4 h-4" />
+          Check for Scam Patterns
+        </button>
+      </div>
+
+      {/* Result */}
+      {verdict && (() => {
+        const cfg = RISK_CONFIG[verdict];
+        const Icon = cfg.icon;
+        return (
+          <div className={cn("rounded-2xl border p-5 mb-4", cfg.bg)}>
+            <div className="flex items-center gap-3 mb-3">
+              <Icon className={cn("w-6 h-6", cfg.color)} />
+              <h2 className={cn("text-lg font-bold", cfg.color)}>{cfg.label}</h2>
+            </div>
+            <p className="text-sm text-foreground mb-4">{cfg.msg}</p>
+
+            {indicators.length > 0 && (
+              <div className="space-y-3">
+                {indicators.map((ind, i) => (
+                  <div key={i} className="bg-background/60 rounded-xl p-3 border border-border/50">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full",
+                        ind.risk === "high" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                        : ind.risk === "medium" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                        : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300")}>
+                        {ind.risk === "high" ? "BIG SIGN" : ind.risk === "medium" ? "SMALL SIGN" : "NOTE"}
+                      </span>
+                      <span className="text-sm font-semibold text-foreground">{ind.label}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{ind.description}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+    </>
+  );
+}
+
+export default function GhanaScamChecker() {
+  return (
     <Layout>
       <SEOHead
         title="Ghana Scam Pattern Checker — Spot MoMo Fraud, Fake Vendors & SMS Scams"
@@ -102,7 +237,7 @@ export default function GhanaScamChecker() {
         keywords={["Ghana scam checker", "mobile money scam Ghana", "MoMo fraud detector", "fake Pizzaman scam", "SMS scam Ghana", "online shop scam Ghana"]}
       />
 
-      <div className="container max-w-2xl mx-auto px-4 py-16 md:py-20">
+      <div className={cn("container mx-auto px-4 py-16 md:py-20", SAFETY_CHECKER_ON ? "max-w-5xl" : "max-w-2xl")}>
         <div className="text-center mb-10">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-500 to-orange-600 flex items-center justify-center mx-auto mb-5">
             <Shield className="w-8 h-8 text-white" />
@@ -122,131 +257,7 @@ export default function GhanaScamChecker() {
           </p>
         </div>
 
-        {/* Mode toggle */}
-        <div className="flex gap-2 mb-5">
-          {(["message", "number"] as const).map(m => (
-            <button
-              key={m}
-              onClick={() => { setMode(m); setChecked(false); setInput(""); setOcrImage(null); setOcrProblem(false); }}
-              className={cn(
-                "flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all",
-                mode === m ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary"
-              )}
-            >
-              {m === "message" ? "Check a Message" : "Check a Number"}
-            </button>
-          ))}
-        </div>
-
-        {/* Input area */}
-        <div className="bg-card border border-border rounded-2xl p-5 mb-4">
-          {mode === "message" ? (
-            <>
-              {/* Screenshot upload area */}
-              <div className="flex gap-2 mb-3">
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={ocrLoading}
-                  className="flex items-center gap-2 px-4 py-2 bg-muted border border-dashed border-border rounded-xl text-sm text-muted-foreground hover:border-primary hover:text-primary transition-all"
-                >
-                  {ocrLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                  {ocrLoading ? "Reading screenshot..." : "Upload screenshot"}
-                </button>
-                <span className="text-xs text-muted-foreground self-center">or paste image (Ctrl+V)</span>
-                <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-              </div>
-
-              {/* OCR preview */}
-              {ocrImage && (
-                <div className="relative mb-3 rounded-xl overflow-hidden border border-border">
-                  <img src={ocrImage} alt="Uploaded screenshot" className="w-full max-h-48 object-contain bg-muted" />
-                  <button onClick={clearImage} className="absolute top-2 right-2 p-1 bg-background/80 rounded-full hover:bg-background">
-                    <X className="w-4 h-4 text-foreground" />
-                  </button>
-                  {ocrLoading && (
-                    <div className="absolute inset-0 bg-background/70 flex items-center justify-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                      <span className="text-sm font-medium">Extracting text from image...</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {ocrProblem && (
-                <p role="alert" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
-                  We couldn't read the words in this picture. Try a clearer screenshot, or type the message in the box below.
-                </p>
-              )}
-
-              <textarea
-                value={input}
-                onChange={e => { setInput(e.target.value); setChecked(false); setOcrProblem(false); }}
-                onPaste={handlePaste}
-                placeholder="Paste the suspicious message here, or upload/paste a screenshot above..."
-                rows={5}
-                className="w-full bg-muted rounded-xl p-4 text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-              />
-
-              {!ocrImage && (
-                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  You can also paste a screenshot directly into the text area (Ctrl+V / Cmd+V)
-                </p>
-              )}
-            </>
-          ) : (
-            <input
-              type="tel"
-              value={input}
-              onChange={e => { setInput(e.target.value); setChecked(false); }}
-              placeholder="e.g. 0244123456 or +233244123456"
-              className="w-full bg-muted rounded-xl px-4 py-4 text-base border border-border focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          )}
-
-          <button
-            onClick={() => setChecked(true)}
-            disabled={!input.trim() || ocrLoading}
-            className="mt-4 w-full flex items-center justify-center gap-2 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-          >
-            <Search className="w-4 h-4" />
-            Check for Scam Patterns
-          </button>
-        </div>
-
-        {/* Result */}
-        {verdict && (() => {
-          const cfg = RISK_CONFIG[verdict];
-          const Icon = cfg.icon;
-          return (
-            <div className={cn("rounded-2xl border p-5 mb-4", cfg.bg)}>
-              <div className="flex items-center gap-3 mb-3">
-                <Icon className={cn("w-6 h-6", cfg.color)} />
-                <h2 className={cn("text-lg font-bold", cfg.color)}>{cfg.label}</h2>
-              </div>
-              <p className="text-sm text-foreground mb-4">{cfg.msg}</p>
-
-              {indicators.length > 0 && (
-                <div className="space-y-3">
-                  {indicators.map((ind, i) => (
-                    <div key={i} className="bg-background/60 rounded-xl p-3 border border-border/50">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full",
-                          ind.risk === "high" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                          : ind.risk === "medium" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                          : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300")}>
-                          {ind.risk === "high" ? "BIG SIGN" : ind.risk === "medium" ? "SMALL SIGN" : "NOTE"}
-                        </span>
-                        <span className="text-sm font-semibold text-foreground">{ind.label}</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">{ind.description}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })()}
+        <SafetyCheckerSlot legacy={<ExistingChecker />} />
 
         {/* Scam types */}
         <div className="bg-card border border-border rounded-2xl p-5">
