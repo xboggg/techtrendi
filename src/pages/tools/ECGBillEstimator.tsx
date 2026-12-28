@@ -122,7 +122,8 @@ export default function ECGBillEstimator(){
       </div></div>
   }
   return <Layout>
-    <SEOHead 
+    <SEOHead
+      image="/og/tools/ecg-bill-estimator.jpg?v=20261228" // change v when the picture is redrawn: it is kept for a year
       title="ECG Bill Estimator Ghana 2027 - Electricity Cost Calculator"
       description="Estimate your ECG electricity bill in Ghana with official PURC rates, the January 2027 increase and both levies. Enter units, appliances or a prepaid amount. Free."
       canonical="/tools/ecg-bill-estimator"
