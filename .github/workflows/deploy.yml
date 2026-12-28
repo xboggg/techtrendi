@@ -76,6 +76,9 @@ jobs:
           # Keeps the AdSense backup loader in the pages. Without it the loader is
           # dropped (Lovable previews, local builds); see vite.config.ts.
           TECHTRENDI_LIVE: '1'
+          # New message checker + Link Inspector (src/config/safetyChecker.ts).
+          # Remove this line and redeploy to go back to the original checkers.
+          VITE_SAFETY_CHECKER: '1'
         run: npm run build
 
       - name: AdSense tag check

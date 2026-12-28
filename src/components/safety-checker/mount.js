@@ -21,7 +21,7 @@ function clearInput(){cancelExtras();
 }
 $('clear').onclick=clearInput
 scope.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{clearInput();msg.value=examples[b.dataset.ex];count();msg.focus()})
-$('paste').onclick=async()=>{let key=generation;try{let s=await navigator.clipboard.readText();if(key!==generation)return;if(!s||s.length>6000)throw Error();msg.value=s;count();$('notice').textContent=''}catch{$('notice').textContent='Tap inside the box and paste directly. Limit 6,000 characters.'}msg.focus()}
+$('paste').onclick=async()=>{let key=generation;try{let s=await navigator.clipboard.readText();if(key!==generation)return;if(!s||s.length>6000)throw Error();msg.value=s;count();$('notice').textContent=''}catch{$('notice').textContent='Press and hold inside the box, then choose Paste.'}msg.focus()}
 function show(id){$('switch').hidden=id==='scan';for(let k of ['result','start','scan'])$(k).hidden=k!==id;}
 $('edit').onclick=()=>{show('start');msg.focus()}
 $('again').onclick=()=>{clearInput();show('start');msg.focus()}
@@ -30,9 +30,9 @@ $('check').onclick=()=>{
  const ticket=++generation;const {s,list,level,links}=inspect(msg.value)
  const masked=$('hide').checked;cancelExtras();$('aiText').value=redact(s)
  show('scan');inspectFound(links,masked)
- $('verdict').textContent=['No clear signs','Check further','Likely scam'][level];$('verdict').classList.toggle('high',level===2)
- $('advice').textContent=['This is inconclusive. Verify the sender independently.','Pause before acting. Check through a trusted channel.','Don’t reply, pay or share codes. Contact the organisation directly.'][level]
- $('title').textContent=list.length?'What we noticed':'Limited evidence'
+ $('verdict').textContent=["We can't tell",'Check first','Likely scam'][level];$('verdict').classList.toggle('high',level===2)
+ $('advice').textContent=['We found no usual scam signs, but that does not prove it is real. Call the person or company on a number you already know.','Stop and check first. Call the person or company on a number you already know.','Don’t reply, pay or share any code. Call the company on a number you already know.'][level]
+ $('title').textContent=list.length?'What we noticed':'Nothing we recognise'
  $('shareState').textContent=''
  $('result').querySelector('details').open=false
  const evidence=$('evidence'),issues=$('issues');issues.replaceChildren()
@@ -55,7 +55,7 @@ $('check').onclick=()=>{
 }
 $('share').onclick=async()=>{
  const text='Pause before you pay. Never send your PIN or one-time code. Check a message at https://techtrendi.com/security'
- try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('shareState').textContent='General warning copied. Your message was excluded.'}}catch(e){if(e.name!=='AbortError')$('shareState').textContent=text}
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('shareState').textContent='Warning copied. Your own message is not in it.'}}catch(e){if(e.name!=='AbortError')$('shareState').textContent=text}
 }
 
 $('upload').onclick=()=>$('file').click()
@@ -66,7 +66,7 @@ async function readImage(file){
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8388608){$('notice').textContent='Use a PNG, JPG or WebP under 8 MB.';return}
  clearInput();const key=generation;busy(true)
  $('notice').textContent='Reading on this device… The first picture can take a minute on slow internet.'
- const timer=setTimeout(()=>{if(key===generation){clearInput();$('notice').textContent='Image reading timed out. Paste the text instead.'}},120000);let bitmap,source,local,qr='',txt=''
+ const timer=setTimeout(()=>{if(key===generation){clearInput();$('notice').textContent='This is taking too long. Please type or paste the message instead.'}},120000);let bitmap,source,local,qr='',txt=''
  try{
   bitmap=await createImageBitmap(file)
   if(key!==generation)return
@@ -75,7 +75,7 @@ async function readImage(file){
   let ratio=Math.min(1,2200/Math.max(bitmap.width,bitmap.height))
   c.width=Math.round(bitmap.width*ratio);c.height=Math.round(bitmap.height*ratio)
   ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bitmap,0,0,c.width,c.height)
-  $('reader').hidden=false;$('thumb').src=c.toDataURL('image/jpeg',.78);$('imginfo').textContent='Review the extracted text before checking.'
+  $('reader').hidden=false;$('thumb').src=c.toDataURL('image/jpeg',.78);$('imginfo').textContent='Read the words below and fix any mistakes first.'
   const data=ctx.getImageData(0,0,c.width,c.height)
   const {default:jsQR}=await import('jsqr');if(key!==generation)return;qr=jsQR(data.data,c.width,c.height)?.data||''
   const {createWorker}=await import('tesseract.js');if(key!==generation)return;local=await createWorker('eng',1,{workerPath:'/checker/worker.min.js',corePath:'/checker/tesseract-core-lstm.wasm.js',langPath:'/checker',workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}})
@@ -90,7 +90,7 @@ async function readImage(file){
     if((txt.match(/[a-z]{3,}/gi)||[]).length<3)txt=''
     let text=[qr?'QR code: '+qr:'',txt].filter(Boolean).join('\n')
     msg.value=text.slice(0,6000);count()
-    $('notice').textContent=text.length>6000?'Only the first 6,000 characters fit. Review before checking.':!text?'Could not read the image. Paste the text instead.':(qr?'QR code found. ':'')+(txt?'Review the extracted text for mistakes.':'No readable message text.')
+    $('notice').textContent=text.length>6000?'The message is too long, so only the first part is here.':!text?'We could not read this picture. Try a clearer one, or type the message.':(qr?'QR code found. ':'')+(txt?'Read the words and fix any mistakes, then check.':'We found no message in the picture.')
   }
  }
 }
@@ -105,26 +105,26 @@ function drawURL(value,where,hideDigits=false) {
   const wrap=document.createElement('div'),b=document.createElement('b'),l=document.createElement('small')
   wrap.className='part '+type;b.textContent=hideDigits?val.replace(/\d/g,'•'):val;l.textContent=label;wrap.append(b,l);parts.append(wrap)
  }
- part('protocol',a.protocol,'Protocol')
- part('sub',a.sub?a.sub+'.':'','Subdomain')
- part('domain',a.domain,'Actual host or domain')
- part('path',a.port?':'+a.port:'','Port')
- part('path',a.path,'Path')
+ part('protocol',a.protocol,'Start')
+ part('sub',a.sub?a.sub+'.':'','Can be any name')
+ part('domain',a.domain,'Real website name')
+ part('path',a.port?':'+a.port:'','Extra number')
+ part('path',a.path,'Page')
  const note=document.createElement('div');note.className='hostNote'
  note.textContent=a.reason;article.append(note);where.append(article);article.linkResult=a;return true
 }
 function assessment(el,note,words,caption){
  const a=el.linkResult, practice=a.host==='momo.reward.example'
- const title=practice?'Fake MoMo link':a.report?'Reviewed alert match':a.level==='high'?'Suspicious address':a.level==='medium'?'Check with caution':a.known?'Known address, page not checked':'Unverified link'
+ const title=practice?'Fake MoMo link':a.report?'In our scam alerts':a.level==='high'?'Looks like a scam link':a.level==='medium'?'Be careful with this link':a.known?'Address we know, page not checked':'We don’t know this website'
  const panel=document.createElement('div');panel.className='assessment'+(a.level==='high'?' danger':'')
- const label=document.createElement('div');label.className='kicker';label.textContent=practice?'PRACTICE EXAMPLE':'LINK ASSESSMENT'
+ const label=document.createElement('div');label.className='kicker';label.textContent=practice?'PRACTICE EXAMPLE':'WHAT WE THINK'
  const heading=document.createElement('strong');heading.textContent=title
  const p=document.createElement('p');p.textContent=a.warnings.join(' ')||a.reason
  panel.append(label,heading,p)
  if(a.report){const link=document.createElement('a');link.href=a.report;link.textContent='Read alert';link.rel='noreferrer';panel.append(link)}
  el.prepend(panel)
- words.textContent=practice?'Never send your MoMo PIN or one-time code.':'Verify the address independently before entering personal details.'
- caption.textContent='Local address check only. Redirects and live reputation unverified. Query parameters and fragments omitted.'
+ words.textContent=practice?'Never send your MoMo PIN or one-time code.':'Never type a PIN, code or card number on a page you are not sure about.'
+ caption.textContent='We only read the address. We did not open the link, so it may still lead somewhere else.'
  if(el.closest('#breakdown'))$('linkInfo').textContent=title+'. '+a.reason
 }
 function linkMode(on){
@@ -138,21 +138,21 @@ let checksRun=0
 const linkButton=$('addressForm').querySelector('button')
 linkButton.type='submit'
 $('addressForm').noValidate=true
-$('address').oninput=()=>{$('breakdown').replaceChildren();$('linkInfo').textContent='';linkButton.textContent='Inspect link'}
+$('address').oninput=()=>{$('breakdown').replaceChildren();$('linkInfo').textContent='';linkButton.textContent='Check link'}
 $('addressForm').onsubmit=e=>{
  e.preventDefault()
  $('address').oninput()
  const address=$('address').value.trim()
  if(!drawURL(address,$('breakdown'))){
-   $('linkInfo').textContent='Enter one web address first, or select the MoMo example below the box.'
+   $('linkInfo').textContent='Paste one link in the box first, or try the MoMo example.'
    $('address').focus()
    return
  }
  const box=$('breakdown')
  const domain=box.querySelector('.domain b').textContent
  const sample=domain==='reward.example'&&box.querySelector('.sub b')?.textContent==='momo.'
- $('linkInfo').textContent='✓ Address inspected · Check '+(++checksRun)
- linkButton.textContent='Inspect again'
+ $('linkInfo').textContent='✓ Link checked · Check '+(++checksRun)
+ linkButton.textContent='Check again'
  const headline=document.createElement('h3')
  headline.textContent=sample?'MoMo example · Misleading name':'Website address breakdown'
  box.prepend(headline)
@@ -168,14 +168,14 @@ $('addressForm').onsubmit=e=>{
 $('trylink').onclick=()=>{
  $('address').value='https://momo.reward.example/claim'
  $('address').oninput()
- $('linkInfo').textContent='Example loaded. Select Inspect link to see which part is the domain.'
+ $('linkInfo').textContent='Example ready. Tap Check link to see who really owns it.'
  linkButton.focus({preventScroll:true})
 }
 function inspectFound(links,masked){
  const box=$('linkList');box.replaceChildren()
  for(const x of links)drawURL(x,box,masked)
  $('found').hidden=$('goLink').hidden=!box.children.length
- $('goLink').textContent='View link breakdown ↓'
+ $('goLink').textContent='See where the link goes ↓'
 }
 $('goLink').onclick=()=>$('found').scrollIntoView({block:'start'})
 const icon='<svg viewBox="0 0 48 54" aria-hidden="true"><path fill="#ffbf05" stroke="#ffec95" stroke-width="2" d="M24 2L45 10Q44 43 24 52Q4 43 3 10Z"/><path stroke="#382000" stroke-width="5" stroke-linecap="round" d="M24 15v13M24 36v.1"/></svg>'
@@ -183,7 +183,7 @@ const clip=document.createElement('button')
 clip.type='button';clip.className='clip';clip.setAttribute('aria-label','Paste link')
 clip.innerHTML='<svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4H3V24H21V4H17"/><rect x="7" y="1" width="10" height="6" rx="2"/></svg>'
 $('addressForm').prepend(clip)
-clip.onclick=async()=>{try{const val=await navigator.clipboard.readText();if(!val||val.length>2048)throw Error();$('address').value=val;$('address').oninput()}catch{$('linkInfo').classList.remove('done');$('linkInfo').textContent='Paste directly into the address box.'}$('address').focus()}
+clip.onclick=async()=>{try{const val=await navigator.clipboard.readText();if(!val||val.length>2048)throw Error();$('address').value=val;$('address').oninput()}catch{$('linkInfo').classList.remove('done');$('linkInfo').textContent='Press and hold inside the box, then choose Paste.'}$('address').focus()}
 function fitParts(el){
  if(!el.clientWidth)return
  el.classList.remove('compact')
@@ -209,7 +209,7 @@ function decorate(container){
  if(reset){reset.className='reset';reset.textContent='Check another';note.append(reset)}
  el.querySelectorAll('.part').forEach((p,i)=>p.style.setProperty('--delay',(0.1+i*.16)+'s'))
  el.append(caption)
- const replay=document.createElement('button');replay.className='replay';replay.textContent='↻  Replay breakdown';replay.onclick=()=>playLink(el);el.append(replay)
+ const replay=document.createElement('button');replay.className='replay';replay.textContent='↻  Show it again';replay.onclick=()=>playLink(el);el.append(replay)
  playLink(el)
  }
 }
@@ -241,8 +241,8 @@ function imprint(){
  const key=list.find(x=>x.w>=4)||list.find(x=>x.w>0)
  sheet.className=level===2?'risk':''
  void sheet.offsetWidth;sheet.classList.add('impact')
- labelInk(['INCONCLUSIVE','CHECK FURTHER','LIKELY SCAM'][level])
- $('why').textContent=key?.name==='Asks for your PIN'&&/momo pin/i.test(msg.value)?'Requests your MoMo PIN':key?.name||(level?list[0]?.name:'')||'Too little evidence to decide'
+ labelInk(["CAN'T TELL",'CHECK FIRST','LIKELY SCAM'][level])
+ $('why').textContent=key?.name==='Asks for your PIN'&&/momo pin/i.test(msg.value)?'Requests your MoMo PIN':key?.name||(level?list[0]?.name:'')||'We found no usual scam signs'
  $('reasonTag').textContent='Reason'
  $('deskRadar').hidden=true
  lastText=msg.value
@@ -308,7 +308,7 @@ $('voiceFile').onchange=e=>media('transcribe',e.target.files[0])
 $('reverseFile').onchange=e=>media('reverse',e.target.files[0])
 $('aiProvider').textContent=options.provider||''
 $('address').addEventListener('keydown',e=>{if(e.key==='Escape'){$('address').value='';$('address').oninput()}})
-$('phoneMode').onclick=()=>{clearInput();linkMode(false);msg.placeholder='Enter the phone number with country code';msg.focus()}
+$('phoneMode').onclick=()=>{clearInput();linkMode(false);msg.placeholder='Type the phone number, for example 0244123456';msg.focus()}
 $('textTab').addEventListener('click',()=>{msg.placeholder='Paste or type your message here…'})
 
 msg.onfocus=()=>{if(demo)msg.select()};
