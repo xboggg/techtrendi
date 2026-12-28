@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { startTicker } from "@/lib/steadyTicker";
+import chime from "@/assets/timer-chime.mp3";
 
 type TimerMode = "work" | "shortBreak" | "longBreak";
 
@@ -40,7 +42,7 @@ export default function PomodoroTimer() {
   const [newTask, setNewTask] = useState("");
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const endsAtRef = useRef(0); // the clock time when this session ends
 
   const getDuration = (timerMode: TimerMode) => {
     switch (timerMode) {
@@ -52,20 +54,20 @@ export default function PomodoroTimer() {
 
   useEffect(() => {
     setTimeLeft(getDuration(mode));
+    endsAtRef.current = Date.now() + getDuration(mode) * 1000;
   }, [workDuration, shortBreakDuration, longBreakDuration, mode]);
 
+  // Time left is worked out from the clock, so it stays right even when the browser slows this tab down.
   useEffect(() => {
-    if (isRunning && timeLeft > 0) {
-      intervalRef.current = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0) {
-      handleTimerComplete();
-    }
+    if (!isRunning) return;
+    endsAtRef.current = Date.now() + timeLeft * 1000;
+    return startTicker(() => {
+      setTimeLeft(Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000)));
+    });
+  }, [isRunning]);
 
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
+  useEffect(() => {
+    if (isRunning && timeLeft === 0) handleTimerComplete();
   }, [isRunning, timeLeft]);
 
   const handleTimerComplete = () => {
@@ -98,13 +100,42 @@ export default function PomodoroTimer() {
   };
 
   const playSound = () => {
-    if (soundEnabled && audioRef.current) {
-      audioRef.current.play().catch(() => {});
-    }
+    const audio = audioRef.current;
+    if (!soundEnabled || !audio) return;
+    audio.muted = false;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  };
+
+  // Phones only let a page make sound later if it was started by a tap. So the Start tap plays
+  // the chime silently once, which also downloads it.
+  const prepareSound = () => {
+    const audio = audioRef.current;
+    if (!audio || !audio.paused) return;
+    audio.muted = true;
+    audio.play().then(() => {
+      if (!audio.muted) return; // the real chime has started since
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+    }).catch(() => {});
   };
 
   const toggleTimer = () => {
+    if (!isRunning) prepareSound();
     setIsRunning(!isRunning);
+  };
+
+  // Switching the sound on plays the chime, so people know what to listen for.
+  const toggleSound = () => {
+    const audio = audioRef.current;
+    if (audio && soundEnabled) audio.pause();
+    if (audio && !soundEnabled) {
+      audio.muted = false;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+    setSoundEnabled(!soundEnabled);
   };
 
   const resetTimer = () => {
@@ -165,7 +196,7 @@ export default function PomodoroTimer() {
       />
 
       {/* Hidden audio element */}
-      <audio ref={audioRef} src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleT8IC4PO5NyESQAAP5vi6rFjDwAAe9/23a5sGQAAYuPozaBULgAAQ+n36Z1ACwAANPH84pYrAAAbAAD/" />
+      <audio ref={audioRef} src={chime} preload="none" />
 
       <div className="container py-12 md:py-20 max-w-4xl">
         {/* Header */}
@@ -283,7 +314,8 @@ export default function PomodoroTimer() {
                   <Button
                     size="lg"
                     variant="outline"
-                    onClick={() => setSoundEnabled(!soundEnabled)}
+                    onClick={toggleSound}
+                    aria-label={soundEnabled ? "Turn the chime off" : "Turn the chime on"}
                     className="h-14"
                   >
                     {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
