@@ -11,7 +11,7 @@ import { PERSONAS, START_ON, STORAGE_KEY, TOOLS, type Badge, type ToolPick } fro
 import { matchTools, pageOf, savedChoices, type Match } from "./model";
 import { isDark, lessMotion, turnPage, type Motion } from "./motion";
 import { LightBox, LightTool } from "./light/LightToolbox";
-import { hoverTurn, playLight } from "./light/motion";
+import { boxLoading, hoverTurn, playLight } from "./light/motion";
 import css from "./tools-machine.css?inline";
 import lightCss from "./light/light-toolbox.css?inline";
 
@@ -226,11 +226,17 @@ export default function ToolsMachine() {
       // The toolbox waits until about half of it shows, so the opening is not missed.
       if (!isDark() && !e.some((x) => x.intersectionRatio >= 0.45)) return;
       inView.disconnect();
-      arrived.current = true;
-      if (!isDark()) lightOpened.current = true;
-      setSeen(true);
-      motion.current?.animations.forEach((a) => { if (a.playState === "paused") a.play(); });
-      motion.current?.start?.();
+      const open = () => {
+        if (!root.current) return; // left the page meanwhile
+        arrived.current = true;
+        if (!isDark()) lightOpened.current = true;
+        setSeen(true);
+        motion.current?.animations.forEach((a) => { if (a.playState === "paused") a.play(); });
+        motion.current?.start?.();
+      };
+      const loading = isDark() ? null : boxLoading(el);
+      if (loading) loading.then(open);
+      else open();
     }, { threshold: [0.2, 0.45] });
     // Nothing in the toolbox keeps moving once it is off the screen.
     const away = new IntersectionObserver((e) => {

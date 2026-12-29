@@ -35,6 +35,7 @@ html:not(.dark) .ttm :is(.tm-filters button,.tm-navigator button,.tm-links butto
 /* The box. Everything inside is measured against its width (cqw). */
 html:not(.dark) .ttm .tm-opening{position:relative;width:100%;aspect-ratio:1.22;perspective:none;container-type:inline-size;isolation:isolate}
 html:not(.dark) .ttm .tl-box{position:absolute;inset:0;pointer-events:none}
+html:not(.dark) .ttm[data-tl-wait] .tl-box{opacity:0}
 html:not(.dark) .ttm .tl-box>div{position:absolute}
 html:not(.dark) .ttm .tl-box img{display:block;width:100%;height:100%;max-width:none}
 html:not(.dark) .ttm .tl-floor{left:3%;bottom:1%;width:94%;height:31%;border-radius:20%;background:#31150dc9;box-shadow:0 .8cqw 1cqw #280905ae,1.4cqw 2cqw 2cqw #36180680,3cqw 3cqw 5cqw #642e1750;transform-origin:bottom}

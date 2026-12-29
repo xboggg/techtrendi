@@ -64,6 +64,17 @@ function spin(art: HTMLElement, progress: () => number | null): () => void {
   return stop;
 }
 
+/** The box stays hidden until its own pictures are here (4 seconds at most). Null when they already are. */
+export function boxLoading(root: HTMLElement): Promise<void> | null {
+  const parts = [...root.querySelectorAll<HTMLImageElement>(".tl-tray img, .tl-lid img")];
+  if (parts.every((img) => img.complete)) return null;
+  root.dataset.tlWait = "";
+  return Promise.race([
+    Promise.allSettled(parts.map((img) => img.decode())),
+    new Promise((done) => { setTimeout(done, 4000); }),
+  ]).then(() => { delete root.dataset.tlWait; });
+}
+
 /** A mouse resting on a tool turns it once. */
 export function hoverTurn(tile: HTMLElement): (() => void) | null {
   const art = tile.querySelector<HTMLElement>(".tl-turns");
