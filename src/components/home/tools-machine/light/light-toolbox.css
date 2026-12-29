@@ -1,0 +1,144 @@
+/* Free tools, LIGHT mode only: the red hinged toolbox (owner's design, 29 Dec 2026).
+   The first rule keeps every part of it out of dark mode; every other rule starts with "html:not(.dark) .ttm". */
+.dark .ttm :is(.tl-box,.tl-art,.tl-shadow,.tl-plate,.tl-name,.tl-replay){display:none}
+
+/* The worktop. The pencil, tape and screwdriver are part of one photograph, so it is laid once at its natural
+   shape from the top and once from the bottom, over a plain stretch of the same table. */
+html:not(.dark) .ttm{--tm-ink:#121114;--tm-muted:#494348;--tm-key:#c90b0c;--tm-focus:#1364dc;--tl:clamp(14px,3.9vw,19px);position:relative;isolation:isolate;overflow:hidden;padding:16px 3.5% 20px;background:#f6e6d2 url(/home-tools/light-toolbox/desk.webp) center/auto 100%;font-weight:700}
+html:not(.dark) .ttm:before,html:not(.dark) .ttm:after{content:'';position:absolute;z-index:-1;inset:0;background:url(/home-tools/light-toolbox/desk.webp) center top/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 9vw,transparent 18vw);mask-image:linear-gradient(#000 9vw,transparent 18vw);pointer-events:none}
+html:not(.dark) .ttm:after{background-position:center bottom;-webkit-mask-image:linear-gradient(to top,#000 15vw,transparent 24vw);mask-image:linear-gradient(to top,#000 15vw,transparent 24vw)}
+
+/* Layout: one column on phones; words and buttons on the left, the box on the right, on computers. */
+html:not(.dark) .ttm .tm-in{display:flex;flex-direction:column;max-width:560px;font-size:var(--tl)}
+html:not(.dark) .ttm :is(.tm-machine,.tm-cabinet){display:contents;zoom:1}
+html:not(.dark) .ttm .tm-controls{padding:0;order:1}
+html:not(.dark) .ttm .tm-opening{order:2;margin-top:10px}
+html:not(.dark) .ttm .tm-keyline{order:3}
+html:not(.dark) .ttm .tm-count{order:4}
+html:not(.dark) .ttm .tm-navigator{order:5}
+html:not(.dark) .ttm .tm-links{order:6}
+html:not(.dark) .ttm .tl-replay{order:7}
+
+html:not(.dark) .ttm .tl-free,html:not(.dark) .ttm .tl-name>i{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+html:not(.dark) .ttm h2{font-size:min(8vw,48px);font-weight:900;line-height:1;letter-spacing:-.06em}
+html:not(.dark) .ttm h2 em{display:block;font-style:normal;font-size:1.29em;color:#c90b0c}
+html:not(.dark) .ttm .tm-controls p{margin:6px 0 10px;font-size:var(--tl)}
+
+/* Buttons */
+html:not(.dark) .ttm .tm-filters{grid-template-columns:1fr 1fr;gap:6px}
+html:not(.dark) .ttm :is(.tm-filters button,.tm-navigator button,.tm-links button,.tm-links a){min-height:44px;color:var(--tm-ink);background:linear-gradient(#fff,#f9f6f6);border:1px solid #fff9;border-radius:10px;box-shadow:0 2px 2px #36120930,0 5px 12px #36120915;font-weight:800;letter-spacing:-.03em;text-decoration:none;transform:none;filter:none;transition:transform .17s,box-shadow .17s}
+html:not(.dark) .ttm .tm-filters button{justify-content:flex-start;gap:7%;padding:0 6%;font-size:var(--tl)}
+html:not(.dark) .ttm .tm-filters button:before{content:'';box-sizing:border-box;width:1.2em;height:1.2em;line-height:1.1;border:1px solid #8d888c;border-radius:25%;background:none;color:#fff}
+html:not(.dark) .ttm .tm-filters button[aria-pressed=true]:before{content:'✓';background:linear-gradient(#f12416,#be0004);border-color:#ce0e0c;color:#fff}
+html:not(.dark) .ttm :is(.tm-filters button,.tm-navigator button,.tm-links button,.tm-links a):active{transform:translateY(2px) scale(.98)}
+
+/* The box. Everything inside is measured against its width (cqw). */
+html:not(.dark) .ttm .tm-opening{position:relative;width:100%;aspect-ratio:1.22;perspective:none;container-type:inline-size;isolation:isolate}
+html:not(.dark) .ttm .tl-box{position:absolute;inset:0;pointer-events:none}
+html:not(.dark) .ttm[data-tl-wait] .tl-box{opacity:0}
+html:not(.dark) .ttm .tl-box>div{position:absolute}
+html:not(.dark) .ttm .tl-box img{display:block;width:100%;height:100%;max-width:none}
+html:not(.dark) .ttm .tl-floor{left:3%;bottom:1%;width:94%;height:31%;border-radius:20%;background:#31150dc9;box-shadow:0 .8cqw 1cqw #280905ae,1.4cqw 2cqw 2cqw #36180680,3cqw 3cqw 5cqw #642e1750;transform-origin:bottom}
+html:not(.dark) .ttm .tl-tray{left:0;bottom:0;width:100%;height:49%}
+html:not(.dark) .ttm .tl-wall{left:1.1%;top:70.8%;width:97.8%;height:17%;border-radius:1cqw 1cqw .4cqw .4cqw;transform-origin:bottom;transform:scaleY(0);background:linear-gradient(90deg,#860003,#ff3a34 1%,#ab0102 2.2%,#d70000 5%,#ec0606 25%,#b50000 81%,#930000 96%,#ff3c32 99%,#9a0100),#ce0000;box-shadow:inset 0 .55cqw .7cqw #3a0000b0,inset 0 -.45cqw .6cqw #6600008c;box-sizing:border-box;border-top:.36cqw solid #470000;border-bottom:.29cqw solid #6b0000}
+html:not(.dark) .ttm .tl-wall:after{content:'';position:absolute;inset:0;box-sizing:border-box;background:linear-gradient(172deg,#ffdbcd36,transparent 42%,#55000026);border-bottom:.16cqw solid #ff7463}
+html:not(.dark) .ttm .tl-lid{left:0;bottom:47%;width:100%;height:53%;transform-origin:50% 98%;z-index:2}
+html:not(.dark) .ttm .tl-gleam{position:absolute;inset:38% 12% 40%;overflow:hidden;border-radius:12%}
+html:not(.dark) .ttm .tl-gleam i{position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff5,transparent 60%);transform:translateX(-110%)}
+/* A clasp: the bracket is fixed to the lid, the lever swings from its own hinge. */
+html:not(.dark) .ttm .tl-lock{position:absolute;left:11%;top:51%;width:6.9%;height:23%;perspective:10cqw;filter:drop-shadow(.18cqw .4cqw .33cqw #160400b0)}
+html:not(.dark) .ttm .tl-lock.tl-right{left:auto;right:11%}
+html:not(.dark) .ttm .tl-lock:before,html:not(.dark) .ttm .tl-lock i{content:'';position:absolute;inset:0;background:url(/home-tools/light-toolbox/lock.webp) center/100% 100% no-repeat;clip-path:inset(0 0 58% 0)}
+html:not(.dark) .ttm .tl-lock i{clip-path:inset(38% 0 0 0);transform-origin:50% 39%;transform:rotateX(-18deg)}
+
+/* The four slots. The page keeps the dark machine's two shelves; here they are simply passed through. */
+html:not(.dark) .ttm .tm-drawer{position:absolute;inset:0;z-index:4}
+html:not(.dark) .ttm .tm-handle{display:none}
+html:not(.dark) .ttm .tm-gallery{position:absolute;inset:0}
+html:not(.dark) .ttm .tm-batch{position:absolute;inset:auto 0 0;height:49%;display:grid;grid-template-columns:repeat(4,23%);gap:0;justify-content:center;perspective:none}
+html:not(.dark) .ttm .tm-shelf{display:contents}
+html:not(.dark) .ttm .tm-tile{display:block;position:relative;top:-1%;align-self:start;height:72%;min-height:44px;padding:0;border-radius:1cqw;transform:none;filter:none;transition:none}
+html:not(.dark) .ttm .tm-tile .tm-plate{display:none}
+html:not(.dark) .ttm .tm-shelf:nth-child(1)>:nth-child(1){--skew:-6deg;--turn:16%;--art:24%;--shade:29%}
+html:not(.dark) .ttm .tm-shelf:nth-child(1)>:nth-child(2){--skew:-2deg;--turn:4%;--art:14%;--shade:18%}
+html:not(.dark) .ttm .tm-shelf:nth-child(2)>:nth-child(1){--skew:2deg;--turn:-5%;--art:3%;--shade:8%}
+html:not(.dark) .ttm .tm-shelf:nth-child(2)>:nth-child(2){--skew:6deg;--turn:-16%;--art:-7%;--shade:-3%}
+html:not(.dark) .ttm :is(.tl-art,.tl-shadow){pointer-events:none}
+html:not(.dark) .ttm .tl-shadow{position:absolute;left:var(--shade);bottom:26%;width:74%;height:13%;background:radial-gradient(ellipse,#000e 0%,#0008 34%,transparent 70%)}
+html:not(.dark) .ttm .tl-art{position:absolute;left:var(--art);bottom:33%;width:83%;height:72%;transition:translate .34s cubic-bezier(.22,.85,.29,1.22),scale .34s}
+html:not(.dark) .ttm .tl-art img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;filter:none;transform:none;transition:none}
+html:not(.dark) .ttm .tl-art svg{position:absolute;inset:0;width:62%;height:62%;color:#fff}
+html:not(.dark) .ttm .tl-art.tl-turns{left:var(--turn);bottom:28%;width:101%;height:auto;aspect-ratio:1;filter:drop-shadow(.12cqw .5cqw .4cqw #000b)}
+html:not(.dark) .ttm .tl-turns img{position:absolute;left:50%;top:50%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+html:not(.dark) .ttm .tl-turns canvas{position:absolute;inset:0;width:100%;height:100%}
+html:not(.dark) .ttm .tl-turns[data-turning] img{visibility:hidden}
+html:not(.dark) .ttm .tm-tile:active .tl-art{translate:0 -8%}
+html:not(.dark) .ttm .tm-tile:focus-visible .tl-art{translate:0 -12%}
+@media(hover:hover){
+ html:not(.dark) .ttm .tm-tile:hover .tl-art{translate:0 -15%;scale:1.05}
+ html:not(.dark) .ttm .tm-tile:hover .tl-turns{translate:0 -18%;scale:1}
+ html:not(.dark) .ttm :is(.tm-filters button,.tm-navigator button:enabled,.tm-links button:enabled,.tm-links a):hover{transform:translateY(-2px);filter:none}
+}
+/* Riveted name plates, lying flat on the foam. Short names while the box is narrow, so the words stay readable. */
+html:not(.dark) .ttm .tl-plate{position:absolute;left:3%;top:67.5%;width:94%;height:36%;box-sizing:border-box;display:grid;place-items:center;padding-inline:6%;border:1px solid #ffedda;border-radius:1.1cqw;color:#121114;text-align:center;transform:perspective(41cqw) rotateX(34deg) skewX(var(--skew));background:linear-gradient(117deg,#eab993 0%,#ffe9d2 20%,#fff4e7 47%,#f5cda5 95%);box-shadow:inset 0 .12cqw #fff8,inset 0 -.09cqw #b36d45,0 .22cqw #915831,0 .49cqw .43cqw #080400db}
+html:not(.dark) .ttm .tl-plate:before,html:not(.dark) .ttm .tl-plate:after{content:'';position:absolute;top:45%;left:3%;width:5.1%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 22%,#fff 4%,#ededf0 15%,#626269 39%,#252424 53%,#b2acac 69%,#fff 77%,#373230 84%);box-shadow:0 .11cqw .17cqw #472911,.04cqw -.06cqw .08cqw #fff}
+html:not(.dark) .ttm .tl-plate:after{left:auto;right:3%}
+html:not(.dark) .ttm .tl-plate b{font-weight:800;line-height:1.02;letter-spacing:-.035em;text-shadow:0 1px #fff9}
+html:not(.dark) .ttm .tl-short{font-size:11.5px;font-size:clamp(10.5px,3.25cqw,16px);white-space:pre-line;transform:scaleY(1.12)}
+html:not(.dark) .ttm .tl-full{display:none}
+html:not(.dark) .ttm .tl-ghana{padding-left:23%}
+html:not(.dark) .ttm .tl-ghana i{position:absolute;left:11.5%;top:50%;width:13%;aspect-ratio:1.5;translate:0 -50%;display:grid;place-items:center;background:linear-gradient(#c80000 33%,#ffcf0c 33% 66%,#00853c 66%);font:normal 1.05cqw/1 Arial,sans-serif;color:#111}
+@container (min-width:500px){
+ html:not(.dark) .ttm .tl-plate{left:5%;top:68%;width:90%;height:30%;padding-inline:9.5%}
+ html:not(.dark) .ttm .tl-short{display:none}
+ html:not(.dark) .ttm .tl-full{display:block;font-size:2.3cqw;letter-spacing:-.045em;text-wrap:balance}
+ html:not(.dark) .ttm .tl-ghana{padding-left:25%}
+}
+/* Where a tool works: a small mark on its plate, explained under the box. Ghana's flag is on the plate itself. */
+html:not(.dark) .ttm .tm-tile .tm-dot{display:grid;position:absolute;z-index:1;top:65%;right:1%;width:12px;height:12px;font-size:8px;box-shadow:0 0 0 1.5px #fff,0 1px 3px #0008}
+html:not(.dark) .ttm .tm-tile .tm-dot.tm-gh{display:none}
+html:not(.dark) .ttm .tm-keyline{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.8vw,12px);min-height:20px;margin-top:8px}
+html:not(.dark) .ttm .tm-keyline .tm-where{font-size:clamp(11px,3.2vw,12.5px);letter-spacing:-.01em;font-weight:700}
+
+/* Count, arrows and links */
+html:not(.dark) .ttm .tm-count{margin-top:4px;font-size:calc(var(--tl)*1.32);font-weight:900;letter-spacing:-.05em}
+html:not(.dark) .ttm .tm-count strong{font-size:1.5em;margin-right:.1em;color:#cf0909;vertical-align:-.06em}
+html:not(.dark) .ttm .tm-navigator{width:90%;max-width:none;margin:4px auto 10px;justify-content:space-between;font-size:calc(var(--tl)*1.22)}
+html:not(.dark) .ttm .tm-navigator>div{flex:none;width:56%;max-width:none}
+html:not(.dark) .ttm .tm-range{white-space:nowrap;letter-spacing:-.02em}
+html:not(.dark) .ttm .tm-navigator button{width:19%;height:auto}
+html:not(.dark) .ttm .tm-navigator button:after{content:'→';width:auto;height:auto;background:none;filter:none;font:700 28px/1 Arial,sans-serif}
+html:not(.dark) .ttm .tm-navigator .tm-prev:after{content:'←';transform:none}
+html:not(.dark) .ttm .tm-bar{margin:7px 8% 0;background:#29243829;overflow:hidden}
+html:not(.dark) .ttm .tm-bar i{background:#dc0005;transition:transform .32s}
+html:not(.dark) .ttm .tm-links{width:72%;margin:0 auto;flex-direction:column;align-items:stretch;gap:7px}
+html:not(.dark) .ttm .tm-links:before{display:none}
+html:not(.dark) .ttm .tm-links :is(button,a){font-size:var(--tl);border-color:#aba3a5}
+html:not(.dark) .ttm .tm-links :is(button,a):after{content:'›';margin-left:.35em}
+html:not(.dark) .ttm .tm-links .tm-matches{order:0;color:#fff;background:linear-gradient(#ed1511,#b50000);border-color:#ca0d0d}
+html:not(.dark) .ttm .tl-replay{align-self:center;padding:0 14px;font-size:14px;color:#554847}
+html:not(.dark) .ttm .tl-replay:before{content:'↻';margin-right:.7em}
+html:not(.dark) .ttm .tm-reset{z-index:5;top:40%;width:max-content;max-width:92%;font-size:var(--tl);border-radius:10px;background:#fff}
+
+@media(min-width:900px){
+ html:not(.dark) .ttm{--tl:clamp(14px,1.18vw,18px);padding:22px 4% 20px;background-size:cover}
+ html:not(.dark) .ttm:before{-webkit-mask-image:linear-gradient(#000 40%,transparent 62%);mask-image:linear-gradient(#000 40%,transparent 62%)}
+ html:not(.dark) .ttm:after{-webkit-mask-image:linear-gradient(to top,#000 38%,transparent 60%);mask-image:linear-gradient(to top,#000 38%,transparent 60%)}
+ html:not(.dark) .ttm .tm-in{display:grid;max-width:1080px;width:84%;grid-template-columns:37% 59%;column-gap:4%;grid-template-rows:1fr repeat(5,auto) 1fr auto}
+ html:not(.dark) .ttm .tm-in>*,html:not(.dark) .ttm .tm-machine>*,html:not(.dark) .ttm .tm-cabinet>*{grid-column:1}
+ html:not(.dark) .ttm .tm-controls{grid-row:2}
+ html:not(.dark) .ttm .tm-count{grid-row:3;margin-top:12px}
+ html:not(.dark) .ttm .tm-navigator{grid-row:4;width:100%;margin:4px 0 10px}
+ html:not(.dark) .ttm .tm-links{grid-row:5;width:100%;margin:0}
+ html:not(.dark) .ttm .tl-replay{grid-row:6;justify-self:center;margin-top:4px}
+ html:not(.dark) .ttm .tm-opening{grid-area:1/2/8/3;align-self:center;margin:0}
+ html:not(.dark) .ttm .tm-keyline{grid-area:8/2;margin-top:6px}
+ html:not(.dark) .ttm h2{font-size:calc(var(--tl)*2.56)}
+ html:not(.dark) .ttm .tm-controls p{margin:8px 0 14px}
+ html:not(.dark) .ttm .tm-filters{gap:8px;margin:0}
+ html:not(.dark) .ttm .tm-machine .tm-where{font-size:13px}
+ html:not(.dark) .ttm .tm-machine .tm-where i{width:14px;height:14px;font-size:9px}
+ html:not(.dark) .ttm .tm-machine .tm-where i.tm-gh{width:16px;height:11px}
+}
+@media(prefers-reduced-motion:reduce){html:not(.dark) .ttm .tl-replay{display:none}}
+@media(min-width:900px) and (max-width:1099px){html:not(.dark) .ttm .tm-filters button{gap:7px;padding:0 8px;font-size:13px}}
