@@ -194,9 +194,7 @@ function TimeTrackerPage() {
         description="Track your work hours and billable time. Perfect for freelancers and consultants."
         canonicalUrl="https://techtrendi.com/tools/time-tracker"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-5xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -210,7 +208,8 @@ function TimeTrackerPage() {
             Track your billable hours and see how much you're earning
           </p>
         </div>
-
+        {mounted ? (
+        <>
         {/* Timer */}
         <Card className="mb-8 border-primary/30">
           <CardContent className="pt-6">
@@ -357,11 +356,11 @@ function TimeTrackerPage() {
             )}
           </CardContent>
         </Card>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

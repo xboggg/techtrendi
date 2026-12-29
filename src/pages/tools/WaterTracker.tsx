@@ -132,9 +132,7 @@ function WaterTrackerPage() {
         description="Track your daily water intake. Set goals, build streaks, and stay healthy with our free water tracker."
         canonicalUrl="https://techtrendi.com/tools/water-tracker"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-4xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -148,7 +146,8 @@ function WaterTrackerPage() {
             Stay hydrated and track your daily water intake
           </p>
         </div>
-
+        {mounted ? (
+        <>
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left: Main Tracker */}
           <div className="space-y-6">
@@ -384,11 +383,11 @@ function WaterTrackerPage() {
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

@@ -214,9 +214,7 @@ ${data.fullName || "[Your Name]"}`;
         description="Generate professional cover letters instantly. Customize tone, highlight skills, and stand out from other applicants."
         canonicalUrl="https://techtrendi.com/tools/cover-letter-generator"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-6xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -230,7 +228,8 @@ ${data.fullName || "[Your Name]"}`;
             Create professional, tailored cover letters that help you land interviews
           </p>
         </div>
-
+        {mounted ? (
+        <>
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left: Form */}
           <div className="space-y-6">
@@ -509,11 +508,11 @@ ${data.fullName || "[Your Name]"}`;
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }
