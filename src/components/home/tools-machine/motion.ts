@@ -1,5 +1,4 @@
-// The turning shelves of the dark vending machine, timed as in the design package. Light mode: light/motion.ts.
-export const isDark = () => document.documentElement.classList.contains("dark");
+// The turning shelves of the vending machine, timed as in the design package. The toolbox: light/motion.ts.
 export const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type Motion = {

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { PERSONAS, START_ON, STORAGE_KEY, TOOLS } from "../src/components/home/TryToolSection";
 import { matchTools, pageOf, PER_PAGE, savedChoices } from "../src/components/home/tools-machine/model";
 import { allTools, getToolById } from "../src/data/tools";
+import { BOX_IN_DARK, sectionCss } from "../src/components/home/tools-machine/look";
 
 let failed = 0, done = 0;
 const ok = (name: string, pass: boolean) => { done++; if (!pass) { failed++; console.log("FAIL", name); } };
@@ -34,10 +35,15 @@ for (let mask = 0; mask < 64; mask++) {
 // Every shown tool is real and has its artwork in both themes.
 const art = readFileSync("src/components/home/tools-machine/ToolsMachine.tsx", "utf8");
 const lightBox = readFileSync("src/components/home/tools-machine/light/LightToolbox.tsx", "utf8");
-for (const part of ["desk", "lid", "tray", "lock", "turns/tax", "turns/pay", "turns/salcmp", "turns/rate"]) ok(`light toolbox part: ${part}`, existsSync(`public/home-tools/light-toolbox/${part}.webp`));
+for (const part of ["desk", "desk-night", "lid", "tray", "lock", "turns/tax", "turns/pay", "turns/salcmp", "turns/rate"]) ok(`light toolbox part: ${part}`, existsSync(`public/home-tools/light-toolbox/${part}.webp`));
 for (const rule of readFileSync("src/components/home/tools-machine/light/light-toolbox.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}@;]+)\{(?!\s*html)/g)) {
   ok(`light rule stays out of dark: ${rule[1].trim().slice(0, 60)}`, rule[1].trim().startsWith("(") || /^\s*html:not\(\.dark\) \.ttm/.test(rule[1]) || rule[1].trim().startsWith(".dark .ttm :is(.tl-box"));
 }
+// One switch picks the dark look; the vending machine's own rules must all be asleep while the toolbox is on.
+const sheet = (f: string) => readFileSync(`src/components/home/tools-machine/${f}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const styles = sectionCss(sheet("tools-machine.css"), sheet("light/light-toolbox.css"), sheet("light/dark-toolbox.css"));
+ok("toolbox in dark: machine rules asleep", !BOX_IN_DARK || !/(^|[^l])\.dark \.ttm(?!\.ttm)|:not\(\.dark\)/.test(styles));
+for (const rule of sheet("light/dark-toolbox.css").matchAll(/([^{}]+)\{/g)) ok(`dark colours stay out of light: ${rule[1].trim().slice(0, 50)}`, rule[1].trim().startsWith("html.dark .ttm.ttm"));
 for (const key of new Set(PERSONAS.flatMap((p) => p.tools))) {
   ok(`real tool: ${key}`, allTools.some((t) => t.id === TOOLS[key].id));
   for (const theme of ["light", "dark"]) ok(`artwork: ${theme}/${key}`, ["svg", "webp"].some((x) => existsSync(`public/home-tools/${theme}/${key}.${x}`)));

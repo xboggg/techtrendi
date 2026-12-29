@@ -1,8 +1,21 @@
-// How the light toolbox moves: the clasps let go, the lid swings up, the tools lift out and settle.
-// Timings are the approved ones from the owner's design package. Nothing here runs in dark mode.
+// How the toolbox moves: the clasps let go, the lid swings up, the tools lift out and settle.
+// Timings are the approved ones from the owner's design package.
 import type { Motion } from "../motion";
 
 const EASE = "cubic-bezier(.22,.7,.24,1)";
+// The four moves that open the box. Closing plays the same ones backwards.
+const HINGE = "cubic-bezier(.4,0,.28,1)", WALL_EASE = "cubic-bezier(.5,0,.2,1)";
+const LID: Keyframe[] = [
+  { transform: "translateY(75.5%) scale(1.02,1.19)", offset: 0 }, { transform: "translateY(64%) scale(1.02,1.13)", offset: 0.19 },
+  { transform: "translateY(36%) scale(1.01,.96)", offset: 0.48 }, { transform: "translateY(-1.7%) scale(1,1.01)", offset: 0.83 }, { transform: "none" },
+];
+const TRIM: Keyframe[] = [
+  { clipPath: "inset(0 0 35% 0)", offset: 0 }, { clipPath: "inset(0 0 30% 0)", offset: 0.19 },
+  { clipPath: "inset(0 0 16% 0)", offset: 0.48 }, { clipPath: "inset(0)", offset: 0.83 }, { clipPath: "inset(0)" },
+];
+const WALL: Keyframe[] = [{ transform: "scaleY(1)" }, { transform: "scaleY(1)", offset: 0.24 }, { transform: "scaleY(0)" }];
+const FLOOR: Keyframe[] = [{ transform: "scale(1.02,1.25)" }, { transform: "none" }];
+
 /** Tools with a drawn full turn (96 frames), and how large their still picture sits in a 192px frame. */
 export const TURN_SIZE: Record<string, number> = { tax: 215, pay: 211, salcmp: 194, rate: 193 };
 
@@ -64,6 +77,35 @@ function spin(art: HTMLElement, progress: () => number | null): () => void {
   return stop;
 }
 
+/** Nothing is chosen any more: the tools leave, the lid comes down and the clasps snap to. */
+export function playShut(root: HTMLElement, old: HTMLElement | null): Motion | null {
+  const one = (s: string) => root.querySelector<HTMLElement>(s);
+  const lid = one(".tl-lid");
+  if (!lid?.animate) return null;
+  const animations: Animation[] = [];
+  // 1720 ms is when the lid is fully up in the opening; everything is mirrored from there, a little quicker.
+  const back = (el: Element | null, frames: Keyframe[], duration: number, delay: number, easing = EASE) => {
+    if (el) animations.push(el.animate(frames, { duration: duration * 0.8, delay: 140 + (1720 - delay - duration) * 0.8, easing, direction: "reverse", fill: "backwards" }));
+  };
+  back(lid, LID, 990, 730, HINGE);
+  back(lid.querySelector("img"), TRIM, 990, 730, HINGE);
+  back(one(".tl-wall"), WALL, 680, 780, WALL_EASE);
+  back(one(".tl-floor"), FLOOR, 920, 680);
+  lid.querySelectorAll(".tl-lock i").forEach((lever, i) => {
+    animations.push(lever.animate(
+      [{ transform: "rotateX(-18deg)" }, { transform: "rotateX(-58deg)", offset: 0.5 }, { transform: "rotateX(0deg)" }],
+      { duration: 520, delay: 620 + i * 55, easing: "ease-in-out", fill: "backwards" },
+    ));
+  });
+  const gone = old?.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-9%)" }], { duration: 165, easing: EASE, fill: "both" });
+  if (gone) animations.push(gone);
+  return {
+    animations, light: true, gone: gone?.finished,
+    cancel: () => animations.forEach((a) => a.cancel()),
+    done: Promise.allSettled(animations.map((a) => a.finished)),
+  };
+}
+
 /** The box stays hidden until its own pictures are here (4 seconds at most). Null when they already are. */
 export function boxLoading(root: HTMLElement): Promise<void> | null {
   const parts = [...root.querySelectorAll<HTMLImageElement>(".tl-tray img, .tl-lid img")];
@@ -98,18 +140,11 @@ export function playLight(root: HTMLElement, old: HTMLElement | null, opening: b
   };
 
   if (opening) {
-    move(one(".tl-wall"), [{ transform: "scaleY(1)" }, { transform: "scaleY(1)", offset: 0.24 }, { transform: "scaleY(0)" }], 680, 780, "cubic-bezier(.5,0,.2,1)");
-    move(one(".tl-floor"), [{ transform: "scale(1.02,1.25)" }, { transform: "none" }], 920, 680);
-    const hinge = "cubic-bezier(.4,0,.28,1)";
-    move(lid, [
-      { transform: "translateY(75.5%) scale(1.02,1.19)", offset: 0 }, { transform: "translateY(64%) scale(1.02,1.13)", offset: 0.19 },
-      { transform: "translateY(36%) scale(1.01,.96)", offset: 0.48 }, { transform: "translateY(-1.7%) scale(1,1.01)", offset: 0.83 }, { transform: "none" },
-    ], 990, 730, hinge);
+    move(one(".tl-wall"), WALL, 680, 780, WALL_EASE);
+    move(one(".tl-floor"), FLOOR, 920, 680);
+    move(lid, LID, 990, 730, HINGE);
     // Only the lid's picture is trimmed, never the clasps.
-    move(lid.querySelector("img"), [
-      { clipPath: "inset(0 0 35% 0)", offset: 0 }, { clipPath: "inset(0 0 30% 0)", offset: 0.19 },
-      { clipPath: "inset(0 0 16% 0)", offset: 0.48 }, { clipPath: "inset(0)", offset: 0.83 }, { clipPath: "inset(0)" },
-    ], 990, 730, hinge);
+    move(lid.querySelector("img"), TRIM, 990, 730, HINGE);
     lid.querySelectorAll(".tl-lock i").forEach((lever, i) => {
       const s = i ? 1 : -1;
       move(lever, [
