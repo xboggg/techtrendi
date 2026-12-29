@@ -9,7 +9,7 @@ export const TURN_SIZE: Record<string, number> = { tax: 215, pay: 211, salcmp: 1
 type Sheet = { img: HTMLImageElement; ready: boolean };
 const sheets = new Map<string, Sheet>();
 
-/** Fetches a tool's turn frames. Until they are here the tool simply lifts without turning. */
+/** Fetches a tool's turn frames. Without them the tool simply lifts and settles. */
 export function loadTurn(key: string) {
   const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!TURN_SIZE[key] || sheets.has(key) || saving) return;
@@ -22,7 +22,7 @@ export function loadTurn(key: string) {
 /** Draws the turn over the still picture. `progress` gives 0 to 1, below 0 to wait, or null to stop. */
 function spin(art: HTMLElement, progress: () => number | null): () => void {
   const key = art.dataset.art || "";
-  let canvas: HTMLCanvasElement | null = null, raf = 0, drawn = -1;
+  let canvas: HTMLCanvasElement | null = null, raf = 0, drawn = -1, late = 0;
   const stop = () => {
     cancelAnimationFrame(raf);
     canvas?.remove();
@@ -30,12 +30,17 @@ function spin(art: HTMLElement, progress: () => number | null): () => void {
     delete art.dataset.turning;
   };
   const tick = () => {
-    const p = progress();
-    if (p === null || p >= 1 || !art.isConnected) { stop(); return; }
-    if (p >= 0) {
+    const now = progress();
+    if (now === null || now >= 1 || !art.isConnected) { stop(); return; }
+    // Frames that arrive a little late still turn, a bit faster; too late and the tool just lifts and settles.
+    const ready = canvas || sheets.get(key)?.ready;
+    if (now > 0.45 && !ready) { stop(); return; }
+    if (now >= 0 && ready) {
+      if (!canvas) late = now;
+      const p = (now - late) / (1 - late);
       const sheet = sheets.get(key), still = art.querySelector("img");
       if (!canvas) {
-        if (!sheet?.ready || !still?.naturalWidth) { stop(); return; }
+        if (!still?.naturalWidth) { stop(); return; }
         canvas = document.createElement("canvas");
         canvas.width = canvas.height = 192;
       }
