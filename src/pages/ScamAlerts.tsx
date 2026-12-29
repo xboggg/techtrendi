@@ -92,6 +92,7 @@ export default function ScamAlerts() {
   const allAlerts = (useLoaderData() as ScamAlertListItem[] | null) ?? [];
   const [alerts, setAlerts] = useState<ScamAlert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
@@ -128,6 +129,7 @@ export default function ScamAlerts() {
 
   const fetchAlerts = async () => {
     setLoading(true);
+    setFailed(false);
     try {
       let query = supabase
         .from("security_scam_alerts")
@@ -154,11 +156,17 @@ export default function ScamAlerts() {
       setTotalCount(count || 0);
     } catch (err) {
       console.error("Error fetching scam alerts:", err);
+      setFailed(true);
       toast.error("Failed to load scam alerts.");
     } finally {
       setLoading(false);
     }
   };
+
+  // Until the full cards arrive (or if they cannot be fetched) show the baked-in list, never a lone
+  // spinner or "No alerts found": this is a safety page (29 Dec 2026).
+  const firstLoad = loading && totalCount === 0 && !searchQuery && activeFilter === "All";
+  const showPlainList = allAlerts.length > 0 && (firstLoad || (failed && !loading));
 
   const totalPages = Math.ceil(totalCount / ALERTS_PER_PAGE);
 
@@ -181,37 +189,23 @@ export default function ScamAlerts() {
         <div className="max-w-5xl mx-auto px-4 py-12 md:py-16">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="flex-1">
-              <motion.div
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4 }}
-                className="flex items-center gap-3 mb-4"
-              >
+              {/* Plain elements on purpose: an entrance animation keeps them invisible until the scripts load. */}
+              <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 rounded-xl bg-red-500 shadow-sm shadow-red-500/20">
                   <ShieldAlert className="w-5 h-5 text-white" />
                 </div>
                 <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
                   Live Feed
                 </span>
-              </motion.div>
+              </div>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1, duration: 0.4 }}
-                className="text-3xl md:text-4xl font-bold text-foreground mb-2"
-              >
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
                 Scam Alerts
-              </motion.h1>
+              </h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.4 }}
-                className="text-muted-foreground text-lg max-w-lg"
-              >
+              <p className="text-muted-foreground text-lg max-w-lg">
                 Real-time warnings about scams targeting people in Ghana.
-              </motion.p>
+              </p>
             </div>
 
             {/* Threat Level */}
@@ -294,7 +288,13 @@ export default function ScamAlerts() {
           ))}
         </div>
 
-        {!loading && (
+        {showPlainList ? (
+          <p className="text-sm text-muted-foreground mb-4">
+            {failed && !loading
+              ? "We could not load the full details just now. Tap any alert below to read it."
+              : `${allAlerts.length} alert${allAlerts.length !== 1 ? "s" : ""} found`}
+          </p>
+        ) : !loading && (
           <p className="text-sm text-muted-foreground mb-4">
             {totalCount} alert{totalCount !== 1 ? "s" : ""} found
             {activeFilter !== "All" ? ` for "${activeFilter}"` : ""}
@@ -305,7 +305,21 @@ export default function ScamAlerts() {
 
       {/* Alerts Feed */}
       <section className="max-w-5xl mx-auto px-4 pb-16">
-        {loading ? (
+        {showPlainList ? (
+          <ul className="space-y-4" data-testid="plain-alerts">
+            {allAlerts.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  to={`/scam-alerts/${a.slug}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-5 text-lg font-semibold text-foreground hover:text-red-600 dark:hover:text-red-400"
+                >
+                  {a.title}
+                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
           </div>
