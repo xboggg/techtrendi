@@ -118,7 +118,13 @@ html:not(.dark) .ttm .tm-links :is(button,a):after{content:'›';margin-left:.35
 html:not(.dark) .ttm .tm-links .tm-matches{order:0;color:#fff;background:linear-gradient(#ed1511,#b50000);border-color:#ca0d0d}
 html:not(.dark) .ttm .tl-replay{align-self:center;padding:0 14px;font-size:14px;color:#554847}
 html:not(.dark) .ttm .tl-replay:before{content:'↻';margin-right:.7em}
-html:not(.dark) .ttm .tm-reset{z-index:5;top:40%;width:max-content;max-width:92%;font-size:var(--tl);border-radius:10px;background:#fff}
+/* No category chosen: the box is shut (the vending machine keeps its button instead). */
+html:not(.dark) .ttm .tm-reset{display:none}
+html:not(.dark) .ttm.tl-shut .tl-lid{transform:translateY(75.5%) scale(1.02,1.19)}
+html:not(.dark) .ttm.tl-shut .tl-lid>img{clip-path:inset(0 0 35% 0)}
+html:not(.dark) .ttm.tl-shut .tl-wall{transform:none}
+html:not(.dark) .ttm.tl-shut .tl-floor{transform:scale(1.02,1.25)}
+html:not(.dark) .ttm.tl-shut .tl-lock i{transform:none}
 
 @media(min-width:900px){
  html:not(.dark) .ttm{--tl:clamp(14px,1.18vw,18px);padding:22px 4% 20px;background-size:cover}

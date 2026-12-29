@@ -1,0 +1,14 @@
+/* The red toolbox in DARK mode (owner chose sample A, 29 Dec 2026): the site's own dark behind it, with the
+   same tape, pencil and screwdriver lying on the worktop at night. The picture melts into the page's dark at its edges.
+   Only colours live here; sizes, layout and movement come from light-toolbox.css. Used while BOX_IN_DARK is on (../look.ts). */
+html.dark .ttm.ttm{color-scheme:dark;--tm-bg:transparent;--tm-ink:#f3f1f2;--tm-muted:#b9b3b8;--tm-surface:#1c1d22;--tm-line:#3b3c45;--tm-key:#ff5a50;--tm-focus:#7ab8ff;background:none}
+html.dark .ttm.ttm:before,html.dark .ttm.ttm:after{background-image:url(/home-tools/light-toolbox/desk-night.webp)}
+html.dark .ttm.ttm :is(h2 em,.tm-count strong){color:#ff4b42}
+html.dark .ttm.ttm :is(.tm-filters button,.tm-navigator button,.tm-links .tm-all){background:linear-gradient(#2c2d33,#222329);border-color:#ffffff29;box-shadow:0 2px 2px #0006}
+html.dark .ttm.ttm .tm-filters button:before{border-color:#8f8f99}
+html.dark .ttm.ttm .tm-filters button[aria-pressed=true]:before{border-color:#ce0e0c}
+html.dark .ttm.ttm .tm-bar{background:#ffffff2b}
+html.dark .ttm.ttm .tl-replay{color:#c9c4c8}
+/* A shadow cannot be seen on black, so a faint warm glow lifts the box off the page instead. */
+html.dark .ttm.ttm .tl-floor{box-shadow:0 .8cqw 1.4cqw #000,0 3cqw 6cqw #000b}
+html.dark .ttm.ttm .tm-opening:before{content:'';position:absolute;z-index:-1;inset:-6% -5% -7%;background:radial-gradient(ellipse at 50% 62%,#ff6a4a24,transparent 68%);pointer-events:none}

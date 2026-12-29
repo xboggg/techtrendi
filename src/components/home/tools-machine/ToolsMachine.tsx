@@ -1,4 +1,5 @@
-// Homepage "Free tools" (owner's designs, 29 Dec 2026): LIGHT = the red hinged toolbox (./light), DARK = 13 The Vending Machine.
+// Homepage "Free tools" (owner's designs, 29 Dec 2026): the red hinged toolbox (./light) in both modes.
+// 13 The Vending Machine, the earlier dark look, is kept and can be switched back on in ./look.ts.
 // One set of controls serves both looks; the site's own light/dark class picks the look in CSS, so the
 // prerendered page is right in either theme. The people, tools, tags, starting choices and saved choices
 // are the ones TryToolSection.tsx already uses.
@@ -9,11 +10,15 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { allTools, getToolById, type Tool } from "@/data/tools";
 import { PERSONAS, START_ON, STORAGE_KEY, TOOLS, type Badge, type ToolPick } from "../TryToolSection";
 import { matchTools, pageOf, savedChoices, type Match } from "./model";
-import { isDark, lessMotion, turnPage, type Motion } from "./motion";
+import { BOX_IN_DARK, isMachine, sectionCss } from "./look";
+import { lessMotion, turnPage, type Motion } from "./motion";
 import { LightBox, LightTool } from "./light/LightToolbox";
-import { boxLoading, hoverTurn, playLight } from "./light/motion";
+import { boxLoading, hoverTurn, playLight, playShut } from "./light/motion";
 import css from "./tools-machine.css?inline";
 import lightCss from "./light/light-toolbox.css?inline";
+import darkBoxCss from "./light/dark-toolbox.css?inline";
+
+const STYLES = sectionCss(css, lightCss, darkBoxCss);
 
 type Shown = Match<ToolPick, Tool>;
 type Turn = { n: number; dir: 1 | -1; old: Shown[] | null };
@@ -112,6 +117,9 @@ export default function ToolsMachine() {
   const items = matches.slice(start, end);
   const range = matches.length ? `${start + 1}–${end} of ${matches.length}` : "Choose a category";
   const shownCount = useRef(matches.length);
+  // With no category chosen the light toolbox is shut, so it has no opening to play.
+  const empty = useRef(false);
+  empty.current = !matches.length;
 
   // The visitor's own choices come back after the first paint, so the prerendered page and the browser agree.
   useEffect(() => {
@@ -154,8 +162,8 @@ export default function ToolsMachine() {
   const prepare = useCallback(() => {
     motion.current?.cancel();
     motion.current = null;
-    if (!root.current || lessMotion()) return;
-    const mine = isDark() ? turnPage(root.current, null, 1) : playLight(root.current, null, true);
+    if (!root.current || lessMotion() || (!isMachine() && empty.current)) return;
+    const mine = isMachine() ? turnPage(root.current, null, 1) : playLight(root.current, null, true);
     if (mine) run(mine, !arrived.current);
   }, [run]);
   useIsoLayoutEffect(() => {
@@ -168,14 +176,16 @@ export default function ToolsMachine() {
       if (used?.disabled) other?.focus({ preventScroll: true });
     }
     focusAfter.current = null;
-    const light = !isDark();
+    const light = !isMachine();
     if (!turn.old || !root.current || lessMotion() || (light && arrived.current && !visible.current)) {
       if (light && arrived.current) lightOpened.current = true;
       settle();
       return;
     }
     hover.current?.();
-    if (light && !lightOpened.current) {
+    const emptied = light && !matches.length, refilled = light && !turn.old.length;
+    if (emptied && (!turn.old.length || !arrived.current)) { settle(); return; }
+    if (light && !emptied && (refilled || !lightOpened.current)) {
       lightOpened.current = arrived.current;
       dropOld();
       prepare();
@@ -183,7 +193,7 @@ export default function ToolsMachine() {
     }
     motion.current?.cancel();
     const oldPage = root.current.querySelector<HTMLElement>(".tm-old");
-    const mine = light ? playLight(root.current, oldPage, false) : turnPage(root.current, oldPage, turn.dir);
+    const mine = emptied ? playShut(root.current, oldPage) : light ? playLight(root.current, oldPage, false) : turnPage(root.current, oldPage, turn.dir);
     if (!mine) { settle(); return; }
     run(mine);
     mine.gone?.then(() => { if (motion.current === mine) dropOld(); }, () => {});
@@ -194,12 +204,13 @@ export default function ToolsMachine() {
     // Only a new turn plays; the values above belong to that same render.
   }, [turn.n]);
 
-  // The toolbox stops at once when the site goes dark; an opening nobody has seen yet is made again for the new look.
+  // With the machine in dark mode, the toolbox stops at once when the site goes dark; an opening nobody has seen yet is made again for the new look.
   useIsoLayoutEffect(() => {
+    if (BOX_IN_DARK) return; // the same box in both modes: only its colours change
     hover.current?.();
     if (!motion.current) return;
     if (!arrived.current) prepare();
-    else if (isDark() && motion.current.light) { motion.current.cancel(); motion.current = null; }
+    else if (isMachine() && motion.current.light) { motion.current.cancel(); motion.current = null; }
   }, [resolvedTheme, prepare]);
 
   // Light to dark (or back) while the machine is in use: the same four tools move into the other machine.
@@ -207,7 +218,7 @@ export default function ToolsMachine() {
   useEffect(() => {
     if (themeWas.current === resolvedTheme) return;
     themeWas.current = resolvedTheme;
-    if (seen) change(1);
+    if (seen && !BOX_IN_DARK) change(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resolvedTheme]);
 
@@ -224,24 +235,24 @@ export default function ToolsMachine() {
     const inView = new IntersectionObserver((e) => {
       if (!e.some((x) => x.isIntersecting)) return;
       // The toolbox waits until about half of it shows, so the opening is not missed.
-      if (!isDark() && !e.some((x) => x.intersectionRatio >= 0.45)) return;
+      if (!isMachine() && !e.some((x) => x.intersectionRatio >= 0.45)) return;
       inView.disconnect();
       const open = () => {
         if (!root.current) return; // left the page meanwhile
         arrived.current = true;
-        if (!isDark()) lightOpened.current = true;
+        if (!isMachine()) lightOpened.current = true;
         setSeen(true);
         motion.current?.animations.forEach((a) => { if (a.playState === "paused") a.play(); });
         motion.current?.start?.();
       };
-      const loading = isDark() ? null : boxLoading(el);
+      const loading = isMachine() ? null : boxLoading(el);
       if (loading) loading.then(open);
       else open();
     }, { threshold: [0.2, 0.45] });
     // Nothing in the toolbox keeps moving once it is off the screen.
     const away = new IntersectionObserver((e) => {
       visible.current = e[e.length - 1].isIntersecting;
-      if (!visible.current && arrived.current && !isDark()) settle();
+      if (!visible.current && arrived.current && !isMachine()) settle();
     });
     near.observe(opening);
     inView.observe(opening);
@@ -264,7 +275,7 @@ export default function ToolsMachine() {
   const reset = () => { focusAfter.current = "reset"; choose(START_ON); };
   const replay = () => { settle(); prepare(); };
   const turnOver = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse" || isDark() || lessMotion() || motion.current) return;
+    if (e.pointerType !== "mouse" || isMachine() || lessMotion() || motion.current) return;
     hover.current?.();
     hover.current = hoverTurn(e.currentTarget);
   };
@@ -301,9 +312,9 @@ export default function ToolsMachine() {
   const kinds = (["gh", "six", "africa", "any"] as const).filter((k) => items.some((m) => m.pick.badge === k));
 
   return (
-    <section ref={root} id="free-tools" aria-labelledby="free-tools-title" className={"ttm border-y border-border" + (seen ? " tm-seen" : "")}>
+    <section ref={root} id="free-tools" aria-labelledby="free-tools-title" className={"ttm border-y border-border" + (seen ? " tm-seen" : "") + (matches.length ? "" : " tl-shut")}>
       {/* In the page itself: a separate file would arrive late and make the section jump. */}
-      <style dangerouslySetInnerHTML={{ __html: css + lightCss }} />
+      <style dangerouslySetInnerHTML={{ __html: STYLES }} />
       <div className="tm-in">
         <div className="tm-machine">
           <div className="tm-controls">
@@ -348,7 +359,7 @@ export default function ToolsMachine() {
           </button>
           <Link to="/tools" className="tm-all">All {allTools.length} tools</Link>
         </div>
-        <button type="button" className="tl-replay" onClick={replay}>Replay opening</button>
+        <button type="button" className="tl-replay" disabled={!matches.length} onClick={replay}>Replay opening</button>
         <span className="tm-sr" role="status" aria-live="polite" aria-atomic="true">
           {turn.n ? (matches.length ? `Showing ${range} matching tools.` : "Choose a category to see tools.") : ""}
         </span>
