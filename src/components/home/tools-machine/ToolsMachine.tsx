@@ -1,8 +1,8 @@
-// Homepage "Free tools" (owner's designs, 29 Dec 2026): LIGHT = 07 The Tool Chest, DARK = 13 The Vending Machine.
+// Homepage "Free tools" (owner's designs, 29 Dec 2026): LIGHT = the red hinged toolbox (./light), DARK = 13 The Vending Machine.
 // One set of controls serves both looks; the site's own light/dark class picks the look in CSS, so the
 // prerendered page is right in either theme. The people, tools, tags, starting choices and saved choices
 // are the ones TryToolSection.tsx already uses.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type TouchEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type TouchEvent } from "react";
 import { Link } from "react-router-dom";
 import { Globe2 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -10,7 +10,10 @@ import { allTools, getToolById, type Tool } from "@/data/tools";
 import { PERSONAS, START_ON, STORAGE_KEY, TOOLS, type Badge, type ToolPick } from "../TryToolSection";
 import { matchTools, pageOf, savedChoices, type Match } from "./model";
 import { isDark, lessMotion, turnPage, type Motion } from "./motion";
+import { LightBox, LightTool } from "./light/LightToolbox";
+import { hoverTurn, playLight } from "./light/motion";
 import css from "./tools-machine.css?inline";
+import lightCss from "./light/light-toolbox.css?inline";
 
 type Shown = Match<ToolPick, Tool>;
 type Turn = { n: number; dir: 1 | -1; old: Shown[] | null };
@@ -20,12 +23,12 @@ const WHERE: Record<Exclude<Badge, null>, string> = {
   gh: "Ghana only", six: "6 countries", africa: "African countries", any: "Works anywhere",
 };
 
-// Tools that have their own artwork in public/home-tools/light and /dark.
+// Tools that have their own artwork in public/home-tools/dark.
 const PHOTO = ["caption", "hash", "price", "fx"];
 const DRAWN = ["tax", "pay", "salcmp", "rate", "inv", "varb", "contract", "reg", "track", "cv", "cover", "yt", "monet", "trivia", "sit", "life"];
 const art = (key: string) => (PHOTO.includes(key) ? key + ".webp" : DRAWN.includes(key) ? key + ".svg" : null);
 
-// Label plates in the narrow light drawer only. The full name is still read out and shown on hover.
+// Name plates in the light toolbox when it is narrow (phones). The full name is still read out and shown on hover.
 const SHORT: Record<string, string> = {
   tax: "Ghana Tax", pay: "Paycheck", salcmp: "Salary Compare", rate: "Hourly Rate", inv: "Invoices", varb: "Income Budget",
   price: "Pricing", contract: "Contracts", reg: "Business Guide", track: "Job Tracker", cv: "Resume Builder", cover: "Cover Letter",
@@ -41,27 +44,26 @@ function Where({ kind }: { kind: Badge }) {
   return kind ? <em className="tm-where"><Mark kind={kind} />{WHERE[kind]}</em> : null;
 }
 
-function Tile({ item: { key, pick, tool }, off }: { item: Shown; off: boolean }) {
+function Tile({ item: { key, pick, tool }, off, onHover }: { item: Shown; off: boolean; onHover: (e: PointerEvent<HTMLElement>) => void }) {
   const file = art(key);
   const [broken, setBroken] = useState(!file);
   // A picture can fail before React is listening.
   const check = (img: HTMLImageElement | null) => { if (img && img.complete && img.currentSrc && !img.naturalWidth) setBroken(true); };
-  const picture = (theme: "light" | "dark") => (
-    <img ref={check} className={theme === "light" ? "tm-onl" : "tm-ond"} src={`/home-tools/${theme}/${file}`} alt="" width={120} height={120}
-      loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />
-  );
   return (
-    <Link to={tool.href} className="tm-tile" title={tool.title} draggable={false} tabIndex={off ? -1 : undefined}
+    <Link to={tool.href} className="tm-tile" title={tool.title} draggable={false} tabIndex={off ? -1 : undefined} onPointerEnter={onHover}
       aria-label={pick.badge ? `${tool.title}. ${WHERE[pick.badge]}` : tool.title}>
-      {broken ? <pick.icon aria-hidden="true" /> : <>{picture("light")}{picture("dark")}</>}
+      {broken ? <pick.icon className="tm-ond" aria-hidden="true" /> : (
+        <img ref={check} className="tm-ond" src={`/home-tools/dark/${file}`} alt="" width={120} height={120}
+          loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />
+      )}
       <span className="tm-plate">{tool.title}<Where kind={pick.badge} /></span>
-      <span className="tm-short">{(SHORT[key] || tool.title).split(" ").join("\n")}</span>
+      <LightTool name={key} title={tool.title} short={SHORT[key] || tool.title} ghana={pick.badge === "gh"} icon={pick.icon} />
       {pick.badge && <Mark kind={pick.badge} className="tm-dot" />}
     </Link>
   );
 }
 
-function Batch({ items, off, onReset }: { items: Shown[]; off: boolean; onReset: () => void }) {
+function Batch({ items, off, onReset, onHover }: { items: Shown[]; off: boolean; onReset: () => void; onHover: (e: PointerEvent<HTMLElement>) => void }) {
   // React 18 has no `inert` prop, so it is passed as a plain attribute.
   const away = off ? { inert: "", "aria-hidden": true } : {};
   return (
@@ -70,7 +72,7 @@ function Batch({ items, off, onReset }: { items: Shown[]; off: boolean; onReset:
         <div key={row} className="tm-shelf">
           {[0, 1].map((col) => {
             const item = items[row * 2 + col];
-            return item ? <Tile key={item.tool.id} item={item} off={off} /> : <div key={col} />;
+            return item ? <Tile key={item.tool.id} item={item} off={off} onHover={onHover} /> : <div key={col} />;
           })}
         </div>
       ))}
@@ -99,6 +101,11 @@ export default function ToolsMachine() {
   const focusAfter = useRef<"step" | "reset" | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swipedAt = useRef(-Infinity);
+  // The machine has been scrolled to; it is on screen now; the light toolbox has had its one opening.
+  const arrived = useRef(false);
+  const visible = useRef(true);
+  const lightOpened = useRef(false);
+  const hover = useRef<(() => void) | null>(null);
 
   const matches = matchTools(on, PERSONAS, TOOLS, getToolById);
   const { page, start, end, first, last } = pageOf(matches.length, wanted);
@@ -130,11 +137,27 @@ export default function ToolsMachine() {
   };
 
   // Play the change. A new change, a switch to reduced motion or leaving the page stops the one before.
+  const dropOld = useCallback(() => setTurn((t) => (t.old ? { ...t, old: null } : t)), []);
   const settle = useCallback(() => {
+    hover.current?.();
     motion.current?.cancel();
     motion.current = null;
-    setTurn((t) => (t.old ? { ...t, old: null } : t));
-  }, []);
+    dropOld();
+  }, [dropOld]);
+  const run = useCallback((mine: Motion, hold = false) => {
+    motion.current = mine;
+    mine.done.then(() => { if (motion.current === mine) settle(); });
+    if (hold) mine.animations.forEach((a) => a.pause());
+    else mine.start?.();
+  }, [settle]);
+  // The first opening, held at its first frame until the machine comes into view.
+  const prepare = useCallback(() => {
+    motion.current?.cancel();
+    motion.current = null;
+    if (!root.current || lessMotion()) return;
+    const mine = isDark() ? turnPage(root.current, null, 1) : playLight(root.current, null, true);
+    if (mine) run(mine, !arrived.current);
+  }, [run]);
   useIsoLayoutEffect(() => {
     if (!turn.n) return;
     const from = shownCount.current;
@@ -145,18 +168,39 @@ export default function ToolsMachine() {
       if (used?.disabled) other?.focus({ preventScroll: true });
     }
     focusAfter.current = null;
-    if (!turn.old || !root.current || lessMotion()) { settle(); return; }
+    const light = !isDark();
+    if (!turn.old || !root.current || lessMotion() || (light && arrived.current && !visible.current)) {
+      if (light && arrived.current) lightOpened.current = true;
+      settle();
+      return;
+    }
+    hover.current?.();
+    if (light && !lightOpened.current) {
+      lightOpened.current = arrived.current;
+      dropOld();
+      prepare();
+      return () => motion.current?.cancel();
+    }
     motion.current?.cancel();
-    const mine = turnPage(root.current, root.current.querySelector<HTMLElement>(".tm-old"), turn.dir);
+    const oldPage = root.current.querySelector<HTMLElement>(".tm-old");
+    const mine = light ? playLight(root.current, oldPage, false) : turnPage(root.current, oldPage, turn.dir);
     if (!mine) { settle(); return; }
-    motion.current = mine;
+    run(mine);
+    mine.gone?.then(() => { if (motion.current === mine) dropOld(); }, () => {});
     const count = from !== matches.length
       ? total.current?.animate([{ opacity: 0.3, transform: "translateY(25%)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 350, easing: "cubic-bezier(.22,.65,.28,1)" })
       : null;
-    mine.done.then(() => { if (motion.current === mine) settle(); });
     return () => { mine.cancel(); count?.cancel(); };
     // Only a new turn plays; the values above belong to that same render.
   }, [turn.n]);
+
+  // The toolbox stops at once when the site goes dark; an opening nobody has seen yet is made again for the new look.
+  useIsoLayoutEffect(() => {
+    hover.current?.();
+    if (!motion.current) return;
+    if (!arrived.current) prepare();
+    else if (isDark() && motion.current.light) { motion.current.cancel(); motion.current = null; }
+  }, [resolvedTheme, prepare]);
 
   // Light to dark (or back) while the machine is in use: the same four tools move into the other machine.
   const themeWas = useRef(resolvedTheme);
@@ -167,45 +211,57 @@ export default function ToolsMachine() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resolvedTheme]);
 
-  // The drawer slides open (or the shelves turn in) the first time the machine comes into view.
+  // The toolbox opens (or the shelves turn in) the first time the machine comes into view.
   useEffect(() => {
     const el = root.current, opening = el?.querySelector(".tm-opening");
-    if (!el || !opening || !window.IntersectionObserver) { setSeen(true); return; }
+    if (!el || !opening || !window.IntersectionObserver) { arrived.current = lightOpened.current = true; setSeen(true); return; }
     // The two signals can come in either order when someone jumps straight here.
-    let arrived = false;
     const near = new IntersectionObserver((e) => {
       if (!e.some((x) => x.isIntersecting)) return;
       near.disconnect();
-      if (lessMotion() || motion.current) return;
-      const mine = turnPage(el, null, 1);
-      if (!mine) return;
-      motion.current = mine;
-      if (!arrived) mine.animations.forEach((a) => a.pause());
-      mine.done.then(() => { if (motion.current === mine) settle(); });
+      if (!motion.current) prepare();
     }, { rootMargin: "160px 0px" });
     const inView = new IntersectionObserver((e) => {
       if (!e.some((x) => x.isIntersecting)) return;
+      // The toolbox waits until about half of it shows, so the opening is not missed.
+      if (!isDark() && !e.some((x) => x.intersectionRatio >= 0.45)) return;
       inView.disconnect();
-      arrived = true;
+      arrived.current = true;
+      if (!isDark()) lightOpened.current = true;
       setSeen(true);
       motion.current?.animations.forEach((a) => { if (a.playState === "paused") a.play(); });
-    }, { threshold: 0.2 });
+      motion.current?.start?.();
+    }, { threshold: [0.2, 0.45] });
+    // Nothing in the toolbox keeps moving once it is off the screen.
+    const away = new IntersectionObserver((e) => {
+      visible.current = e[e.length - 1].isIntersecting;
+      if (!visible.current && arrived.current && !isDark()) settle();
+    });
     near.observe(opening);
     inView.observe(opening);
+    away.observe(opening);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => { if (calm.matches) settle(); };
     calm.addEventListener("change", stop);
     return () => {
       near.disconnect();
       inView.disconnect();
+      away.disconnect();
+      hover.current?.();
       calm.removeEventListener("change", stop);
       motion.current?.cancel();
       motion.current = null;
     };
-  }, [settle]);
+  }, [settle, prepare]);
 
   const press = (dir: 1 | -1) => { if (step(dir)) focusAfter.current = "step"; };
   const reset = () => { focusAfter.current = "reset"; choose(START_ON); };
+  const replay = () => { settle(); prepare(); };
+  const turnOver = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || isDark() || lessMotion() || motion.current) return;
+    hover.current?.();
+    hover.current = hoverTurn(e.currentTarget);
+  };
 
   // Sideways swipe changes the page; up and down still scrolls, and a swipe never opens a tool.
   const touchStart = (e: TouchEvent) => { touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
@@ -241,11 +297,11 @@ export default function ToolsMachine() {
   return (
     <section ref={root} id="free-tools" aria-labelledby="free-tools-title" className={"ttm border-y border-border" + (seen ? " tm-seen" : "")}>
       {/* In the page itself: a separate file would arrive late and make the section jump. */}
-      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <style dangerouslySetInnerHTML={{ __html: css + lightCss }} />
       <div className="tm-in">
         <div className="tm-machine">
           <div className="tm-controls">
-            <h2 id="free-tools-title">Free tools</h2>
+            <h2 id="free-tools-title"><span className="tl-free">Free tools</span><span className="tl-name"><i>: </i>The TechTrendi <em>Toolbox</em></span></h2>
             <p>Choose one or more categories.</p>
             <div ref={filters} className="tm-filters" role="group" aria-label="Your categories">
               {PERSONAS.map((p) => (
@@ -260,10 +316,11 @@ export default function ToolsMachine() {
             <div className="tm-mark" aria-hidden="true">TechTrendi</div>
             <div className="tm-count"><strong ref={total}>{matches.length}</strong> matching {matches.length === 1 ? "tool" : "tools"}</div>
             <div className="tm-opening">
+              <LightBox />
               <div className="tm-drawer">
                 <div id="free-tools-gallery" className="tm-gallery" role="group" aria-label="Recommended tools"
                   onTouchStart={touchStart} onTouchEnd={touchEnd} onTouchCancel={() => { touch.current = null; }} onClickCapture={afterSwipe}>
-                  {batches.map((b) => <Batch key={b.n} items={b.items} off={b.off} onReset={reset} />)}
+                  {batches.map((b) => <Batch key={b.n} items={b.items} off={b.off} onReset={reset} onHover={turnOver} />)}
                 </div>
                 <div className="tm-handle" />
               </div>
@@ -285,6 +342,7 @@ export default function ToolsMachine() {
           </button>
           <Link to="/tools" className="tm-all">All {allTools.length} tools</Link>
         </div>
+        <button type="button" className="tl-replay" onClick={replay}>Replay opening</button>
         <span className="tm-sr" role="status" aria-live="polite" aria-atomic="true">
           {turn.n ? (matches.length ? `Showing ${range} matching tools.` : "Choose a category to see tools.") : ""}
         </span>

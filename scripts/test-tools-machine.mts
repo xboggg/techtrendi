@@ -33,9 +33,15 @@ for (let mask = 0; mask < 64; mask++) {
 
 // Every shown tool is real and has its artwork in both themes.
 const art = readFileSync("src/components/home/tools-machine/ToolsMachine.tsx", "utf8");
+const lightBox = readFileSync("src/components/home/tools-machine/light/LightToolbox.tsx", "utf8");
+for (const part of ["desk", "lid", "tray", "lock", "turns/tax", "turns/pay", "turns/salcmp", "turns/rate"]) ok(`light toolbox part: ${part}`, existsSync(`public/home-tools/light-toolbox/${part}.webp`));
+for (const rule of readFileSync("src/components/home/tools-machine/light/light-toolbox.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}@;]+)\{(?!\s*html)/g)) {
+  ok(`light rule stays out of dark: ${rule[1].trim().slice(0, 60)}`, rule[1].trim().startsWith("(") || /^\s*html:not\(\.dark\) \.ttm/.test(rule[1]) || rule[1].trim().startsWith(".dark .ttm :is(.tl-box"));
+}
 for (const key of new Set(PERSONAS.flatMap((p) => p.tools))) {
   ok(`real tool: ${key}`, allTools.some((t) => t.id === TOOLS[key].id));
   for (const theme of ["light", "dark"]) ok(`artwork: ${theme}/${key}`, ["svg", "webp"].some((x) => existsSync(`public/home-tools/${theme}/${key}.${x}`)));
+  ok(`light toolbox artwork: ${key}`, existsSync(`public/home-tools/light-toolbox/tools/${key}.webp`) && new RegExp(`"${key}"`).test(lightBox));
   ok(`short label: ${key}`, new RegExp(`\\b${key}: "`).test(art));
 }
 
