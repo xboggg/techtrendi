@@ -1,9 +1,11 @@
 import {useState} from "react";
-import "./safety-phone.css";
+import css from "./safety-phone.css?inline";
 
 export function ScamStoryDrawing({className=""}:{className?:string}){
  const [take,replay]=useState(0);
  return <div className={"ghphone "+className}>
+   {/* In the page itself, not a late file: without it the drawing first shows at the wrong size and pushes the page around. */}
+   <style dangerouslySetInnerHTML={{__html:css}}/>
    <div key={take} className="ghp-stage" role="img" aria-label="Scam example. A fake GHS 2,500 prize asks for your MoMo PIN. Stop. Never share your PIN.">
     <div aria-hidden="true" className="ghp-device">
      <i className="ghp-side"/><div className="ghp-glass">
