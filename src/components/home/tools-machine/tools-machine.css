@@ -220,3 +220,38 @@ html:not(.dark) .ttm .tm-cabinet{padding-top:38%}
  html:not(.dark) .ttm .tm-cabinet:before{filter:drop-shadow(0 6px 6px #30050540)}
  html:not(.dark) .ttm .tm-cabinet:after{display:block;inset:auto -2% -4.5cqw;height:9cqw;border-radius:0;background:radial-gradient(closest-side,#1a0508a6,#1a050852 45%,transparent)}
 }
+/* Owner, 29 Dec 2026: about a quarter smaller on computers, so the whole box and its arrows fit a laptop
+   window. Everything scales together; words and buttons are then sized back up to stay readable and
+   easy to press (inside the machine 61px shows as about 45px, 16px as 12px). Phones and tablets are untouched. */
+@media(min-width:900px){
+ .ttm{padding-top:20px}
+ .ttm .tm-machine{zoom:.75;margin-inline:auto}
+ html:not(.dark) .ttm .tm-machine{max-width:1040px;zoom:.73}
+ .dark .ttm .tm-machine{max-width:1050px;height:760px}
+ .ttm .tm-machine :is(button,a){min-height:61px}
+ .ttm .tm-tile .tm-plate{row-gap:1px}
+ .ttm .tm-machine .tm-where{font-size:16px}
+ .ttm .tm-machine .tm-where i{width:18px;height:18px;font-size:12px}
+ .ttm .tm-machine .tm-plate i:is(.tm-any,.tm-africa),.ttm .tm-machine .tm-plate i svg{width:16px;height:16px}
+ .ttm .tm-machine .tm-plate i.tm-gh{width:21px;height:14px}
+ .ttm .tm-navigator button{height:61px}
+ html:not(.dark) .ttm h2{font-size:64px}
+ html:not(.dark) .ttm .tm-controls p{font-size:21px}
+ html:not(.dark) .ttm .tm-filters{gap:7px;margin-inline:3.4%}
+ html:not(.dark) .ttm .tm-filters button{font-size:18px;letter-spacing:-.03em}
+ html:not(.dark) .ttm .tm-cabinet{padding-top:7.6%}
+ html:not(.dark) .ttm .tm-shelf{height:196px}
+ html:not(.dark) .ttm .tm-tile{gap:3px}
+ html:not(.dark) .ttm .tm-tile img{height:108px;width:108px}
+ html:not(.dark) .ttm .tm-tile span{font-size:18px;letter-spacing:-.025em}
+ html:not(.dark) .ttm .tm-navigator{margin-top:14px}
+ .dark .ttm h2{font-size:47px}
+ .dark .ttm .tm-controls p{font-size:17px;margin-bottom:12px;white-space:nowrap;letter-spacing:-.02em}
+ .dark .ttm .tm-controls{translate:0 4%}
+ .dark .ttm .tm-filters{gap:9px}
+ .dark .ttm .tm-filters button{font-size:18.5px}
+ .dark .ttm .tm-count{font-size:23px}
+ .dark .ttm .tm-shelf{height:200px}
+ .dark .ttm .tm-tile img{height:106px}
+ .dark .ttm .tm-tile span{font-size:20px}
+}
