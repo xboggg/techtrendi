@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ClientOnly } from "vite-react-ssg";
 import { Toaster } from "@/components/ui/toaster";
@@ -21,6 +21,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import { PrerenderReady } from "@/components/PrerenderReady";
+import { quietLazy } from "@/lib/quietLazy";
 
 // Browser-only pop-ups that are not needed to show the page: each loads in its own
 // file after the page starts, instead of being part of every page's main script
@@ -28,8 +29,6 @@ import { PrerenderReady } from "@/components/PrerenderReady";
 // pop-up is skipped; the page itself keeps working.
 // CookieConsent stays a normal import ON PURPOSE: on load it re-sends a returning
 // visitor's saved choice to Google (updateConsent), so it must not start late.
-const quietLazy = (load: () => Promise<{ default: ComponentType }>) =>
-  lazy(() => load().catch(() => ({ default: () => null })));
 const AIChatInterface = quietLazy(() => import("@/components/ai/AIChatInterface"));
 const CartDrawer = quietLazy(() => import("@/components/store/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 const OnboardingTour = quietLazy(() => import("@/components/ui/onboarding-tour"));

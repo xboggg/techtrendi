@@ -7,7 +7,7 @@
 //   6. WhatsApp channel (Z01 / Z17).  7. Creepy Tech, the last section before the footer.
 // The old homepage (news blocks, admin ticker, comic tools) is in git history: reverting the
 // "Homepage: switch to the new design" commit brings it back in one step.
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Link, useLoaderData } from "react-router-dom";
 import { ArrowRight, ChevronRight, ShieldAlert } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
@@ -22,6 +22,7 @@ import type { RundownEdition } from "@/components/home/RundownLive";
 import { WhatsAppSection } from "@/components/home/WhatsAppSection";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { quietLazy } from "@/lib/quietLazy";
 import { cleanHeroSlides, FALLBACK_HERO_SLIDES, HERO_SELECT, sameHeroSlides, type HeroSlide } from "@/lib/heroSlides";
 import bakedHeroSlides from "@/data/heroSlides.json";
 import exchangeRates from "@/data/exchangeRates.json";
@@ -34,7 +35,8 @@ import HeroTape from "@/components/home/HeroTape";
 
 // The gold strip's data-price and tech-event facts need large code (the data prices toolkit and the
 // events list), so they load just after the page opens; see HeroTapeFacts.tsx.
-const HeroTapeFacts = lazy(() => import("@/components/home/HeroTapeFacts"));
+// quietLazy: if that code cannot be fetched, the strip keeps its other facts and the page stays up.
+const HeroTapeFacts = quietLazy(() => import("@/components/home/HeroTapeFacts"));
 
 interface ScamAlertPreview {
   slug: string;
