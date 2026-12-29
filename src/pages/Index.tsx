@@ -15,7 +15,7 @@ import { SEOHead } from "@/components/seo/SEOHead";
 import { SponsoredCard } from "@/components/sponsored/SponsoredCard";
 import { HeroToolSearch } from "@/components/home/HeroToolSearch";
 import { CreepyTechHomeSection } from "@/components/home/CreepyTechCarousel";
-import { TryToolSection } from "@/components/home/TryToolSection";
+import { ToolsSlot } from "@/components/home/tools-machine/ToolsSlot";
 import { JobsStrip } from "@/components/home/JobsStrip";
 import { GuidesSection } from "@/components/home/GuidesSection";
 import type { RundownEdition } from "@/components/home/RundownLive";
@@ -582,9 +582,9 @@ export default function Index() {
         <CreepyTechHomeSection variant="safety" />
       </div>
 
-      {/* 4. FREE TOOLS: X15 light / X04 dark (owner's pick 9 Dec 2026) */}
+      {/* 4. FREE TOOLS: tool chest / vending machine when VITE_TOOLS_MACHINE=1, else X15 dial / X04 mixer */}
       <div className="home-lazy">
-        <TryToolSection />
+        <ToolsSlot />
       </div>
 
       {/* 5. JOBS: connected map (owner's pick 26 Dec 2026) */}
