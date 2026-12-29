@@ -401,9 +401,7 @@ function NetWorthTrackerPage() {
         description="Track your net worth over time. Monitor assets, liabilities, and see your financial progress with charts and insights."
         canonicalUrl="https://techtrendi.com/tools/net-worth-tracker"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-7xl">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -429,7 +427,8 @@ function NetWorthTrackerPage() {
             </Button>
           </div>
         </div>
-
+        {mounted ? (
+        <>
         {/* Summary Section (for export) */}
         <div ref={summaryRef} className="bg-background p-4 rounded-lg">
           {/* Net Worth Overview */}
@@ -909,11 +908,11 @@ function NetWorthTrackerPage() {
         <div className="mt-8 text-center text-sm text-muted-foreground">
           <p>Your data is stored locally on this device. Last updated: {data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : "Never"}</p>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

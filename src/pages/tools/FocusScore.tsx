@@ -170,9 +170,7 @@ Track your focus: techtrendi.com/tools/focus-score`;
         description="Calculate your daily focus score. Track deep work, distractions, and energy to improve your productivity."
         canonicalUrl="https://techtrendi.com/tools/focus-score"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-4xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -186,7 +184,8 @@ Track your focus: techtrendi.com/tools/focus-score`;
             Rate your daily productivity and track your focus over time
           </p>
         </div>
-
+        {mounted ? (
+        <>
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left: Score Input */}
           <div className="space-y-6">
@@ -370,11 +369,11 @@ Track your focus: techtrendi.com/tools/focus-score`;
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

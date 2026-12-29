@@ -269,9 +269,7 @@ function ResumeBuilderPage() {
         description="Build a professional resume with our free resume builder. Beautiful templates, easy editing, and PDF export."
         canonicalUrl="https://techtrendi.com/tools/resume-builder"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-7xl">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -291,7 +289,8 @@ function ResumeBuilderPage() {
             Download Resume
           </Button>
         </div>
-
+        {mounted ? (
+        <>
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Editor */}
           <div>
@@ -802,11 +801,11 @@ function ResumeBuilderPage() {
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

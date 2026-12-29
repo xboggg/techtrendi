@@ -173,9 +173,7 @@ function DailyStandupPage() {
         description="Generate formatted daily standup notes for your team. Track what you did, what you're doing, and any blockers."
         canonicalUrl="https://techtrendi.com/tools/daily-standup"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-4xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -189,7 +187,8 @@ function DailyStandupPage() {
             Generate formatted standup notes in seconds. Perfect for Slack, Teams, or email.
           </p>
         </div>
-
+        {mounted ? (
+        <>
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left: Form */}
           <div className="space-y-6">
@@ -412,11 +411,11 @@ function DailyStandupPage() {
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

@@ -361,9 +361,7 @@ ${data.clientName} (Client)
         description="Generate professional contracts for freelancers. Create NDAs, service agreements, consulting contracts, and more."
         canonicalUrl="https://techtrendi.com/tools/contract-generator"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-5xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -377,7 +375,8 @@ ${data.clientName} (Client)
             Generate professional contracts for freelancers, consultants, and businesses
           </p>
         </div>
-
+        {mounted ? (
+        <>
         {/* Disclaimer */}
         <Card className="mb-8 border-yellow-500/50 bg-yellow-500/5">
           <CardContent className="pt-4 flex items-start gap-3">
@@ -657,11 +656,11 @@ ${data.clientName} (Client)
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }

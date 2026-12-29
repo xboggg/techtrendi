@@ -157,9 +157,7 @@ function DailyJournalPage() {
         description="Build a daily journaling habit. Track gratitude, mood, and reflections. Build streaks and see your progress."
         canonicalUrl="https://techtrendi.com/tools/daily-journal"
       />
-      {mounted ? (
-      <>
-
+      {/* The heading stays outside the wait below, so it is in the saved page that Google and slow phones get. */}
       <div className="container py-12 md:py-20 max-w-4xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -173,7 +171,8 @@ function DailyJournalPage() {
             Build a daily journaling habit with gratitude, mood tracking, and reflections
           </p>
         </div>
-
+        {mounted ? (
+        <>
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <Card className="border-orange-500/30 bg-orange-500/5">
@@ -442,11 +441,11 @@ function DailyJournalPage() {
             </Card>
           </div>
         </div>
+        </>
+        ) : (
+          <div className="py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
+        )}
       </div>
-      </>
-      ) : (
-        <div className="container py-24 text-center text-muted-foreground" aria-busy="true">Loading the tool...</div>
-      )}
     </Layout>
   );
 }
