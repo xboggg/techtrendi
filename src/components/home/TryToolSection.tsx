@@ -22,10 +22,10 @@ import {
 import { allTools, getToolById } from "@/data/tools";
 import { cn } from "@/lib/utils";
 
-type Badge = "gh" | "six" | "africa" | "any" | null;
-type ToolPick = { id: string; icon: LucideIcon; colour: string; badge: Badge };
+export type Badge = "gh" | "six" | "africa" | "any" | null;
+export type ToolPick = { id: string; icon: LucideIcon; colour: string; badge: Badge };
 
-const TOOLS: Record<string, ToolPick> = {
+export const TOOLS: Record<string, ToolPick> = {
   tax: { id: "ghana-tax-calculator", icon: Calculator, colour: "#16a34a", badge: "gh" },
   pay: { id: "paycheck-calculator", icon: Wallet, colour: "#0891b2", badge: "six" },
   salcmp: { id: "salary-comparison", icon: TrendingUp, colour: "#7c3aed", badge: null },
@@ -57,7 +57,7 @@ type Persona = { id: string; label: string; short: string; icon: LucideIcon; col
 // Persona colours are one shade deeper than Tailwind's 600 for green, teal and amber (10 Dec 2026), so the
 // coloured names and the white words on the switches are easy to read (WCAG AA contrast, Lighthouse).
 
-const PERSONAS: Persona[] = [
+export const PERSONAS: Persona[] = [
   { id: "salary", label: "I earn a salary", short: "Salary", icon: Briefcase, colour: "#15803d", tools: ["tax", "pay", "salcmp"] },
   { id: "self", label: "I work for myself", short: "Self-employed", icon: Laptop, colour: "#0f766e", tools: ["rate", "inv", "varb"] },
   { id: "biz", label: "I run a business", short: "Business", icon: Store, colour: "#db2777", tools: ["price", "contract", "reg"] },
@@ -68,10 +68,10 @@ const PERSONAS: Persona[] = [
 ];
 
 // "_v2" (9 Dec 2026): choices saved before the new start switches are ignored, so everyone sees the new start.
-const STORAGE_KEY = "tt_home_who_v2";
+export const STORAGE_KEY = "tt_home_who_v2";
 // Owner, 9 Dec 2026: three switches start on (job seeker, creator, everyday life) so the section never looks
 // empty; it also shows at a glance that more than one can be on. A returning visitor's own choices still win.
-const START_ON = ["job", "creator", "life"];
+export const START_ON = ["job", "creator", "life"];
 const PHONE_LIMIT = 6; // phones show 6 tools, then a "Show more" button
 
 function BadgeChip({ kind }: { kind: Badge }) {
