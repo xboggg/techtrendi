@@ -16,20 +16,49 @@ const TRIM: Keyframe[] = [
 const WALL: Keyframe[] = [{ transform: "scaleY(1)" }, { transform: "scaleY(1)", offset: 0.24 }, { transform: "scaleY(0)" }];
 const FLOOR: Keyframe[] = [{ transform: "scale(1.02,1.25)" }, { transform: "none" }];
 
-/** Tools with a drawn full turn (96 frames), and how large their still picture sits in a 192px frame. */
-export const TURN_SIZE: Record<string, number> = { tax: 215, pay: 211, salcmp: 194, rate: 193 };
+/** Tools that rest on the first frame of their own turn (public/home-tools/light-toolbox/rest), so nothing changes when they start or stop. */
+export const RESTS = ["inv", "varb", "price", "contract", "reg", "track", "cv", "cover", "caption", "hash", "yt", "monet", "trivia", "sit", "fx", "life"];
 
-type Sheet = { img: HTMLImageElement; ready: boolean };
+/** Tools with a drawn full turn (96 frames), and how large their still picture sits in a 192px frame. */
+export const TURN_SIZE: Record<string, number> = { tax: 215, pay: 211, salcmp: 194, rate: 193, ...Object.fromEntries(RESTS.map((key) => [key, 192])) };
+
+type Sheet = { frames: ImageBitmap | null; request: AbortController };
 const sheets = new Map<string, Sheet>();
+// Sheets are unpacked in the background and kept unpacked: doing it while a tool turns makes the turn skip.
+// Each open sheet takes about 14 MB of memory, so only this page and the next are kept; the browser's own cache has the rest.
+const KEEP = 8;
+
+type Connection = { saveData?: boolean; effectiveType?: string };
+const connection = () => (navigator as Navigator & { connection?: Connection }).connection;
 
 /** Fetches a tool's turn frames. Without them the tool simply lifts and settles. */
 export function loadTurn(key: string) {
-  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (!TURN_SIZE[key] || sheets.has(key) || saving) return;
-  const sheet: Sheet = { img: new Image(), ready: false };
+  if (!TURN_SIZE[key] || connection()?.saveData) return;
+  const have = sheets.get(key);
+  if (have) { sheets.delete(key); sheets.set(key, have); return; } // used again: now the newest
+  const sheet: Sheet = { frames: null, request: new AbortController() };
   sheets.set(key, sheet);
-  sheet.img.src = `/home-tools/light-toolbox/turns/${key}.webp`;
-  sheet.img.decode().then(() => { sheet.ready = true; }, () => { sheets.delete(key); });
+  fetch(`/home-tools/light-toolbox/turns/${key}.webp`, { signal: sheet.request.signal })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+    .then((file) => createImageBitmap(file))
+    .then((frames) => { if (sheets.get(key) === sheet) sheet.frames = frames; else frames.close(); })
+    .catch(() => { if (sheets.get(key) === sheet) sheets.delete(key); });
+  for (const [old, { frames, request }] of sheets) {
+    if (sheets.size <= KEEP) break;
+    sheets.delete(old);
+    request.abort(); // stops a download nobody is waiting for any more
+    frames?.close();
+  }
+}
+
+/** Gets the next page's pictures ready while this one rests, so those tools can turn too. Not on slow or data-saving connections. */
+export function loadAhead(keys: string[]) {
+  const net = connection();
+  if (net?.saveData || (net?.effectiveType && net.effectiveType !== "4g")) return;
+  keys.forEach((key) => {
+    loadTurn(key);
+    if (RESTS.includes(key)) new Image().src = `/home-tools/light-toolbox/rest/${key}.webp`;
+  });
 }
 
 /** Draws the turn over the still picture. `progress` gives 0 to 1, below 0 to wait, or null to stop. */
@@ -46,25 +75,25 @@ function spin(art: HTMLElement, progress: () => number | null): () => void {
     const now = progress();
     if (now === null || now >= 1 || !art.isConnected) { stop(); return; }
     // Frames that arrive a little late still turn, a bit faster; too late and the tool just lifts and settles.
-    const ready = canvas || sheets.get(key)?.ready;
+    const ready = canvas || sheets.get(key)?.frames;
     if (now > 0.45 && !ready) { stop(); return; }
     if (now >= 0 && ready) {
       if (!canvas) late = now;
       const p = (now - late) / (1 - late);
-      const sheet = sheets.get(key), still = art.querySelector("img");
+      const frames = sheets.get(key)?.frames, still = art.querySelector("img");
       if (!canvas) {
         if (!still?.naturalWidth) { stop(); return; }
         canvas = document.createElement("canvas");
         canvas.width = canvas.height = 192;
       }
       const pen = canvas.getContext("2d");
-      if (!pen || !sheet || !still) { stop(); return; }
+      if (!pen || !frames || !still) { stop(); return; }
       const frame = Math.round(96 * (p * p * (3 - 2 * p))) % 96;
       if (frame !== drawn) {
         // The first and last four frames melt into the detailed still picture.
         const blend = Math.min(1, Math.min(frame, 96 - frame) / 4), size = TURN_SIZE[key];
         pen.clearRect(0, 0, 192, 192);
-        if (blend) { pen.globalAlpha = blend; pen.drawImage(sheet.img, 192 * (frame % 12), 192 * Math.floor(frame / 12), 192, 192, 0, 0, 192, 192); }
+        if (blend) { pen.globalAlpha = blend; pen.drawImage(frames, 192 * (frame % 12), 192 * Math.floor(frame / 12), 192, 192, 0, 0, 192, 192); }
         if (blend < 1) { pen.globalAlpha = 1 - blend; pen.drawImage(still, (192 - size) / 2, (192 - size) / 2, size, size); }
         pen.globalAlpha = 1;
         drawn = frame;

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { BOX_IN_DARK } from "../look";
-import { TURN_SIZE } from "./motion";
+import { RESTS, TURN_SIZE } from "./motion";
 
 const BASE = "/home-tools/light-toolbox/";
 const ART = ["tax", "pay", "salcmp", "rate", "inv", "varb", "price", "contract", "reg", "track", "cv", "cover", "caption", "hash", "yt", "monet", "trivia", "sit", "fx", "life"];
@@ -30,22 +30,24 @@ export function LightBox() {
   );
 }
 
-/** One tool lying in its slot, with its name plate. A picture that fails here never affects the dark one. */
+/** One tool lying in its slot, with its name plate. If the resting picture fails the earlier still one is used, then the icon. */
 export function LightTool({ name, title, short, ghana, icon: Icon }: { name: string; title: string; short: string; ghana: boolean; icon: LucideIcon }) {
-  const [broken, setBroken] = useState(!ART.includes(name));
+  const [art, setArt] = useState<"rest" | "tools" | null>(RESTS.includes(name) ? "rest" : ART.includes(name) ? "tools" : null);
+  const failed = () => setArt((now) => (now === "rest" ? "tools" : null));
   // A picture can fail before React is listening.
-  const check = (img: HTMLImageElement | null) => { if (img && img.complete && img.currentSrc && !img.naturalWidth) setBroken(true); };
+  const check = (img: HTMLImageElement | null) => { if (img && img.complete && img.currentSrc && !img.naturalWidth) failed(); };
   // No address while the vending machine is on show, so a hidden picture can never be downloaded.
   const { resolvedTheme } = useTheme();
   const hidden = !BOX_IN_DARK && resolvedTheme === "dark";
-  const turn = TURN_SIZE[name];
+  // The earlier still picture of a resting tool does not match its turn, so then it only lifts and settles.
+  const turn = art === "tools" && RESTS.includes(name) ? 0 : TURN_SIZE[name];
   return (
     <>
       <div className="tl-shadow" />
       <div className={turn ? "tl-art tl-turns" : "tl-art"} data-art={name}>
-        {broken ? <Icon aria-hidden="true" /> : (
-          <img ref={check} src={hidden ? undefined : `${BASE}tools/${name}.webp`} alt="" width={320} height={320} loading="lazy" decoding="async" draggable={false}
-            style={turn ? { width: `${(turn / 192) * 100}%` } : undefined} onError={() => setBroken(true)} />
+        {!art ? <Icon aria-hidden="true" /> : (
+          <img key={art} ref={check} src={hidden ? undefined : `${BASE}${art}/${name}.webp`} alt="" width={320} height={320} loading="lazy" decoding="async" draggable={false}
+            style={turn ? { width: `${(turn / 192) * 100}%` } : undefined} onError={failed} />
         )}
       </div>
       <div className={ghana ? "tl-plate tl-ghana" : "tl-plate"}>

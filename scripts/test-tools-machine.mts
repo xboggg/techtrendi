@@ -35,6 +35,8 @@ for (let mask = 0; mask < 64; mask++) {
 // Every shown tool is real and has its artwork in both themes.
 const art = readFileSync("src/components/home/tools-machine/ToolsMachine.tsx", "utf8");
 const lightBox = readFileSync("src/components/home/tools-machine/light/LightToolbox.tsx", "utf8");
+const RESTING = ["inv", "varb", "price", "contract", "reg", "track", "cv", "cover", "caption", "hash", "yt", "monet", "trivia", "sit", "fx", "life"];
+for (const key of RESTING) for (const dir of ["rest", "turns", "tools"]) ok(`${dir} picture: ${key}`, existsSync(`public/home-tools/light-toolbox/${dir}/${key}.webp`));
 for (const part of ["desk", "desk-night", "lid", "tray", "lock", "turns/tax", "turns/pay", "turns/salcmp", "turns/rate"]) ok(`light toolbox part: ${part}`, existsSync(`public/home-tools/light-toolbox/${part}.webp`));
 for (const rule of readFileSync("src/components/home/tools-machine/light/light-toolbox.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}@;]+)\{(?!\s*html)/g)) {
   ok(`light rule stays out of dark: ${rule[1].trim().slice(0, 60)}`, rule[1].trim().startsWith("(") || /^\s*html:not\(\.dark\) \.ttm/.test(rule[1]) || rule[1].trim().startsWith(".dark .ttm :is(.tl-box"));

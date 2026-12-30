@@ -13,7 +13,7 @@ import { matchTools, pageOf, savedChoices, type Match } from "./model";
 import { BOX_IN_DARK, isMachine, sectionCss } from "./look";
 import { lessMotion, turnPage, type Motion } from "./motion";
 import { LightBox, LightTool } from "./light/LightToolbox";
-import { boxLoading, hoverTurn, playLight, playShut } from "./light/motion";
+import { boxLoading, hoverTurn, loadAhead, playLight, playShut } from "./light/motion";
 import css from "./tools-machine.css?inline";
 import lightCss from "./light/light-toolbox.css?inline";
 import darkBoxCss from "./light/dark-toolbox.css?inline";
@@ -117,6 +117,8 @@ export default function ToolsMachine() {
   const items = matches.slice(start, end);
   const range = matches.length ? `${start + 1}–${end} of ${matches.length}` : "Choose a category";
   const shownCount = useRef(matches.length);
+  const upcoming = useRef<string[]>([]);
+  upcoming.current = matches.slice(end, end + 4).map((m) => m.key);
   // With no category chosen the light toolbox is shut, so it has no opening to play.
   const empty = useRef(false);
   empty.current = !matches.length;
@@ -154,7 +156,11 @@ export default function ToolsMachine() {
   }, [dropOld]);
   const run = useCallback((mine: Motion, hold = false) => {
     motion.current = mine;
-    mine.done.then(() => { if (motion.current === mine) settle(); });
+    mine.done.then(() => {
+      if (motion.current !== mine) return;
+      settle();
+      if (mine.light && visible.current) loadAhead(upcoming.current);
+    });
     if (hold) mine.animations.forEach((a) => a.pause());
     else mine.start?.();
   }, [settle]);
