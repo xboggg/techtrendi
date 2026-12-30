@@ -117,8 +117,14 @@ export default function ToolsMachine() {
   const items = matches.slice(start, end);
   const range = matches.length ? `${start + 1}–${end} of ${matches.length}` : "Choose a category";
   const shownCount = useRef(matches.length);
-  const upcoming = useRef<string[]>([]);
-  upcoming.current = matches.slice(end, end + 4).map((m) => m.key);
+  // The page the visitor is heading for: the next one, or the one before when going back.
+  const coming = useRef({ now: [] as string[], next: [] as string[] });
+  const ahead = turn.dir === 1 ? matches.slice(end, end + 4) : matches.slice(Math.max(0, start - 4), start);
+  coming.current = { now: items.map((m) => m.key), next: ahead.map((m) => m.key) };
+  const getAhead = useCallback((mine: Motion) => {
+    const { now, next: after } = coming.current;
+    if (mine.light) loadAhead(now, after, () => coming.current.now.join() === now.join() && visible.current);
+  }, []);
   // With no category chosen the light toolbox is shut, so it has no opening to play.
   const empty = useRef(false);
   empty.current = !matches.length;
@@ -156,14 +162,10 @@ export default function ToolsMachine() {
   }, [dropOld]);
   const run = useCallback((mine: Motion, hold = false) => {
     motion.current = mine;
-    mine.done.then(() => {
-      if (motion.current !== mine) return;
-      settle();
-      if (mine.light && visible.current) loadAhead(upcoming.current);
-    });
+    mine.done.then(() => { if (motion.current === mine) settle(); });
     if (hold) mine.animations.forEach((a) => a.pause());
-    else mine.start?.();
-  }, [settle]);
+    else { mine.start?.(); getAhead(mine); }
+  }, [settle, getAhead]);
   // The first opening, held at its first frame until the machine comes into view.
   const prepare = useCallback(() => {
     motion.current?.cancel();
@@ -250,6 +252,7 @@ export default function ToolsMachine() {
         setSeen(true);
         motion.current?.animations.forEach((a) => { if (a.playState === "paused") a.play(); });
         motion.current?.start?.();
+        if (motion.current) getAhead(motion.current);
       };
       const loading = isMachine() ? null : boxLoading(el);
       if (loading) loading.then(open);
@@ -275,7 +278,7 @@ export default function ToolsMachine() {
       motion.current?.cancel();
       motion.current = null;
     };
-  }, [settle, prepare]);
+  }, [settle, prepare, getAhead]);
 
   const press = (dir: 1 | -1) => { if (step(dir)) focusAfter.current = "step"; };
   const reset = () => { focusAfter.current = "reset"; choose(START_ON); };

@@ -22,7 +22,7 @@ export const RESTS = ["inv", "varb", "price", "contract", "reg", "track", "cv", 
 /** Tools with a drawn full turn (96 frames), and how large their still picture sits in a 192px frame. */
 export const TURN_SIZE: Record<string, number> = { tax: 215, pay: 211, salcmp: 194, rate: 193, ...Object.fromEntries(RESTS.map((key) => [key, 192])) };
 
-type Sheet = { frames: ImageBitmap | null; request: AbortController };
+type Sheet = { frames: ImageBitmap | null; request: AbortController; done?: Promise<void> };
 const sheets = new Map<string, Sheet>();
 // Sheets are unpacked in the background and kept unpacked: doing it while a tool turns makes the turn skip.
 // Each open sheet takes about 14 MB of memory, so only this page and the next are kept; the browser's own cache has the rest.
@@ -38,7 +38,7 @@ export function loadTurn(key: string) {
   if (have) { sheets.delete(key); sheets.set(key, have); return; } // used again: now the newest
   const sheet: Sheet = { frames: null, request: new AbortController() };
   sheets.set(key, sheet);
-  fetch(`/home-tools/light-toolbox/turns/${key}.webp`, { signal: sheet.request.signal })
+  sheet.done = fetch(`/home-tools/light-toolbox/turns/${key}.webp`, { signal: sheet.request.signal })
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
     .then((file) => createImageBitmap(file))
     .then((frames) => { if (sheets.get(key) === sheet) sheet.frames = frames; else frames.close(); })
@@ -51,11 +51,13 @@ export function loadTurn(key: string) {
   }
 }
 
-/** Gets the next page's pictures ready while this one rests, so those tools can turn too. Not on slow or data-saving connections. */
-export function loadAhead(keys: string[]) {
+/** Gets the coming page's pictures ready as soon as this page has its own, so those tools can turn too. Not on slow or data-saving connections. */
+export async function loadAhead(now: string[], coming: string[], wanted: () => boolean) {
   const net = connection();
   if (net?.saveData || (net?.effectiveType && net.effectiveType !== "4g")) return;
-  keys.forEach((key) => {
+  await Promise.all(now.map((key) => sheets.get(key)?.done));
+  if (!wanted()) return;
+  coming.forEach((key) => {
     loadTurn(key);
     if (RESTS.includes(key)) new Image().src = `/home-tools/light-toolbox/rest/${key}.webp`;
   });
