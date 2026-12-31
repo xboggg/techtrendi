@@ -9,7 +9,7 @@
 import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HeroToolSearch, typeIcon, typeLabel, useHeroSearch } from "@/components/home/HeroToolSearch";
-import { onHeroStyle, readHeroStyle } from "@/lib/heroStyle";
+import { chooseHeroStyle, HERO_STYLES, onHeroStyle, readHeroStyle } from "@/lib/heroStyle";
 import { cn } from "@/lib/utils";
 import css from "./digital-ghana-hero.css?inline";
 
@@ -180,6 +180,11 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
         else { place(); setOpen(true); } // shows the "no matches" line
         return;
       }
+      if (action === "style") { // the small button on the panel: the next of the four
+        const at = HERO_STYLES.findIndex((s) => s.mode === readHeroStyle());
+        chooseHeroStyle(HERO_STYLES[(at + 1) % HERO_STYLES.length].mode);
+        return;
+      }
       const page = Object.hasOwn(PAGES, action) ? PAGES[action] : null;
       if (!page) return;
       if (newTab) { window.open(page, "_blank", "noopener"); return; }
@@ -235,6 +240,7 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       // Two frames, as in the supplied preview: the new panel is in place before it rises.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (!hero.isConnected) return;
+        if (root.activeElement?.className === "restyle") return; // picked on the panel itself
         if (handle.getAttribute("aria-expanded") === "true") reveal();
         else hero.showTools(true);
         (handle as HTMLElement).focus({ preventScroll: true });

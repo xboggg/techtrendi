@@ -2,7 +2,8 @@
    Changed for ordinary phones, marked "lighter": the same picture is drawn with less work (paths and
    gradients made once), and about 30 times a second, less often on a slow phone, so taps stay quick.
    Marked "fits the screen": on short phones the map rests a little higher.
-   Marked "still map" (owner, 31 Dec 2026): opening the phone panel no longer moves the map. */
+   Marked "still map" (owner, 31 Dec 2026): opening the phone panel no longer moves the map.
+   Marked "change style" (owner, 31 Dec 2026): a small button beside the closing tab asks the page for the next panel. */
 (()=>{
 const ART_ROOT=new URL('assets/',document.currentScript.src)
 function createScene(v,m,loaded,fail){
@@ -205,6 +206,7 @@ class GhanaHero extends HTMLElement{
  <div class="base" aria-hidden="true"><div class="rods"></div><div class="foot"></div></div>
  <div class="carriage">
  <button class="handle" aria-expanded="false" aria-controls="tools" aria-label="Search and tools"><b></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22"/></svg><span>Search &amp; tools</span><i></i></button>
+ <button type="button" class="restyle" inert>${icon('<path d="M20 11A8 8 0 0 0 6 6L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3M21 20v-5h-5"/>')}Change style</button>
  <div id="tools" class="panel">
  <form role="search">${icon('<circle cx="10" cy="10" r="7.6"/><path d="m16 16 6 6"/>')}<input type="search" aria-label="Search tools and guides" autocomplete="off" placeholder="Search tools and guides…"></form>
  <div class="keys">${items.map(([id,title,col,glyph])=>`<button type="button" aria-label="${title}" data-action="${id}" style="--color:${col}"><i class="hardware"><i class="led"></i><i class="lever"></i><i class="knob"></i>${icon(glyph)}</i><span>${title}</span></button>`).join('')}</div>
@@ -222,6 +224,7 @@ class GhanaHero extends HTMLElement{
  b.classList.remove('fired');void b.offsetWidth;b.classList.add('fired')
  clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('fired'),520)
  emit('tt-action',{action:b.dataset.action})}
+ $('.restyle').onclick=()=>emit('tt-action',{action:'style'}) // change style
  $('.motion').onclick=()=>this.setPaused(!this.paused)
  this.sync=()=>{const active=!this.paused&&this.visible&&!document.hidden;this.scene?.start(active)
  wrap.classList.toggle('still',!active)
@@ -236,8 +239,9 @@ class GhanaHero extends HTMLElement{
  wrap.classList.toggle('expanded',expanded)
  handle.setAttribute('aria-expanded',String(expanded))
  handle.setAttribute('aria-label',expanded?'Close tools':'Search and tools')
- if(!expanded&&panel.contains(root.activeElement))handle.focus({preventScroll:true})
+ if(!expanded&&(panel.contains(root.activeElement)||$('.restyle')===root.activeElement))handle.focus({preventScroll:true})
  panel.inert=old&&!expanded
+ $('.restyle').inert=!expanded
  if(old)this.scene?.reveal(expanded,instant||this.paused||this.motion.matches)
  }
  let touch,ignore=0
@@ -256,7 +260,7 @@ class GhanaHero extends HTMLElement{
  this.layout.observe(this);this.layout.observe(wrap)
  this.sync()
  }
- setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(this.wrap)this.wrap.dataset.mode=mode}
+ setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(this.wrap){this.wrap.dataset.mode=mode;this.wrap.querySelector('.restyle').setAttribute('aria-label','Change style, now '+names[mode])}}
  setPaused(paused){this.paused=paused;this.sync?.();this.dispatchEvent(new CustomEvent('tt-motion',{detail:{paused},bubbles:true}))}
  disconnectedCallback(){this.scene?.dispose();this.observer?.disconnect();this.layout?.disconnect();this.events?.abort()}
 }
