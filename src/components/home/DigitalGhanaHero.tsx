@@ -1,10 +1,10 @@
 // Homepage hero "Digital Ghana 07, Switchable V2" (owner's approved package, 31 Dec 2026).
 // The picture, the motion and the phone control panels are the supplied web component in
-// public/hero-ghana/v2 (the top comments in hero.js and hero.css say what differs). This file only:
+// public/hero-ghana/v3 (the top comments in hero.js and hero.css say what differs). This file only:
 //   - puts a normal heading, still picture and links in the page's HTML, and swaps in the moving
 //     hero once its script and styles are ready. If they never arrive, the normal search box shows;
 //   - joins the hero to the site's own search, pages and "Change homepage style" (phone menu).
-// New versions of those files need a new folder (v3): the live site caches them for a year.
+// New versions of those files need a new folder (v4): the live site caches them for a year.
 import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HeroToolSearch, typeIcon, typeLabel, useHeroSearch } from "@/components/home/HeroToolSearch";
@@ -12,7 +12,7 @@ import { onHeroStyle, readHeroStyle } from "@/lib/heroStyle";
 import { cn } from "@/lib/utils";
 import css from "./digital-ghana-hero.css?inline";
 
-const BASE = "/hero-ghana/v2/";
+const BASE = "/hero-ghana/v3/";
 type HeroElement = HTMLElement & {
   setPanel(mode: string): void;
   showTools(on: boolean, instant?: boolean): void;
@@ -144,8 +144,9 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       const top = 72; // the site header
       const h = hero.getBoundingClientRect();
       const panelTop = h.top + h.width * 1.08;
+      const bottom = h.top + h.width * 1.98; // its full height once open (closed, it is cut to the screen)
       let by = 0;
-      if (h.bottom > window.innerHeight) by = Math.min(h.bottom - window.innerHeight, panelTop - top);
+      if (bottom > window.innerHeight) by = Math.min(bottom - window.innerHeight, panelTop - top);
       else if (panelTop < top) by = panelTop - top;
       if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm() ? "auto" : "smooth" });
     };

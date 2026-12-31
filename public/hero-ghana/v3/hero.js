@@ -1,6 +1,7 @@
 /* TechTrendi Digital Ghana 07, Switchable V2: the owner's supplied hero.js (31 Dec 2026).
    Changed for ordinary phones, marked "lighter": the same picture is drawn with less work (paths and
-   gradients made once), and about 30 times a second, less often on a slow phone, so taps stay quick. */
+   gradients made once), and about 30 times a second, less often on a slow phone, so taps stay quick.
+   Marked "fits the screen": on short phones the map rests a little higher while the panel is closed. */
 (()=>{
 const ART_ROOT=new URL('assets/',document.currentScript.src)
 function createScene(v,m,loaded,fail){
@@ -61,7 +62,8 @@ function fan(x,y,R,t){
  c.rotate(t*1.6);oval(0,0,27,27,hub);c.restore()
 }
 const tracks=(m?['M0 1025L60 996 122 1016','M0 1060L86 1029 125 1046','M852 1080L775 1059 727 1079','M852 1134L720 1095 653 1115','M313 1238L359 1210 366 1164 393 1143']:['M548 743L636 709 662 689 711 672','M625 784L715 751 743 755 795 733','M1671 816L1558 775 1510 783 1427 754','M1671 676L1579 639 1517 666 1450 641','M1113 863L1171 834 1257 856 1280 843']).map(curve)
-let progress=0,moving=0,plate
+let opened=0,moving=0,plate
+let rest=0,resting=0 // fits the screen: how far the map already sits up while the panel is closed (short phones)
 const root=v.parentElement.parentElement
 function makePlate(){
  // One rigid scene. The sky and the lower traces never scroll independently.
@@ -92,19 +94,21 @@ function makePlate(){
  trace(276,1242,68,true)
  return a
 }
+function settle(r){rest=r;if(!running){resting=r;if(ready&&!disposed)draw(time)}}
 function reveal(open,instant){
  cancelAnimationFrame(moving)
- const from=progress,to=+open,start=performance.now()
+ const from=opened,to=+open,start=performance.now()
  function animate(n){
  const u=instant||from===to?1:Math.min(1,Math.max(0,(n-start)/760))
- progress=from+(to-from)*u*u*u*(10+u*(6*u-15))
- root.style.setProperty('--lift',progress)
+ opened=from+(to-from)*u*u*u*(10+u*(6*u-15))
+ root.style.setProperty('--lift',opened)
  if(ready&&!disposed)draw(time)
  moving=u<1&&!disposed?requestAnimationFrame(animate):0
  }
  animate(start)
 }
 function draw(t){
+ const progress=resting+(1-resting)*opened
  const s=m?1.235-.215*progress:1, mapTop=m?390-progress*153:365
  const liftMobile=(1-Math.exp(-t*2.7))*(8+sin(t*1.5)*3)
  const boardScale=1.083-.063*progress,center=410+16*progress
@@ -163,6 +167,7 @@ function tick(n){
  if(watch){const took=n-watch;watch=0;gap+=((took>40?66:32)-gap)*.1}
  if(!moving&&n-drawn<gap-6){request=requestAnimationFrame(tick);return}
  if(last)time+=Math.min(.25,(n-last)/1000)
+ resting+=(rest-resting)*.12
  last=n;if(!moving){draw(time);drawn=watch=n}request=requestAnimationFrame(tick)
 }
 function start(on){
@@ -179,7 +184,7 @@ Promise.all([bg,land,sat,fleet].map(a=>a.decode())).then(()=>{
  w=bg.width;h=bg.height;land.X=m?110:770;land.Y=m?340:40;sat.X=m?610:1370;sat.Y=m?126:65;clip=path(outline)
  ready=true;if(!running)time=3;fit();start(running);loaded()
 }).catch(()=>{if(!disposed)fail()})
-return {start,reveal,dispose(){cancelAnimationFrame(moving);disposed=true;start(false);observer.disconnect()}}
+return {start,reveal,settle,dispose(){cancelAnimationFrame(moving);disposed=true;start(false);observer.disconnect()}}
 }
 const names={cockpit:'Cockpit',cassette:'Cassette deck',camera:'Camera controls',leather:'Leather folio'}
 const items=[['data','Data prices','#ffba00','<path d="M4 21v-3m5 3v-8m5 8V8m5 13V3" stroke-width="3.2"/>'],['scam','Is it a scam?','#44ed2d','<path d="M12 2Q16 5 21 5V11Q21 18 12 22Q3 18 3 11V5Q8 5 12 2Z"/>'],['tax','Tax calculator','#cb6bff','<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 8H20M8 12h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1m4 0h.1"/>'],['ecg','ECG estimator','#12defa','<path d="M14 1L3 14h8l-2 9 12-14h-9z"/>']]
@@ -242,11 +247,13 @@ class GhanaHero extends HTMLElement{
  handle.onpointercancel=()=>touch=null
  wrap.onkeydown=e=>{if(e.key==='Escape'&&expanded)this.showTools(false)}
  this.layout=new ResizeObserver(()=>{let mobile=this.clientWidth<900
- if(this.clientWidth===0||mobile===old)return
+ // fits the screen: the more of the empty board is tucked away, the higher the map sits (0 to 1, 1 = as when open)
+ const settle=()=>{if(mobile&&!expanded){const cut=198-100*wrap.clientHeight/this.clientWidth;this.scene?.settle(Math.min(1,Math.max(0,(cut-41)/40)))}}
+ if(this.clientWidth===0||mobile===old)return settle()
  old=mobile;wrap.classList.toggle('mobile',mobile);wrap.classList.remove('loaded');this.scene?.dispose()
  this.scene=createScene($('canvas'),mobile,()=>wrap.classList.add('loaded'),()=>wrap.classList.add('fallback'))
- this.showTools(false,true);this.sync()})
- this.layout.observe(this)
+ this.showTools(false,true);this.sync();settle()})
+ this.layout.observe(this);this.layout.observe(wrap)
  this.sync()
  }
  setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(this.wrap)this.wrap.dataset.mode=mode}
