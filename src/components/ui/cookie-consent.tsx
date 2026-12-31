@@ -29,7 +29,10 @@ export function CookieConsent() {
   });
 
   const { pathname } = useLocation();
-  const compact = COMPACT_PATH.test(pathname);
+  // The homepage too: the taller bar covered the hero's "Search & tools" button, which has only 56 px
+  // under it on small phones. "home" also tightens the spacing under 360 px, so it stays one row there.
+  const home = pathname === '/';
+  const compact = home || COMPACT_PATH.test(pathname);
   const barRef = useRef<HTMLDivElement>(null);
 
   // While the bar shows, the page scrolls focused fields and #anchors clear of it
@@ -111,21 +114,21 @@ export function CookieConsent() {
   // dark mode); "Learn more" in blue-700 / blue-300. Both at least 4.5:1 in both themes.
   const acceptCls = 'bg-blue-700 text-white hover:bg-blue-800';
 
-  // Data bundle pages: one row, at most 56 px tall on phones, 44 px buttons.
+  // Homepage and data bundle pages: one row, at most 56 px tall on phones, 44 px buttons.
   if (!showSettings && compact) {
     return (
       <div ref={barRef} data-testid="cookie-banner" data-compact="1" className="fixed bottom-0 left-0 right-0 z-[9999] animate-in slide-in-from-bottom duration-300">
-        <div className="bg-card/95 backdrop-blur-md border-t border-border shadow-lg px-4 py-[5px] sm:py-2">
+        <div className={`bg-card/95 backdrop-blur-md border-t border-border shadow-lg px-4 py-[5px] sm:py-2 ${home ? 'max-[359px]:px-2.5' : ''}`}>
           <div className="container mx-auto flex flex-row items-center justify-between gap-2 sm:gap-3 px-0">
             <p className="min-w-0 text-xs text-muted-foreground">
-              We use cookies.{' '}
+              We use cookies{home && <span className="hidden sm:inline"> to improve your experience</span>}.{' '}
               <Link to="/cookies" className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline underline-offset-2 dark:text-blue-300 sm:min-h-0">Learn more</Link>
             </p>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <Button onClick={acceptAll} size="sm" className={`h-11 px-3 text-xs sm:h-8 sm:px-4 ${acceptCls}`}>
+            <div className={`flex shrink-0 items-center gap-1.5 ${home ? 'max-[359px]:gap-0.5' : ''}`}>
+              <Button onClick={acceptAll} size="sm" className={`h-11 px-3 text-xs sm:h-8 sm:px-4 ${home ? 'max-[359px]:px-2.5' : ''} ${acceptCls}`}>
                 Accept
               </Button>
-              <Button onClick={acceptEssential} variant="ghost" size="sm" className="h-11 px-3 text-xs text-foreground sm:h-8">
+              <Button onClick={acceptEssential} variant="ghost" size="sm" className={`h-11 px-3 text-xs text-foreground sm:h-8 ${home ? 'max-[359px]:px-2' : ''}`}>
                 Decline
               </Button>
             </div>
