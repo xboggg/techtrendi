@@ -78,6 +78,8 @@ export function TopicPicker({ options, value, onChange, allName = "All", allLabe
   const pick = (n: string) => { onChange(n); setOpen(false); };
   // Long names ("Online Shopping & Marketplace Scams") were cut off in two narrow columns.
   const longNames = options.some((o) => o.name.length > 22);
+  // Many long names (14 safety topics): a wider menu with three or four columns, so they show at once.
+  const wide = longNames && options.length > 10;
 
   const trigger = (
     <button
@@ -116,8 +118,18 @@ export function TopicPicker({ options, value, onChange, allName = "All", allLabe
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent align="start" sideOffset={8} className="w-[min(560px,calc(100vw-2rem))] rounded-2xl p-3">
-        <TopicList options={options} value={value} onPick={pick} cols={longNames ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-3"} listLabel={label === "Topic" ? "Topics" : label} />
+      {/* Never taller than the free space (it then scrolls inside), and never over the site header:
+          it used to jump above the button at full height, with the first topics off the screen. */}
+      <PopoverContent
+        align={wide ? "center" : "start"}
+        sideOffset={8}
+        collisionPadding={{ top: 90, bottom: 12, left: 16, right: 16 }}
+        className={cn(
+          "max-h-[min(440px,var(--radix-popover-content-available-height))] w-[min(560px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl p-3",
+          wide && "lg:w-[min(820px,calc(100vw-2rem))] xl:w-[1000px]"
+        )}
+      >
+        <TopicList options={options} value={value} onPick={pick} cols={cn("grid-cols-2", (!longNames || wide) && "lg:grid-cols-3", wide && "xl:grid-cols-4")} listLabel={label === "Topic" ? "Topics" : label} />
       </PopoverContent>
     </Popover>
   );
