@@ -82,6 +82,9 @@ jobs:
           # Homepage free tools: tool chest (light) + vending machine (dark),
           # src/config/toolsMachine.ts. Remove this line and redeploy to go back.
           VITE_TOOLS_MACHINE: '1'
+          # Homepage hero "Digital Ghana 07", src/config/digitalGhana.ts.
+          # Remove this line and redeploy to go back to the earlier hero.
+          VITE_DIGITAL_GHANA: '1'
         run: npm run build
 
       - name: AdSense tag check

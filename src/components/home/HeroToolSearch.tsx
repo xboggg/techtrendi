@@ -21,8 +21,8 @@ interface Hit {
   type: "tool" | "guide";
 }
 
-const typeIcon = { tool: Wrench, guide: FileText } as const;
-const typeLabel = { tool: "Tool", guide: "Guide" } as const;
+export const typeIcon = { tool: Wrench, guide: FileText } as const;
+export const typeLabel = { tool: "Tool", guide: "Guide" } as const;
 
 // allTools already holds the data prices page ("ghana-data-bundles", first in the list) once launched.
 const SEARCHABLE_TOOLS = allTools;
@@ -53,30 +53,18 @@ function findTools(q: string): Hit[] {
 
 const NO_HITS: Hit[] = [];
 
-export function HeroToolSearch() {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState("");
+/** Matches for what is typed: tools at once, guides from the database a moment later. */
+export function useHeroSearch(query: string) {
   // Guide matches carry the search they answer: after the text changes, the old guides are never
   // shown or opened by Enter while the new search is still on its way (Codex, PR #95).
   const [guideResult, setGuideResult] = useState<{ q: string; hits: Hit[] }>({ q: "", hits: [] });
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const boxRef = useRef<HTMLDivElement>(null);
 
   const q = query.trim();
   const toolHits = useMemo(() => (q.length >= 2 ? findTools(q).slice(0, 4) : []), [q]);
   const guideHits = guideResult.q === q ? guideResult.hits : NO_HITS;
   const hits = useMemo(() => [...toolHits, ...guideHits].slice(0, 8), [toolHits, guideHits]);
-
-  // Close the dropdown when clicking outside.
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
 
   // Guides from the database (debounced). Tools above are instant.
   useEffect(() => {
@@ -110,6 +98,25 @@ export function HeroToolSearch() {
       clearTimeout(timer);
     };
   }, [q]);
+
+  return { q, hits, loading, active, setActive };
+}
+
+export function HeroToolSearch() {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const { q, hits, loading, active, setActive } = useHeroSearch(query);
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Close the dropdown when clicking outside.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
 
   const go = useCallback((url: string) => {
     setOpen(false);

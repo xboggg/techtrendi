@@ -8,6 +8,8 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { SearchButton } from "@/components/ui/search-modal";
 import { ThemeToggleSimple as ThemeToggle } from "@/components/ui/theme-toggle";
 import { DesktopMenu, PHONE_ROWS, PhonePanel, SITE_NAV, type NavKey } from "@/components/layout/SiteMenus";
+import { HeroStylePicker } from "@/components/layout/HeroStylePicker";
+import { DIGITAL_GHANA_ON } from "@/config/digitalGhana";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -40,7 +42,8 @@ export function Header() {
   // Phone homepage (owner, 25 Dec 2026): the big hero search box is right there, so the small search
   // button steps aside until that box has scrolled away under the header. It also gave the logo no
   // room when signed in. Starts true so the first paint already matches.
-  const [heroSearchInView, setHeroSearchInView] = useState(true);
+  // The Digital Ghana hero keeps its search inside a closed panel on phones, so there the button always shows.
+  const [heroSearchInView, setHeroSearchInView] = useState(!DIGITAL_GHANA_ON);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
@@ -179,7 +182,7 @@ export function Header() {
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className={cn("flex items-center gap-2 shrink-0", DIGITAL_GHANA_ON && isHomepage && "max-[359px]:gap-0 max-[359px]:-mr-4")}>
             <SearchButton className={cn("flex", isHomepage && heroSearchInView && "max-md:hidden")} isOverHero={isOverHero} />
 
             <ThemeToggle className={isOverHero ? "text-white hover:text-white/80 hover:bg-white/10" : ""} />
@@ -355,6 +358,8 @@ export function Header() {
                 ))
               )}
             </div>
+
+            {DIGITAL_GHANA_ON && isHomepage && <HeroStylePicker onPick={() => setIsMobileMenuOpen(false)} />}
 
             <nav
               aria-label="Menu"
