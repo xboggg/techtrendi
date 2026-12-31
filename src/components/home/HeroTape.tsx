@@ -19,7 +19,10 @@ const RESUME_AFTER_MS = 3_000;
 /** A finger has to move this far sideways before it counts as a push, not a tap. */
 const DRAG_START_PX = 6;
 
-export default function HeroTape({ items }: { items: TapeItem[] }) {
+/** `paused`: the visitor paused the hero's moving picture, so the strip waits too (it can still be pushed). */
+export default function HeroTape({ items, paused = false }: { items: TapeItem[]; paused?: boolean }) {
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const wrapRef = useRef<HTMLDivElement>(null);
   const runRef = useRef<HTMLDivElement>(null);
   const firstRef = useRef<HTMLUListElement>(null);
@@ -55,7 +58,7 @@ export default function HeroTape({ items }: { items: TapeItem[] }) {
     const tick = (now: number) => {
       const dt = last ? Math.min(now - last, 50) : 0;
       last = now;
-      if (!still && !hover && !focused && !press && now >= resumeAt && loop > 0) {
+      if (!still && !pausedRef.current && !hover && !focused && !press && now >= resumeAt && loop > 0) {
         offset = wrapAround(offset + (loop / LOOP_MS) * dt);
         draw();
       }

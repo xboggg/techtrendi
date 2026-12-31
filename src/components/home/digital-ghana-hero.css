@@ -1,0 +1,62 @@
+/* Around the supplied hero (public/hero-ghana/v2/hero.css): its size, and the still version that is in
+   the page's HTML. Sizes are copied from hero.css so nothing moves when the moving hero takes over. */
+.dg-wrap { position: relative; z-index: 20; container: dg / inline-size; background: #010818; color: #fff; overflow-x: clip; }
+.dg-stage { position: relative; container-type: inline-size; margin-inline: auto; }
+.dg-hero { position: absolute; inset: 0; }
+.dg-waiting { visibility: hidden; }
+.dg-still { position: relative; overflow: hidden; height: 198vw; height: 198cqw; font-family: "Segoe UI", Arial, sans-serif; }
+.dg-still[hidden] { display: block; visibility: hidden; }
+.dg-poster { position: absolute; left: 0; top: -13cqw; width: 100%; max-width: none; height: auto; }
+.dg-copy { position: absolute; top: 2.25cqw; left: 4.5cqw; }
+.dg-copy h1 { margin: 0; font-size: 9.9vw; font-size: 9.9cqw; font-weight: 900; line-height: .93; letter-spacing: -.035em; white-space: nowrap; color: #fff; text-shadow: 0 .22cqw .6cqw #000b1b96, 0 0 1.4cqw #010a1c88; }
+.dg-copy h1 span { display: block; }
+.dg-copy h1 em { display: block; font-style: normal; font-size: 1.1em; color: #ffca05; }
+.dg-copy p { display: none; }
+.dg-still a { color: #fff; }
+.dg-still a:focus-visible { outline: 3px solid #53dfff; outline-offset: 3px; }
+.dg-still svg { width: 1.35em; height: 1.35em; flex: none; }
+.dg-pill { position: absolute; left: 22cqw; top: 165.3cqw; width: 56cqw; height: clamp(44px, 11.8cqw, 52px); display: flex; align-items: center; justify-content: center; gap: 3cqw; border: 1.4px solid #d0dbe7db; border-radius: 20cqw; font: 650 4.2cqw/1 "Segoe UI", Arial, sans-serif; letter-spacing: -.02em; background: linear-gradient(180deg, #9ac8ef55, transparent 22%, #04101fd9 78%, #344456aa), linear-gradient(115deg, #11233ac9, #08121ec9); }
+.dg-panel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dg-alerts { display: inline-flex; align-items: center; gap: .6em; min-height: 40px; }
+.dg-alerts span { text-decoration: underline; text-underline-offset: .38em; }
+.dg-alerts svg:first-child { color: #ff2529; }
+.dg-plain { position: absolute; left: 4.5%; right: 4.5%; bottom: 20px; }
+.dg-plain #hero-search > label { background: #0b1a33e6; }
+.dg-failed .dg-still { overflow: visible; }
+.dg-failed picture { position: absolute; inset: 0; overflow: hidden; }
+
+/* Tablets and phones on their side: the phone hero is almost twice as tall as it is wide, so it stays
+   narrow enough to fit the screen, and its sides fade into the dark background. */
+@container dg (min-width: 600px) and (max-width: 899.98px) {
+  .dg-stage { max-width: max(460px, calc((100vh - 126px) / 1.98)); max-width: max(460px, calc((100svh - 126px) / 1.98)); }
+  .dg-stage::before, .dg-stage::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 4cqw; pointer-events: none; }
+  .dg-stage::before { left: -1px; background: linear-gradient(90deg, #010818, transparent); }
+  .dg-stage::after { right: -1px; background: linear-gradient(270deg, #010818, transparent); }
+}
+
+@container dg (min-width: 900px) {
+  .dg-still { height: auto; aspect-ratio: 1671 / 808; }
+  .dg-poster { top: -2.45cqw; transform: scaleY(.967); transform-origin: top; -webkit-mask-image: linear-gradient(180deg, transparent 4.35%, #000 6.7%); mask-image: linear-gradient(180deg, transparent 4.35%, #000 6.7%); }
+  .dg-still::before { content: ""; position: absolute; inset: 0 53% 0 0; z-index: 1; background: linear-gradient(180deg, #010b1b00 0%, #04162e 27%, #0a1e38 35%, #04162e 48%, #01091a 68%, transparent 85%); -webkit-mask-image: linear-gradient(90deg, #000 91%, transparent); mask-image: linear-gradient(90deg, #000 91%, transparent); }
+  /* The same two dark patches as hero.css (.art:after, .veil:after): they cover leftovers in the sky picture. */
+  .dg-still::after { content: ""; position: absolute; z-index: 1; top: -2.45cqw; left: 0; right: 0; height: 4.255cqw; background: linear-gradient(90deg, #000819, #07162e, #15263d); clip-path: polygon(0 0, 100% 0, 100% 100%, 76% 100%, 73% 70%, 50% 70%, 48% 100%, 0 100%); -webkit-mask-image: linear-gradient(#000 87%, transparent); mask-image: linear-gradient(#000 87%, transparent); }
+  .dg-copy::before { content: ""; position: absolute; z-index: -1; top: 21.03cqw; left: -4.4cqw; width: 21.62cqw; height: 8.7cqw; background: linear-gradient(#01091a, #02091b); -webkit-mask-image: linear-gradient(180deg, transparent, #000 36%, #000 81%, transparent); mask-image: linear-gradient(180deg, transparent, #000 36%, #000 81%, transparent); border-radius: 0 45% 50% 0; }
+  .dg-copy, .dg-panel, .dg-plain { z-index: 2; left: 4.4%; }
+  .dg-copy { top: 21.5%; width: 40.6%; }
+  .dg-copy h1 { font-size: 5.03cqw; line-height: .99; letter-spacing: -.028em; text-shadow: none; }
+  .dg-copy h1 span { display: inline; }
+  .dg-copy h1 em { font-size: 1.13em; }
+  .dg-copy p { display: block; margin: 1cqw 0 0; font-size: 1.34cqw; line-height: normal; letter-spacing: -.023em; }
+  .dg-pill { display: none; }
+  .dg-panel { top: 52.1%; width: 37.9%; height: auto; overflow: visible; clip-path: none; }
+  .dg-search { display: flex; align-items: center; gap: 1cqw; height: max(40px, 3.8cqw); padding: 0 1.56cqw; border: 1px solid #ccdef5; border-bottom-color: cyan; border-radius: 4em; font-size: max(14px, 1.29cqw); background: linear-gradient(#4463879c, #091d38b8 24%, #051732bc 58%, #0051a899 93%, #00cdff); box-shadow: inset 0 .12em .25em #e2eaff70, inset 0 -.19em .52em #009fff82, 0 .28em .6em #008cff27; }
+  .dg-keys { display: flex; align-items: center; justify-content: space-between; margin: 1.1cqw 0 1.93cqw; }
+  .dg-keys a { display: flex; align-items: center; gap: .51cqw; min-height: 42px; font-size: 1.12cqw; letter-spacing: -.035em; white-space: nowrap; }
+  .dg-keys a + a::before { content: ""; width: 1px; height: 1.31em; margin-right: .21cqw; background: #ffcf31; }
+  .dg-panel .dg-alerts { gap: .75cqw; font-size: max(14px, 1.29cqw); }
+  .dg-plain { top: 52.1%; right: auto; bottom: auto; width: 40%; }
+}
+@container dg (min-width: 900px) and (max-width: 1150px) {
+  .dg-keys { margin: .6cqw 0 1cqw; }
+  .dg-panel .dg-alerts { min-height: 30px; }
+}

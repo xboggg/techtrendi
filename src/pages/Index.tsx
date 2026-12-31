@@ -1,6 +1,7 @@
 // TechTrendi homepage (new design, owner's go 10 Dec 2026; built and checked on /home-preview first).
 // Sections, top to bottom:
-//   1. Hero: "What's trending in tech", the tool search, the scam-alert radar and the gold strip of live facts.
+//   1. Hero: Digital Ghana 07 (DigitalGhanaHero.tsx) when VITE_DIGITAL_GHANA=1, else the earlier one: "What's
+//      trending in tech", the tool search and the scam-alert radar. Both end with the gold strip of live facts.
 //   2. Guides + The Rundown (World / Ghana & Africa).
 //   Sponsored card (src/data/sponsors.ts), same place as before: after the stories, before Online Safety.
 //   3. Online Safety.  4. Free tools (X15 light / X04 dark).  5. Jobs (connected map).
@@ -32,6 +33,8 @@ import { allTools } from "@/data/tools";
 import type { HomeData } from "@/ssg/news-data";
 import type { TapeFacts } from "@/components/home/HeroTapeFacts";
 import HeroTape from "@/components/home/HeroTape";
+import { DigitalGhanaHero } from "@/components/home/DigitalGhanaHero";
+import { DIGITAL_GHANA_ON } from "@/config/digitalGhana";
 
 // The gold strip's data-price and tech-event facts need large code (the data prices toolkit and the
 // events list), so they load just after the page opens; see HeroTapeFacts.tsx.
@@ -179,7 +182,9 @@ function useFloatsOutOfTheWay() {
           ? [[(b.left + b.right) / 2, (b.top + b.bottom) / 2], [b.left + 6, b.top + 6], [b.right - 6, b.top + 6], [b.left + 6, b.bottom - 6], [b.right - 6, b.bottom - 6]]
           : [];
         const covering = pts.some(([x, y]) => {
-          const under = document.elementsFromPoint(x, y).find((e) => !e.closest(f.own));
+          let under = document.elementsFromPoint(x, y).find((e) => !e.closest(f.own));
+          // The Digital Ghana hero keeps its buttons inside its own box: look in there too.
+          if (under?.shadowRoot) under = under.shadowRoot.elementFromPoint(x, y) ?? under;
           return !!under?.closest(TAPPABLE);
         });
         root.classList.toggle(f.cls, covering || (phone && !!f.away?.()));
@@ -320,12 +325,13 @@ export default function Index() {
   const [featuredGuides, setFeaturedGuides] = useState<FeaturedGuide[]>(() => staticFeaturedGuides as FeaturedGuide[]);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(BAKED_HERO_SLIDES);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   useFloatsOutOfTheWay();
 
   // Rotate the hero pictures every 7s (crossfade via .hero-layer in index.css). With reduced
   // motion, stay on the first picture.
   useEffect(() => {
-    if (heroSlides.length < 2) return;
+    if (DIGITAL_GHANA_ON || heroSlides.length < 2) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setHeroIndex((i) => (i + 1) % heroSlides.length), 7000);
     return () => clearInterval(id);
@@ -352,7 +358,7 @@ export default function Index() {
 
   useEffect(() => {
     // Newest hero list from admin; only swaps if it differs from the baked one.
-    supabase
+    if (!DIGITAL_GHANA_ON) supabase
       .from("hero_slides")
       .select(HERO_SELECT)
       .eq("is_active", true)
@@ -426,7 +432,7 @@ export default function Index() {
     );
 
     // Newest scam alerts (the same filter as /security: published and still active).
-    supabase
+    if (!DIGITAL_GHANA_ON) supabase
       .from("security_scam_alerts")
       .select("slug,title")
       .eq("is_published", true)
@@ -492,6 +498,20 @@ export default function Index() {
       {/* Phones (owner, 12 Dec 2026): the hero fills the first screen and the gold strip sits on its bottom
           edge (max-md:min-h-[100svh] + the strip last in this flex column). On a very short phone the
           content is taller than the screen and the strip simply follows it, never covering it. */}
+      {DIGITAL_GHANA_ON ? (
+      <section id="home-hero" className="relative text-white pt-16 md:pt-20" style={{ background: "linear-gradient(90deg, #000919, #172945)" }}>
+        <DigitalGhanaHero onPausedChange={setHeroPaused} />
+        {mounted && (
+          <Suspense fallback={null}>
+            <HeroTapeFacts onChange={onFacts} />
+          </Suspense>
+        )}
+        {/* The same gold strip as below, once; it also waits while the visitor has paused the hero. */}
+        <div className="relative z-10">
+          <HeroTape items={tapeItems} paused={heroPaused} />
+        </div>
+      </section>
+      ) : (
       <section id="home-hero" className="relative bg-slate-950 text-white border-b border-white/10 flex flex-col pt-16 md:pt-20 max-md:min-h-[100svh] lg:min-h-[min(100svh,780px)]">
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden opacity-55">
           {heroSlides.map((s, i) => (
@@ -563,6 +583,7 @@ export default function Index() {
           <HeroTape items={tapeItems} />
         </div>
       </section>
+      )}
 
       {/* 2. GUIDES + THE RUNDOWN (owner's decision 6 Dec 2026: reads as a tech site, not a finance site). */}
       <GuidesSection
