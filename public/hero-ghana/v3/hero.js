@@ -3,7 +3,8 @@
    gradients made once), and about 30 times a second, less often on a slow phone, so taps stay quick.
    Marked "fits the screen": on short phones the map rests a little higher.
    Marked "still map" (owner, 31 Dec 2026): opening the phone panel no longer moves the map.
-   Marked "change style" (owner, 31 Dec 2026): a small button beside the closing tab asks the page for the next panel. */
+   Marked "change style" (owner, 31 Dec 2026): a small button beside the closing tab asks the page for the next panel;
+   the old panel stays until the next one's picture is ready, then fades into it. */
 (()=>{
 const ART_ROOT=new URL('assets/',document.currentScript.src)
 function createScene(v,m,loaded,fail){
@@ -190,12 +191,20 @@ return {start,reveal,settle,dispose(){cancelAnimationFrame(moving);disposed=true
 const names={cockpit:'Cockpit',cassette:'Cassette deck',camera:'Camera controls',leather:'Leather folio'}
 const items=[['data','Data prices','#ffba00','<path d="M4 21v-3m5 3v-8m5 8V8m5 13V3" stroke-width="3.2"/>'],['scam','Is it a scam?','#44ed2d','<path d="M12 2Q16 5 21 5V11Q21 18 12 22Q3 18 3 11V5Q8 5 12 2Z"/>'],['tax','Tax calculator','#cb6bff','<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 8H20M8 12h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1m4 0h.1"/>'],['ecg','ECG estimator','#12defa','<path d="M14 1L3 14h8l-2 9 12-14h-9z"/>']]
 function icon(path){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'}
+// change style: each panel is one picture; load it before it is needed (kept here so it stays ready)
+const photos={},photoUrl=mode=>new URL('../references/'+mode+'.webp',ART_ROOT).href
+function photo(mode){
+ if(!photos[mode]){const img=new Image();img.src=photoUrl(mode)
+ photos[mode]={img,ready:img.decode().catch(()=>{delete photos[mode]})}}
+ return photos[mode].ready
+}
+const nextOf=mode=>{const all=Object.keys(names);return all[(all.indexOf(mode)+1)%all.length]}
 class GhanaHero extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'});this.mode='camera';this.visible=true;this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.paused=this.motion.matches}
  connectedCallback(){
  const root=this.shadowRoot
  this.mode=Object.hasOwn(names,this.getAttribute('panel'))?this.getAttribute('panel'):'camera'
- const css=new URL('../hero.css?v=3',ART_ROOT)
+ const css=new URL('../hero.css?v=4',ART_ROOT)
  root.innerHTML=`<link rel="stylesheet" href="${css.href}">
  <section aria-label="TechTrendi tools" class="hero">
  <div class="art"><canvas aria-hidden="true"></canvas></div>
@@ -241,6 +250,7 @@ class GhanaHero extends HTMLElement{
  handle.setAttribute('aria-label',expanded?'Close tools':'Search and tools')
  if(!expanded&&(panel.contains(root.activeElement)||$('.restyle')===root.activeElement))handle.focus({preventScroll:true})
  panel.inert=old&&!expanded
+ if(old&&expanded)this.readyNext()
  $('.restyle').inert=!expanded
  if(old)this.scene?.reveal(expanded,instant||this.paused||this.motion.matches)
  }
@@ -260,7 +270,22 @@ class GhanaHero extends HTMLElement{
  this.layout.observe(this);this.layout.observe(wrap)
  this.sync()
  }
- setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(this.wrap){this.wrap.dataset.mode=mode;this.wrap.querySelector('.restyle').setAttribute('aria-label','Change style, now '+names[mode])}}
+ setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(!this.wrap)return
+ const wrap=this.wrap,button=wrap.querySelector('.restyle'),before=wrap.dataset.mode
+ button.setAttribute('aria-label','Change style, now '+names[mode])
+ if(!this.scene||!wrap.classList.contains('mobile')||before===mode){wrap.dataset.mode=mode;button.classList.remove('busy');return}
+ button.classList.add('busy')
+ photo(mode).then(()=>{
+ if(this.mode!==mode||!this.isConnected)return // another one was picked meanwhile
+ button.classList.remove('busy')
+ const panel=wrap.querySelector('.panel'),was=document.createElement('div')
+ panel.querySelectorAll('.was').forEach(x=>x.remove())
+ was.className='was';was.style.setProperty('--was','url("'+photoUrl(before)+'")');panel.append(was)
+ wrap.dataset.mode=mode
+ was.animate([{opacity:1},{opacity:0}],{delay:50,duration:this.paused||this.motion.matches?1:280,easing:'ease-in-out',fill:'both'}).onfinish=()=>was.remove()
+ if(wrap.classList.contains('expanded'))this.readyNext()
+ })}
+ readyNext(){if(!navigator.connection?.saveData)photo(nextOf(this.mode))}
  setPaused(paused){this.paused=paused;this.sync?.();this.dispatchEvent(new CustomEvent('tt-motion',{detail:{paused},bubbles:true}))}
  disconnectedCallback(){this.scene?.dispose();this.observer?.disconnect();this.layout?.disconnect();this.events?.abort()}
 }
