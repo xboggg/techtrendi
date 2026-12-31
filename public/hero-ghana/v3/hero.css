@@ -193,3 +193,14 @@ form:focus-within{box-shadow:0 0 20px #00bfff70,inset 0 -4px 12px #00bfff80}inpu
 form{transition-property:box-shadow}
 /* Computers: clear of the site's round AI chat button (56px wide, 24px from the right edge). */
 .hero:not(.mobile) .motion{right:max(1.2%,96px)}
+/* Fits the screen (owner, 31 Dec 2026). The page gives --fit, the height left between the header and the
+   gold strip. Phones: while the panel is closed the empty board at the bottom is tucked away and the
+   button sits above the edge; opening gives the full scene (it changes size once, early in
+   the movement, while the panel is still below the edge, so the page never jumps later). Computers: the page makes the whole scene
+   narrower and lights nothing beyond it; the words grow into the free space on the left (--ext, --words). */
+.mobile{--open:clamp(0,calc((var(--lift) - .35)*1000),1);height:calc(var(--fit,198cqw) + (198cqw - var(--fit,198cqw))*var(--open))}
+.mobile .carriage{transform:translateY(calc(min(57.3cqw,var(--fit,198cqw) - 125.5cqw)*var(--down)))}
+.hero:not(.mobile){overflow:visible;clip-path:inset(0 0 0 -100vw)}
+.hero:not(.mobile) :is(.copy,.panel){transform:translateX(calc(var(--ext,0px)*-.5)) scale(var(--words,1))}
+.hero:not(.mobile) .copy{transform-origin:40.6cqw 13.8cqw}
+.hero:not(.mobile) .panel{transform-origin:40.6cqw -1cqw}
