@@ -4,7 +4,8 @@
 //   - puts a normal heading, still picture and links in the page's HTML, and swaps in the moving
 //     hero once its script and styles are ready. If they never arrive, the normal search box shows;
 //   - joins the hero to the site's own search, pages and "Change homepage style" (phone menu).
-// New versions of those files need a new folder (v4): the live site caches them for a year.
+// The live site caches those files for a year. Changed hero.js or hero.css: raise both ?v= numbers (here
+// and in hero.js, so visitors keep the pictures they have). Changed pictures: new folder (v4).
 import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HeroToolSearch, typeIcon, typeLabel, useHeroSearch } from "@/components/home/HeroToolSearch";
@@ -64,7 +65,7 @@ function loadHero() {
     }
     if (customElements.get("tt-ghana-hero")) return done();
     const s = document.createElement("script");
-    s.src = `${BASE}hero.js`;
+    s.src = `${BASE}hero.js?v=2`;
     s.onload = () => (customElements.get("tt-ghana-hero") ? done() : fail(new Error("hero.js did not start")));
     s.onerror = () => {
       s.remove();
