@@ -1,7 +1,9 @@
 /* TechTrendi Digital Ghana 07, Switchable V2: the owner's supplied hero.js (31 Dec 2026).
    Changed for ordinary phones, marked "lighter": the same picture is drawn with less work (paths and
    gradients made once), and about 30 times a second, less often on a slow phone, so taps stay quick.
-   Marked "fits the screen": on short phones the map rests a little higher while the panel is closed. */
+   Marked "fits the screen": on short phones the map rests a little higher.
+   Marked "still map" (owner, 31 Dec 2026): opening the phone panel no longer moves the map.
+   Marked "change style" (owner, 31 Dec 2026): a small button beside the closing tab asks the page for the next panel. */
 (()=>{
 const ART_ROOT=new URL('assets/',document.currentScript.src)
 function createScene(v,m,loaded,fail){
@@ -63,7 +65,7 @@ function fan(x,y,R,t){
 }
 const tracks=(m?['M0 1025L60 996 122 1016','M0 1060L86 1029 125 1046','M852 1080L775 1059 727 1079','M852 1134L720 1095 653 1115','M313 1238L359 1210 366 1164 393 1143']:['M548 743L636 709 662 689 711 672','M625 784L715 751 743 755 795 733','M1671 816L1558 775 1510 783 1427 754','M1671 676L1579 639 1517 666 1450 641','M1113 863L1171 834 1257 856 1280 843']).map(curve)
 let opened=0,moving=0,plate
-let rest=0,resting=0 // fits the screen: how far the map already sits up while the panel is closed (short phones)
+let rest=0,resting=0 // fits the screen: how far up the map sits (short phones)
 const root=v.parentElement.parentElement
 function makePlate(){
  // One rigid scene. The sky and the lower traces never scroll independently.
@@ -101,14 +103,13 @@ function reveal(open,instant){
  function animate(n){
  const u=instant||from===to?1:Math.min(1,Math.max(0,(n-start)/760))
  opened=from+(to-from)*u*u*u*(10+u*(6*u-15))
- root.style.setProperty('--lift',opened)
- if(ready&&!disposed)draw(time)
+ root.style.setProperty('--lift',opened) // still map: only the panel moves
  moving=u<1&&!disposed?requestAnimationFrame(animate):0
  }
  animate(start)
 }
 function draw(t){
- const progress=resting+(1-resting)*opened
+ const progress=resting // still map
  const s=m?1.235-.215*progress:1, mapTop=m?390-progress*153:365
  const liftMobile=(1-Math.exp(-t*2.7))*(8+sin(t*1.5)*3)
  const boardScale=1.083-.063*progress,center=410+16*progress
@@ -165,10 +166,10 @@ function tick(n){
  if(!running||disposed||!ready)return
  // lighter: about 30 pictures a second; when the phone is struggling, down to 15 so it can keep up
  if(watch){const took=n-watch;watch=0;gap+=((took>40?66:32)-gap)*.1}
- if(!moving&&n-drawn<gap-6){request=requestAnimationFrame(tick);return}
+ if(n-drawn<gap-6){request=requestAnimationFrame(tick);return}
  if(last)time+=Math.min(.25,(n-last)/1000)
  resting+=(rest-resting)*.12
- last=n;if(!moving){draw(time);drawn=watch=n}request=requestAnimationFrame(tick)
+ last=n;draw(time);drawn=watch=n;request=requestAnimationFrame(tick)
 }
 function start(on){
  running=on;last=0;watch=0;cancelAnimationFrame(request)
@@ -194,7 +195,7 @@ class GhanaHero extends HTMLElement{
  connectedCallback(){
  const root=this.shadowRoot
  this.mode=Object.hasOwn(names,this.getAttribute('panel'))?this.getAttribute('panel'):'camera'
- const css=new URL('../hero.css',ART_ROOT)
+ const css=new URL('../hero.css?v=2',ART_ROOT)
  root.innerHTML=`<link rel="stylesheet" href="${css.href}">
  <section aria-label="TechTrendi tools" class="hero">
  <div class="art"><canvas aria-hidden="true"></canvas></div>
@@ -205,6 +206,7 @@ class GhanaHero extends HTMLElement{
  <div class="base" aria-hidden="true"><div class="rods"></div><div class="foot"></div></div>
  <div class="carriage">
  <button class="handle" aria-expanded="false" aria-controls="tools" aria-label="Search and tools"><b></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22"/></svg><span>Search &amp; tools</span><i></i></button>
+ <button type="button" class="restyle" inert>${icon('<path d="M20 11A8 8 0 0 0 6 6L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3M21 20v-5h-5"/>')}Change style</button>
  <div id="tools" class="panel">
  <form role="search">${icon('<circle cx="10" cy="10" r="7.6"/><path d="m16 16 6 6"/>')}<input type="search" aria-label="Search tools and guides" autocomplete="off" placeholder="Search tools and guides…"></form>
  <div class="keys">${items.map(([id,title,col,glyph])=>`<button type="button" aria-label="${title}" data-action="${id}" style="--color:${col}"><i class="hardware"><i class="led"></i><i class="lever"></i><i class="knob"></i>${icon(glyph)}</i><span>${title}</span></button>`).join('')}</div>
@@ -222,6 +224,7 @@ class GhanaHero extends HTMLElement{
  b.classList.remove('fired');void b.offsetWidth;b.classList.add('fired')
  clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('fired'),520)
  emit('tt-action',{action:b.dataset.action})}
+ $('.restyle').onclick=()=>emit('tt-action',{action:'style'}) // change style
  $('.motion').onclick=()=>this.setPaused(!this.paused)
  this.sync=()=>{const active=!this.paused&&this.visible&&!document.hidden;this.scene?.start(active)
  wrap.classList.toggle('still',!active)
@@ -236,8 +239,9 @@ class GhanaHero extends HTMLElement{
  wrap.classList.toggle('expanded',expanded)
  handle.setAttribute('aria-expanded',String(expanded))
  handle.setAttribute('aria-label',expanded?'Close tools':'Search and tools')
- if(!expanded&&panel.contains(root.activeElement))handle.focus({preventScroll:true})
+ if(!expanded&&(panel.contains(root.activeElement)||$('.restyle')===root.activeElement))handle.focus({preventScroll:true})
  panel.inert=old&&!expanded
+ $('.restyle').inert=!expanded
  if(old)this.scene?.reveal(expanded,instant||this.paused||this.motion.matches)
  }
  let touch,ignore=0
@@ -247,8 +251,8 @@ class GhanaHero extends HTMLElement{
  handle.onpointercancel=()=>touch=null
  wrap.onkeydown=e=>{if(e.key==='Escape'&&expanded)this.showTools(false)}
  this.layout=new ResizeObserver(()=>{let mobile=this.clientWidth<900
- // fits the screen: the more of the empty board is tucked away, the higher the map sits (0 to 1, 1 = as when open)
- const settle=()=>{if(mobile&&!expanded){const cut=198-100*wrap.clientHeight/this.clientWidth;this.scene?.settle(Math.min(1,Math.max(0,(cut-41)/40)))}}
+ // fits the screen: the more of the empty board is tucked away, the higher the map sits (0 to 1)
+ const settle=()=>{if(mobile){const cut=198-100*wrap.clientHeight/this.clientWidth;this.scene?.settle(Math.min(1,Math.max(0,(cut-41)/40)))}}
  if(this.clientWidth===0||mobile===old)return settle()
  old=mobile;wrap.classList.toggle('mobile',mobile);wrap.classList.remove('loaded');this.scene?.dispose()
  this.scene=createScene($('canvas'),mobile,()=>wrap.classList.add('loaded'),()=>wrap.classList.add('fallback'))
@@ -256,7 +260,7 @@ class GhanaHero extends HTMLElement{
  this.layout.observe(this);this.layout.observe(wrap)
  this.sync()
  }
- setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(this.wrap)this.wrap.dataset.mode=mode}
+ setPanel(mode){if(!Object.hasOwn(names,mode))return;this.mode=mode;if(this.wrap){this.wrap.dataset.mode=mode;this.wrap.querySelector('.restyle').setAttribute('aria-label','Change style, now '+names[mode])}}
  setPaused(paused){this.paused=paused;this.sync?.();this.dispatchEvent(new CustomEvent('tt-motion',{detail:{paused},bubbles:true}))}
  disconnectedCallback(){this.scene?.dispose();this.observer?.disconnect();this.layout?.disconnect();this.events?.abort()}
 }

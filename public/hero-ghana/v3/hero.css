@@ -194,13 +194,18 @@ form{transition-property:box-shadow}
 /* Computers: clear of the site's round AI chat button (56px wide, 24px from the right edge). */
 .hero:not(.mobile) .motion{right:max(1.2%,96px)}
 /* Fits the screen (owner, 31 Dec 2026). The page gives --fit, the height left between the header and the
-   gold strip. Phones: while the panel is closed the empty board at the bottom is tucked away and the
-   button sits above the edge; opening gives the full scene (it changes size once, early in
-   the movement, while the panel is still below the edge, so the page never jumps later). Computers: the page makes the whole scene
+   gold strip. Phones: the hero is always that height, the page and the map stay still, and the panel
+   rises over them from the bottom edge. --tuck: how much of the legs stays up inside the panel. Computers: the page makes the whole scene
    narrower and lights nothing beyond it; the words grow into the free space on the left (--ext, --words). */
-.mobile{--open:clamp(0,calc((var(--lift) - .35)*1000),1);height:calc(var(--fit,198cqw) + (198cqw - var(--fit,198cqw))*var(--open))}
-.mobile .carriage{transform:translateY(calc(min(57.3cqw,var(--fit,198cqw) - 125.5cqw)*var(--down)))}
+.mobile{--tuck:4.5cqw;height:var(--fit,198cqw)}
+.mobile .carriage{transform:translateY(calc(min(57.3cqw,var(--fit,198cqw) - 125.5cqw)*var(--down) + (var(--fit,198cqw) - 198cqw + var(--tuck))*var(--lift)))}
 .hero:not(.mobile){overflow:visible;clip-path:inset(0 0 0 -100vw)}
 .hero:not(.mobile) :is(.copy,.panel){transform:translateX(calc(var(--ext,0px)*-.5)) scale(var(--words,1))}
 .hero:not(.mobile) .copy{transform-origin:40.6cqw 13.8cqw}
 .hero:not(.mobile) .panel{transform-origin:40.6cqw -1cqw}
+/* "Change style": the same smoked glass as the closing tab, beside it, only while the panel is open. */
+.restyle{display:none}
+.mobile .restyle{position:absolute;z-index:2;top:-2.05cqw;right:4cqw;height:7.6cqw;padding:0 2.6cqw 0 2.1cqw;display:flex;align-items:center;gap:1.3cqw;border:1.4px solid #d0dbe7db;border-radius:20cqw;white-space:nowrap;font:650 max(11px,3.2cqw)/1 "Segoe UI",Arial,sans-serif;text-shadow:0 1px 3px black;background:linear-gradient(180deg,#9ac8ef55,transparent 22%,#04101fd9 78%,#344456aa),linear-gradient(115deg,#11233ae6,#08121ee6);box-shadow:0 3px 4px #0009,inset 0 1px 2px #fff5,inset 0 -1px 2px #000b;opacity:clamp(0,calc(var(--lift)*4 - 3),1);touch-action:manipulation}
+.mobile .restyle svg{width:3.7cqw;height:3.7cqw;color:#53dfff}
+.mobile .restyle:after{content:"";position:absolute;inset:auto 0 0;height:max(44px,100%)}
+.mobile .restyle:active{filter:brightness(1.25)}

@@ -4,11 +4,12 @@
 //   - puts a normal heading, still picture and links in the page's HTML, and swaps in the moving
 //     hero once its script and styles are ready. If they never arrive, the normal search box shows;
 //   - joins the hero to the site's own search, pages and "Change homepage style" (phone menu).
-// New versions of those files need a new folder (v4): the live site caches them for a year.
+// The live site caches those files for a year. Changed hero.js or hero.css: raise both ?v= numbers (here
+// and in hero.js, so visitors keep the pictures they have). Changed pictures: new folder (v4).
 import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HeroToolSearch, typeIcon, typeLabel, useHeroSearch } from "@/components/home/HeroToolSearch";
-import { onHeroStyle, readHeroStyle } from "@/lib/heroStyle";
+import { chooseHeroStyle, HERO_STYLES, onHeroStyle, readHeroStyle } from "@/lib/heroStyle";
 import { cn } from "@/lib/utils";
 import css from "./digital-ghana-hero.css?inline";
 
@@ -64,7 +65,7 @@ function loadHero() {
     }
     if (customElements.get("tt-ghana-hero")) return done();
     const s = document.createElement("script");
-    s.src = `${BASE}hero.js`;
+    s.src = `${BASE}hero.js?v=2`;
     s.onload = () => (customElements.get("tt-ghana-hero") ? done() : fail(new Error("hero.js did not start")));
     s.onerror = () => {
       s.remove();
@@ -139,18 +140,18 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       link.addEventListener("error", broken, { signal });
     }
 
-    // Opening the panel: bring all of it onto the screen (phones shorter than the hero).
+    // Opening the panel does not move the page, unless part of the panel would be off the screen
+    // (page already scrolled, or a phone on its side).
     const reveal = () => {
       const top = 72; // the site header
       const h = hero.getBoundingClientRect();
-      const panelTop = h.top + h.width * 1.08;
-      const bottom = h.top + h.width * 1.98; // its full height once open (closed, it is cut to the screen)
+      const panelTop = h.bottom - h.width * 0.87;
       let by = 0;
-      if (bottom > window.innerHeight) by = Math.min(bottom - window.innerHeight, panelTop - top);
+      if (h.bottom > window.innerHeight) by = Math.min(h.bottom - window.innerHeight, panelTop - top);
       else if (panelTop < top) by = panelTop - top;
       if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm() ? "auto" : "smooth" });
     };
-    // Closing it on a phone: slide back up, so the whole hero is on the screen again.
+    // Closing it on a phone: if the page had moved (typing does that too), slide back up, so the whole hero is on the screen again.
     let wasOpen = false;
     const opened = new MutationObserver(() => {
       const isOpen = handle.getAttribute("aria-expanded") === "true";
@@ -177,6 +178,11 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
         const { hits: h, active: a } = search.current;
         if (h[a]) go(h[a].url);
         else { place(); setOpen(true); } // shows the "no matches" line
+        return;
+      }
+      if (action === "style") { // the small button on the panel: the next of the four
+        const at = HERO_STYLES.findIndex((s) => s.mode === readHeroStyle());
+        chooseHeroStyle(HERO_STYLES[(at + 1) % HERO_STYLES.length].mode);
         return;
       }
       const page = Object.hasOwn(PAGES, action) ? PAGES[action] : null;
@@ -234,6 +240,7 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       // Two frames, as in the supplied preview: the new panel is in place before it rises.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (!hero.isConnected) return;
+        if (root.activeElement?.className === "restyle") return; // picked on the panel itself
         if (handle.getAttribute("aria-expanded") === "true") reveal();
         else hero.showTools(true);
         (handle as HTMLElement).focus({ preventScroll: true });
