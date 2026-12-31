@@ -9,6 +9,7 @@ import staticCyberAwareness from "@/data/cyber-awareness.json";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CardModal } from "@/components/ui/card-modal";
+import { Awareness, useAwareness } from "./Awareness";
 
 interface Post {
   id: string;
@@ -33,22 +34,6 @@ const creepyCatColors: Record<string, string> = {
   "Your Data for Sale": "from-fuchsia-500/20 to-fuchsia-900/10 border-fuchsia-500/20",
   "Phone Permissions Gone Wrong": "from-amber-500/20 to-amber-900/10 border-amber-500/20",
   "AI Is Watching": "from-violet-500/20 to-violet-900/10 border-violet-500/20",
-};
-
-const cyberCatColors: Record<string, string> = {
-  "Real-Life Scam Teardowns": "from-red-500/20 to-red-900/10 border-red-500/20",
-  "Password & Account Fallacies": "from-yellow-500/20 to-yellow-900/10 border-yellow-500/20",
-  "Smart Home & Physical Security": "from-green-500/20 to-green-900/10 border-green-500/20",
-  "Travel & Public Space Safety": "from-blue-500/20 to-blue-900/10 border-blue-500/20",
-  "Identity & Data": "from-purple-500/20 to-purple-900/10 border-purple-500/20",
-  "Money & Banking Scams": "from-emerald-500/20 to-emerald-900/10 border-emerald-500/20",
-  "Social Media & Romance Scams": "from-pink-500/20 to-pink-900/10 border-pink-500/20",
-  "Online Shopping & Marketplace Scams": "from-orange-500/20 to-orange-900/10 border-orange-500/20",
-  "Job & Investment Scams": "from-amber-500/20 to-amber-900/10 border-amber-500/20",
-  "Phishing & Fake Messages": "from-cyan-500/20 to-cyan-900/10 border-cyan-500/20",
-  "Tech Support & Device Scams": "from-rose-500/20 to-rose-900/10 border-rose-500/20",
-  "AI-Powered Scams": "from-violet-500/20 to-violet-900/10 border-violet-500/20",
-  "Everyday Safety Habits": "from-teal-500/20 to-teal-900/10 border-teal-500/20",
 };
 
 function CardItem({
@@ -339,12 +324,12 @@ function CarouselRow({
 export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" | "safety" | "creepy" }) {
   // Initialize with static data — sections always show, API updates silently
   const [creepyPosts, setCreepyPosts] = useState<Post[]>(staticCreepyTech as Post[]);
-  const [cyberPosts, setCyberPosts] = useState<Post[]>(staticCyberAwareness as Post[]);
   const [modalPost, setModalPost] = useState<Post | null>(null);
   const [modalSource, setModalSource] = useState<"creepy" | "cyber">("creepy");
 
   const showCreepy = variant === "both" || variant === "creepy";
   const showCyber = variant === "both" || variant === "safety";
+  const cyberPosts = useAwareness(staticCyberAwareness as Post[], showCyber, !!modalPost);
 
   useEffect(() => {
     if (showCreepy) supabase
@@ -356,20 +341,13 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
       .then(({ data }) => {
         if (data && data.length > 0) setCreepyPosts(data);
       });
-
-    if (showCyber) supabase
-      .from("cyber_awareness_posts")
-      .select("id, number, title, emoji, category, content")
-      .eq("is_published", true)
-      .order("number")
-      .limit(10)
-      .then(({ data }) => {
-        if (data && data.length > 0) setCyberPosts(data);
-      });
-  }, [showCreepy, showCyber]);
+  }, [showCreepy]);
 
   return (
-    <section className="py-12 md:py-16 bg-zinc-950 dark:bg-background dark:border-t dark:border-border relative overflow-hidden">
+    <section
+      style={showCyber ? { backgroundColor: "#0B0C0F" } : undefined}
+      className="py-12 md:py-16 bg-zinc-950 dark:bg-background dark:border-t dark:border-border relative overflow-hidden"
+    >
       {/* Subtle grid bg */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div
@@ -394,7 +372,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
                 Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">online safety</span> toolkit
               </h2>
-              <p className="text-white/50 mt-2 max-w-xl">
+              <p className="text-white/70 mt-2 max-w-xl">
                 Plain-English guides and quick alerts — from MoMo fraud to romance scams — drawn from Ghana's CSA and SEC.
               </p>
             </div>
@@ -473,7 +451,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
                 </Link>
               </Button>
             </div>
-            <CarouselRow posts={cyberPosts} colorMap={cyberCatColors} onCardClick={(post) => { setModalPost(post); setModalSource("cyber"); }} hintScroll scrollDirection="right" />
+            <Awareness posts={cyberPosts} open={!!modalPost} onOpen={(post) => { setModalPost(post); setModalSource("cyber"); }} />
           </div>
         )}
       </div>
