@@ -150,9 +150,18 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       else if (panelTop < top) by = panelTop - top;
       if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm() ? "auto" : "smooth" });
     };
+    // Closing it on a phone: slide back up, so the whole hero is on the screen again.
+    let wasOpen = false;
     const opened = new MutationObserver(() => {
-      if (handle.getAttribute("aria-expanded") === "true") reveal();
-      else setOpen(false);
+      const isOpen = handle.getAttribute("aria-expanded") === "true";
+      if (isOpen) reveal();
+      else {
+        setOpen(false);
+        if (wasOpen && isPhone() && window.scrollY > 0 && hero.getBoundingClientRect().bottom > 0) {
+          window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+        }
+      }
+      wasOpen = isOpen;
     });
     opened.observe(handle, { attributes: true, attributeFilter: ["aria-expanded"] });
 
