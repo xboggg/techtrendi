@@ -209,3 +209,8 @@ form{transition-property:box-shadow}
 .mobile .restyle svg{width:3.7cqw;height:3.7cqw;color:#53dfff}
 .mobile .restyle:after{content:"";position:absolute;inset:auto 0 0;height:max(44px,100%)}
 .mobile .restyle:active{filter:brightness(1.25)}
+/* The panel before, on top while it fades into the new one; the arrows turn if its picture is still coming. */
+.was{display:none}
+.mobile .was{display:block;position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--was) 0 -146.127cqw/100cqw auto no-repeat}
+.mobile .restyle.busy svg{animation:busy .9s .15s linear infinite}
+@keyframes busy{to{transform:rotate(360deg)}}

@@ -66,7 +66,7 @@ function loadHero() {
     }
     if (customElements.get("tt-ghana-hero")) return done();
     const s = document.createElement("script");
-    s.src = `${BASE}hero.js?v=3`;
+    s.src = `${BASE}hero.js?v=4`;
     s.onload = () => (customElements.get("tt-ghana-hero") ? done() : fail(new Error("hero.js did not start")));
     s.onerror = () => {
       s.remove();
