@@ -1,7 +1,8 @@
 /* TechTrendi Digital Ghana 07, Switchable V2: the owner's supplied hero.js (31 Dec 2026).
    Changed for ordinary phones, marked "lighter": the same picture is drawn with less work (paths and
    gradients made once), and about 30 times a second, less often on a slow phone, so taps stay quick.
-   Marked "fits the screen": on short phones the map rests a little higher while the panel is closed. */
+   Marked "fits the screen": on short phones the map rests a little higher.
+   Marked "still map" (owner, 31 Dec 2026): opening the phone panel no longer moves the map. */
 (()=>{
 const ART_ROOT=new URL('assets/',document.currentScript.src)
 function createScene(v,m,loaded,fail){
@@ -63,7 +64,7 @@ function fan(x,y,R,t){
 }
 const tracks=(m?['M0 1025L60 996 122 1016','M0 1060L86 1029 125 1046','M852 1080L775 1059 727 1079','M852 1134L720 1095 653 1115','M313 1238L359 1210 366 1164 393 1143']:['M548 743L636 709 662 689 711 672','M625 784L715 751 743 755 795 733','M1671 816L1558 775 1510 783 1427 754','M1671 676L1579 639 1517 666 1450 641','M1113 863L1171 834 1257 856 1280 843']).map(curve)
 let opened=0,moving=0,plate
-let rest=0,resting=0 // fits the screen: how far the map already sits up while the panel is closed (short phones)
+let rest=0,resting=0 // fits the screen: how far up the map sits (short phones)
 const root=v.parentElement.parentElement
 function makePlate(){
  // One rigid scene. The sky and the lower traces never scroll independently.
@@ -101,14 +102,13 @@ function reveal(open,instant){
  function animate(n){
  const u=instant||from===to?1:Math.min(1,Math.max(0,(n-start)/760))
  opened=from+(to-from)*u*u*u*(10+u*(6*u-15))
- root.style.setProperty('--lift',opened)
- if(ready&&!disposed)draw(time)
+ root.style.setProperty('--lift',opened) // still map: only the panel moves
  moving=u<1&&!disposed?requestAnimationFrame(animate):0
  }
  animate(start)
 }
 function draw(t){
- const progress=resting+(1-resting)*opened
+ const progress=resting // still map
  const s=m?1.235-.215*progress:1, mapTop=m?390-progress*153:365
  const liftMobile=(1-Math.exp(-t*2.7))*(8+sin(t*1.5)*3)
  const boardScale=1.083-.063*progress,center=410+16*progress
@@ -165,10 +165,10 @@ function tick(n){
  if(!running||disposed||!ready)return
  // lighter: about 30 pictures a second; when the phone is struggling, down to 15 so it can keep up
  if(watch){const took=n-watch;watch=0;gap+=((took>40?66:32)-gap)*.1}
- if(!moving&&n-drawn<gap-6){request=requestAnimationFrame(tick);return}
+ if(n-drawn<gap-6){request=requestAnimationFrame(tick);return}
  if(last)time+=Math.min(.25,(n-last)/1000)
  resting+=(rest-resting)*.12
- last=n;if(!moving){draw(time);drawn=watch=n}request=requestAnimationFrame(tick)
+ last=n;draw(time);drawn=watch=n;request=requestAnimationFrame(tick)
 }
 function start(on){
  running=on;last=0;watch=0;cancelAnimationFrame(request)
@@ -247,8 +247,8 @@ class GhanaHero extends HTMLElement{
  handle.onpointercancel=()=>touch=null
  wrap.onkeydown=e=>{if(e.key==='Escape'&&expanded)this.showTools(false)}
  this.layout=new ResizeObserver(()=>{let mobile=this.clientWidth<900
- // fits the screen: the more of the empty board is tucked away, the higher the map sits (0 to 1, 1 = as when open)
- const settle=()=>{if(mobile&&!expanded){const cut=198-100*wrap.clientHeight/this.clientWidth;this.scene?.settle(Math.min(1,Math.max(0,(cut-41)/40)))}}
+ // fits the screen: the more of the empty board is tucked away, the higher the map sits (0 to 1)
+ const settle=()=>{if(mobile){const cut=198-100*wrap.clientHeight/this.clientWidth;this.scene?.settle(Math.min(1,Math.max(0,(cut-41)/40)))}}
  if(this.clientWidth===0||mobile===old)return settle()
  old=mobile;wrap.classList.toggle('mobile',mobile);wrap.classList.remove('loaded');this.scene?.dispose()
  this.scene=createScene($('canvas'),mobile,()=>wrap.classList.add('loaded'),()=>wrap.classList.add('fallback'))

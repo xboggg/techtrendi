@@ -140,18 +140,18 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       link.addEventListener("error", broken, { signal });
     }
 
-    // Opening the panel: bring all of it onto the screen (phones shorter than the hero).
+    // Opening the panel does not move the page, unless part of the panel would be off the screen
+    // (page already scrolled, or a phone on its side).
     const reveal = () => {
       const top = 72; // the site header
       const h = hero.getBoundingClientRect();
-      const panelTop = h.top + h.width * 1.08;
-      const bottom = h.top + h.width * 1.98; // its full height once open (closed, it is cut to the screen)
+      const panelTop = h.bottom - h.width * 0.87;
       let by = 0;
-      if (bottom > window.innerHeight) by = Math.min(bottom - window.innerHeight, panelTop - top);
+      if (h.bottom > window.innerHeight) by = Math.min(h.bottom - window.innerHeight, panelTop - top);
       else if (panelTop < top) by = panelTop - top;
       if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm() ? "auto" : "smooth" });
     };
-    // Closing it on a phone: slide back up, so the whole hero is on the screen again.
+    // Closing it on a phone: if the page had moved (typing does that too), slide back up, so the whole hero is on the screen again.
     let wasOpen = false;
     const opened = new MutationObserver(() => {
       const isOpen = handle.getAttribute("aria-expanded") === "true";

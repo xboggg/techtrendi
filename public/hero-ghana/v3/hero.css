@@ -194,13 +194,11 @@ form{transition-property:box-shadow}
 /* Computers: clear of the site's round AI chat button (56px wide, 24px from the right edge). */
 .hero:not(.mobile) .motion{right:max(1.2%,96px)}
 /* Fits the screen (owner, 31 Dec 2026). The page gives --fit, the height left between the header and the
-   gold strip. Phones: while the panel is closed the empty board at the bottom is tucked away and the
-   button sits above the edge; opening gives the full scene at once, before the page slides
-   down to it (or the page below the hero would flash by); closing cuts it again near the end. Computers: the page makes the whole scene
+   gold strip. Phones: the hero is always that height, the page and the map stay still, and the panel
+   rises over them from the bottom edge. --tuck: how much of the legs stays up inside the panel. Computers: the page makes the whole scene
    narrower and lights nothing beyond it; the words grow into the free space on the left (--ext, --words). */
-.mobile{--open:clamp(0,calc((var(--lift) - .35)*1000),1);height:calc(var(--fit,198cqw) + (198cqw - var(--fit,198cqw))*var(--open))}
-.mobile.expanded{--open:1}
-.mobile .carriage{transform:translateY(calc(min(57.3cqw,var(--fit,198cqw) - 125.5cqw)*var(--down)))}
+.mobile{--tuck:4.5cqw;height:var(--fit,198cqw)}
+.mobile .carriage{transform:translateY(calc(min(57.3cqw,var(--fit,198cqw) - 125.5cqw)*var(--down) + (var(--fit,198cqw) - 198cqw + var(--tuck))*var(--lift)))}
 .hero:not(.mobile){overflow:visible;clip-path:inset(0 0 0 -100vw)}
 .hero:not(.mobile) :is(.copy,.panel){transform:translateX(calc(var(--ext,0px)*-.5)) scale(var(--words,1))}
 .hero:not(.mobile) .copy{transform-origin:40.6cqw 13.8cqw}
