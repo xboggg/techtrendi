@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Share2 } from "lucide-react";
@@ -54,6 +54,13 @@ export function CardModal({
     };
   }, [post, handleKey]);
 
+  // Every story starts at its top, also when "next" is tapped at the end of a long one.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const postId = post?.id;
+  useEffect(() => {
+    cardRef.current?.scrollTo({ top: 0 });
+  }, [postId]);
+
   const handleShare = async () => {
     if (!post) return;
     // Strip HTML tags + collapse whitespace for a clean one-line teaser.
@@ -100,10 +107,10 @@ export function CardModal({
             exit={{ opacity: 0 }}
           />
 
-          {/* Prev arrow */}
+          {/* Prev arrow: beside the card. On phones there is no room there, see the footer. */}
           <button
             onClick={onPrev}
-            className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+            className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hidden sm:flex items-center justify-center text-white hover:bg-white/20 transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -111,13 +118,14 @@ export function CardModal({
           {/* Next arrow */}
           <button
             onClick={onNext}
-            className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+            className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hidden sm:flex items-center justify-center text-white hover:bg-white/20 transition-colors"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
           {/* Modal card */}
           <motion.div
+            ref={cardRef}
             className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-white/10 shadow-2xl"
             initial={{ opacity: 0, y: 40, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -161,8 +169,26 @@ export function CardModal({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-white/[0.06] flex items-center justify-between">
-              <span className="text-xs text-zinc-600">Use arrow keys to navigate</span>
+            <div className="sticky bottom-0 z-10 bg-zinc-950 sm:static sm:bg-transparent px-4 py-3 sm:px-6 sm:py-4 border-t border-white/[0.06] flex items-center justify-between">
+              <div className="flex items-center gap-3 sm:hidden">
+                <button
+                  type="button"
+                  onClick={onPrev}
+                  aria-label="Previous story"
+                  className="w-11 h-11 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white active:bg-white/20 transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onNext}
+                  aria-label="Next story"
+                  className="w-11 h-11 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white active:bg-white/20 transition-colors"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+              <span className="hidden sm:inline text-xs text-zinc-600">Use arrow keys to navigate</span>
               <button
                 onClick={handleShare}
                 className={cn("flex items-center gap-1.5 text-sm font-medium transition-colors", accentColor)}
