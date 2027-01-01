@@ -1,0 +1,782 @@
+[
+ {
+  "key": "A001",
+  "title": "The Clipboard Spy",
+  "category": "Smartphone Paranoia",
+  "brief": "Clipboard with a raised copy symbol"
+ },
+ {
+  "key": "A002",
+  "title": "When Your Phone Wakes Up by Mistake",
+  "category": "Smartphone Paranoia",
+  "brief": "Studio microphone with a wake pulse"
+ },
+ {
+  "key": "A003",
+  "title": "The \"Significant Locations\" Map",
+  "category": "Smartphone Paranoia",
+  "brief": "Folded map with a red pin"
+ },
+ {
+  "key": "A004",
+  "title": "Apps That Know Where You Are All Day",
+  "category": "Smartphone Paranoia",
+  "brief": "Phone displaying a location pin"
+ },
+ {
+  "key": "A005",
+  "title": "The Bluetooth Beacon in the Shop",
+  "category": "Smartphone Paranoia",
+  "brief": "Round Bluetooth beacon with signal rings"
+ },
+ {
+  "key": "A006",
+  "title": "The App Quietly Eating Your Battery",
+  "category": "Smartphone Paranoia",
+  "brief": "Amber battery gauge losing charge"
+ },
+ {
+  "key": "A007",
+  "title": "The Little Green Dot",
+  "category": "Smartphone Paranoia",
+  "brief": "Phone camera corner with a green indicator"
+ },
+ {
+  "key": "A008",
+  "title": "Spy Apps That Read What You Type",
+  "category": "Smartphone Paranoia",
+  "brief": "Backlit keyboard with highlighted keys"
+ },
+ {
+  "key": "A009",
+  "title": "Wi-Fi Scanning in the Background",
+  "category": "Smartphone Paranoia",
+  "brief": "Wireless router with scanning rings"
+ },
+ {
+  "key": "A010",
+  "title": "The \"Off\" State Myth",
+  "category": "Smartphone Paranoia",
+  "brief": "Power switch with a faint standby pulse"
+ },
+ {
+  "key": "A011",
+  "title": "What Free Mall Wi-Fi Learns About You",
+  "category": "Everyday Surveillance",
+  "brief": "Shopping bag with Wi-Fi arcs and a sign-in tag"
+ },
+ {
+  "key": "A012",
+  "title": "The Open Visitor Book",
+  "category": "Everyday Surveillance",
+  "brief": "Open visitor ledger with an exposed second page"
+ },
+ {
+  "key": "A013",
+  "title": "Sounds Your Ears Can't Hear",
+  "category": "Everyday Surveillance",
+  "brief": "Speaker sending fine wave bands to a phone"
+ },
+ {
+  "key": "A014",
+  "title": "Your Smart TV Is Watching What You Watch",
+  "category": "Everyday Surveillance",
+  "brief": "Television with a returning loop of film frames"
+ },
+ {
+  "key": "A015",
+  "title": "The Used Car Still Linked to Its Old Owner",
+  "category": "Everyday Surveillance",
+  "brief": "Car with a remote key still linked to an old phone"
+ },
+ {
+  "key": "A016",
+  "title": "Doorbell Cameras & Police",
+  "category": "Everyday Surveillance",
+  "brief": "Doorbell lens with a cloud video folder"
+ },
+ {
+  "key": "A017",
+  "title": "What Your Loyalty Card Records",
+  "category": "Everyday Surveillance",
+  "brief": "Loyalty card trailing an itemised receipt"
+ },
+ {
+  "key": "A018",
+  "title": "The CAPTCHA Truth",
+  "category": "Everyday Surveillance",
+  "brief": "Traffic light inside a selected puzzle tile"
+ },
+ {
+  "key": "A019",
+  "title": "Your Wi-Fi Name Says Too Much",
+  "category": "Everyday Surveillance",
+  "brief": "Home router broadcasting a hanging name tag"
+ },
+ {
+  "key": "A020",
+  "title": "Printer Microdots",
+  "category": "Everyday Surveillance",
+  "brief": "Printer sheet under a loupe revealing yellow microdots"
+ },
+ {
+  "key": "A021",
+  "title": "The Charging Cable That Isn't Just a Cable",
+  "category": "Cybersecurity & Scams",
+  "brief": "USB cable with a transparent plug revealing a chip"
+ },
+ {
+  "key": "A022",
+  "title": "Juice Jacking: Myth and Reality",
+  "category": "Cybersecurity & Scams",
+  "brief": "Public charging socket with separate power and data paths"
+ },
+ {
+  "key": "A023",
+  "title": "The Urgent Boss Message",
+  "category": "Cybersecurity & Scams",
+  "brief": "Briefcase on a message bubble with an urgent payment request"
+ },
+ {
+  "key": "A024",
+  "title": "Who Is Really Behind That \"Wrong Number\"?",
+  "category": "Cybersecurity & Scams",
+  "brief": "Unknown caller bubble turning into an investment chart"
+ },
+ {
+  "key": "A025",
+  "title": "The Airplane Mode Exploit",
+  "category": "Cybersecurity & Scams",
+  "brief": "Airplane toggle beside a still-visible location pin"
+ },
+ {
+  "key": "A026",
+  "title": "Hotel Key Cards Can Be Copied",
+  "category": "Cybersecurity & Scams",
+  "brief": "Hotel door lock with two overlapping key cards"
+ },
+ {
+  "key": "A027",
+  "title": "The Parcel That Needs a Small Fee",
+  "category": "Cybersecurity & Scams",
+  "brief": "Delivery box with a coin dangling from a message link"
+ },
+ {
+  "key": "A028",
+  "title": "Public Wi-Fi \"Evil Twins\"",
+  "category": "Cybersecurity & Scams",
+  "brief": "Two identical café hotspots with one mismatched signal"
+ },
+ {
+  "key": "A029",
+  "title": "The Screen Share Trap",
+  "category": "Cybersecurity & Scams",
+  "brief": "Video call mirrored onto a second screen"
+ },
+ {
+  "key": "A030",
+  "title": "SIM Swap: When Your Number Is Stolen",
+  "category": "Cybersecurity & Scams",
+  "brief": "Two SIM cards with the signal shifting between them"
+ },
+ {
+  "key": "A031",
+  "title": "The AI Voice Clone",
+  "category": "AI & The Creepy Future",
+  "brief": "Microphone splitting one voice into matching waveforms"
+ },
+ {
+  "key": "A032",
+  "title": "Your Face Is Searchable",
+  "category": "AI & The Creepy Future",
+  "brief": "Portrait under a search lens with matching photo tiles"
+ },
+ {
+  "key": "A033",
+  "title": "Fake Nude Photos Used for Blackmail",
+  "category": "AI & The Creepy Future",
+  "brief": "Sealed photo frame with a manipulation mark and a lock, no person"
+ },
+ {
+  "key": "A034",
+  "title": "AI Lie Detectors",
+  "category": "AI & The Creepy Future",
+  "brief": "Abstract face scan with a question mark over a waveform"
+ },
+ {
+  "key": "A035",
+  "title": "The Predictive Policing Algorithm",
+  "category": "AI & The Creepy Future",
+  "brief": "City grid with a repeating patrol loop over one block"
+ },
+ {
+  "key": "A036",
+  "title": "Your AI Companion Remembers Everything",
+  "category": "AI & The Creepy Future",
+  "brief": "Heart-shaped chat bubble feeding a memory drawer"
+ },
+ {
+  "key": "A037",
+  "title": "The Dead Bot",
+  "category": "AI & The Creepy Future",
+  "brief": "Memorial photo frame with a muted voice bubble"
+ },
+ {
+  "key": "A038",
+  "title": "Your Price Might Not Be My Price",
+  "category": "AI & The Creepy Future",
+  "brief": "Same shopping bag with two different price tags"
+ },
+ {
+  "key": "A039",
+  "title": "The Photo That Comes Alive",
+  "category": "AI & The Creepy Future",
+  "brief": "Vintage photo frame with a short film strip emerging"
+ },
+ {
+  "key": "A040",
+  "title": "AI Job Interviewers",
+  "category": "AI & The Creepy Future",
+  "brief": "Résumé and webcam beside a sorting gate"
+ },
+ {
+  "key": "A041",
+  "title": "The Facebook Shadow Profile",
+  "category": "The Invisible Web",
+  "brief": "Contact book projecting an empty profile silhouette"
+ },
+ {
+  "key": "A042",
+  "title": "Google's Voice Recordings",
+  "category": "The Invisible Web",
+  "brief": "Voice recording archive with headphones"
+ },
+ {
+  "key": "A043",
+  "title": "The Incognito Mode Myth",
+  "category": "The Invisible Web",
+  "brief": "Private browser mask with a visible network trail"
+ },
+ {
+  "key": "A044",
+  "title": "Data Broker Profiles",
+  "category": "The Invisible Web",
+  "brief": "Profile folder assembled from several data slips"
+ },
+ {
+  "key": "A045",
+  "title": "Apps That Watch What You Type in Their Browser",
+  "category": "The Invisible Web",
+  "brief": "Mini browser inside an app with highlighted keystrokes"
+ },
+ {
+  "key": "A046",
+  "title": "Browser Fingerprinting",
+  "category": "The Invisible Web",
+  "brief": "Fingerprint built from browser window outlines"
+ },
+ {
+  "key": "A047",
+  "title": "Your DNA as a Business Asset",
+  "category": "The Invisible Web",
+  "brief": "DNA helix attached to a sale tag"
+ },
+ {
+  "key": "A048",
+  "title": "The Invisible Pixel on Websites",
+  "category": "The Invisible Web",
+  "brief": "Browser window with one magnified tracking pixel"
+ },
+ {
+  "key": "A049",
+  "title": "The \"Terms of Service\" Ghost",
+  "category": "The Invisible Web",
+  "brief": "Long rolled agreement with a tiny checked box"
+ },
+ {
+  "key": "A050",
+  "title": "The Deleted Account Illusion",
+  "category": "The Invisible Web",
+  "brief": "Deleted profile leaving a fading backup copy"
+ },
+ {
+  "key": "A051",
+  "title": "Your Baby Monitor May Have a Stranger",
+  "category": "Smart Home Spying",
+  "brief": "Baby monitor beside a crib mobile and an unfamiliar connection"
+ },
+ {
+  "key": "A052",
+  "title": "Alexa Recorded That Conversation",
+  "category": "Smart Home Spying",
+  "brief": "Smart speaker with an accidental recording waveform"
+ },
+ {
+  "key": "A053",
+  "title": "The Smart Bulb That Leaked a Password",
+  "category": "Smart Home Spying",
+  "brief": "Smart bulb with a wireless key slipping out"
+ },
+ {
+  "key": "A054",
+  "title": "When Security Cameras Get Hacked",
+  "category": "Smart Home Spying",
+  "brief": "CCTV camera with an open padlock"
+ },
+ {
+  "key": "A055",
+  "title": "The Smart Fridge That Leaked Emails",
+  "category": "Smart Home Spying",
+  "brief": "Refrigerator screen with a leaking envelope"
+ },
+ {
+  "key": "A056",
+  "title": "The Cheap TV Box With a Secret",
+  "category": "Smart Home Spying",
+  "brief": "Streaming box with a hidden chip under its lid"
+ },
+ {
+  "key": "A057",
+  "title": "Amazon Sidewalk Shares Your Internet",
+  "category": "Smart Home Spying",
+  "brief": "Two neighbouring homes linked by a small wireless bridge"
+ },
+ {
+  "key": "A058",
+  "title": "The Neighbour's Camera Sees You",
+  "category": "Smart Home Spying",
+  "brief": "Boundary fence crossed by a neighbour’s camera cone"
+ },
+ {
+  "key": "A059",
+  "title": "Robot Vacuums Map Your Home",
+  "category": "Smart Home Spying",
+  "brief": "Robot vacuum tracing a room plan"
+ },
+ {
+  "key": "A060",
+  "title": "Smart Plugs Know Your Routine",
+  "category": "Smart Home Spying",
+  "brief": "Smart wall plug with a daily usage clock"
+ },
+ {
+  "key": "A061",
+  "title": "Your MoMo History Tells a Story",
+  "category": "Money & Banking Creep",
+  "brief": "Mobile wallet with a trail of transaction slips"
+ },
+ {
+  "key": "A062",
+  "title": "The Free Budget App's Hidden Price",
+  "category": "Money & Banking Creep",
+  "brief": "Budget pie chart linked to a bank card"
+ },
+ {
+  "key": "A063",
+  "title": "The Loan App Reading Your Texts",
+  "category": "Money & Banking Creep",
+  "brief": "Loan document scanning a stack of text messages"
+ },
+ {
+  "key": "A064",
+  "title": "Your Card Payments Draw a Map",
+  "category": "Money & Banking Creep",
+  "brief": "Payment card drawing a dotted route across a map"
+ },
+ {
+  "key": "A065",
+  "title": "Credit Scores From Your Phone",
+  "category": "Money & Banking Creep",
+  "brief": "Phone feeding a segmented credit gauge"
+ },
+ {
+  "key": "A066",
+  "title": "The Hidden Camera on the ATM",
+  "category": "Money & Banking Creep",
+  "brief": "ATM keypad with a small lens above it"
+ },
+ {
+  "key": "A067",
+  "title": "Buy Now, Pay Later Keeps Notes",
+  "category": "Money & Banking Creep",
+  "brief": "Shopping bag over a calendar split into instalments"
+ },
+ {
+  "key": "A068",
+  "title": "Who Else Can See Your Salary?",
+  "category": "Money & Banking Creep",
+  "brief": "Payslip passing between payroll and bank folders"
+ },
+ {
+  "key": "A069",
+  "title": "The Insurance App That Rates Your Driving",
+  "category": "Money & Banking Creep",
+  "brief": "Car with a speedometer and a trip recorder"
+ },
+ {
+  "key": "A070",
+  "title": "The \"Invite Friends\" Data Grab",
+  "category": "Money & Banking Creep",
+  "brief": "Gift button pulling contacts from an address book"
+ },
+ {
+  "key": "A071",
+  "title": "YouTube Keeps Them Watching",
+  "category": "Kids & Tech",
+  "brief": "Video thumbnails on a looping autoplay track"
+ },
+ {
+  "key": "A072",
+  "title": "Learning Apps That Track Children",
+  "category": "Kids & Tech",
+  "brief": "School tablet with a graduation cap and a tracking trail"
+ },
+ {
+  "key": "A073",
+  "title": "Smart Toys That Listen",
+  "category": "Kids & Tech",
+  "brief": "Teddy bear with a microphone in its ear"
+ },
+ {
+  "key": "A074",
+  "title": "TikTok Learns Your Teen's Mood",
+  "category": "Kids & Tech",
+  "brief": "Vertical video feed with a changing mood dial"
+ },
+ {
+  "key": "A075",
+  "title": "School and Work Devices Can Be Watched",
+  "category": "Kids & Tech",
+  "brief": "School laptop with a management console reflected on screen"
+ },
+ {
+  "key": "A076",
+  "title": "Strangers in Your Child's Game",
+  "category": "Kids & Tech",
+  "brief": "Game controller receiving an unknown chat invite"
+ },
+ {
+  "key": "A077",
+  "title": "Instagram's Own Research on Teens",
+  "category": "Kids & Tech",
+  "brief": "Social photo frame facing a distorted mirror"
+ },
+ {
+  "key": "A078",
+  "title": "Free Kids' Games That Track",
+  "category": "Kids & Tech",
+  "brief": "Game controller with an advertising tag attached"
+ },
+ {
+  "key": "A079",
+  "title": "Keep School Accounts for School",
+  "category": "Kids & Tech",
+  "brief": "School backpack and personal profile separated by a divider"
+ },
+ {
+  "key": "A080",
+  "title": "Game Mods That Steal Accounts",
+  "category": "Kids & Tech",
+  "brief": "Game puzzle piece carrying away an account key"
+ },
+ {
+  "key": "A081",
+  "title": "The App That Shares Your Wi-Fi Password",
+  "category": "Big Tech Watching Africa",
+  "brief": "Wi-Fi key uploaded to a shared cloud"
+ },
+ {
+  "key": "A082",
+  "title": "Truecaller Knows Your Name",
+  "category": "Big Tech Watching Africa",
+  "brief": "Incoming call with a contact card appearing"
+ },
+ {
+  "key": "A083",
+  "title": "The Cables Under the Sea",
+  "category": "Big Tech Watching Africa",
+  "brief": "Cutaway fibre cable crossing a seabed"
+ },
+ {
+  "key": "A084",
+  "title": "Your Eyes for Free Crypto",
+  "category": "Big Tech Watching Africa",
+  "brief": "Iris scanner paired with a digital token"
+ },
+ {
+  "key": "A085",
+  "title": "Copies of Your Ghana Card Everywhere",
+  "category": "Big Tech Watching Africa",
+  "brief": "Stack of generic ID copies with a Ghana colour stripe, no details"
+ },
+ {
+  "key": "A086",
+  "title": "Meta Knows You're Job Hunting",
+  "category": "Big Tech Watching Africa",
+  "brief": "Job briefcase followed by a matching advert tile"
+ },
+ {
+  "key": "A087",
+  "title": "When Aid Data Isn't Safe",
+  "category": "Big Tech Watching Africa",
+  "brief": "Relief parcel beside a shielded biometric record"
+ },
+ {
+  "key": "A088",
+  "title": "Your House on Street View",
+  "category": "Big Tech Watching Africa",
+  "brief": "House framed by a panoramic street camera"
+ },
+ {
+  "key": "A089",
+  "title": "The Lite App With Fewer Protections",
+  "category": "Big Tech Watching Africa",
+  "brief": "Lightweight app tile with a partially missing shield"
+ },
+ {
+  "key": "A090",
+  "title": "Loan Apps That Message Your Contacts",
+  "category": "Big Tech Watching Africa",
+  "brief": "Loan notice branching into several contact bubbles"
+ },
+ {
+  "key": "A091",
+  "title": "WhatsApp Read Receipts Don't Hide Everything",
+  "category": "Social Media Secrets",
+  "brief": "Group chat showing two ticks beside a visible eye"
+ },
+ {
+  "key": "A092",
+  "title": "\"Delete for Everyone\" Isn't a Time Machine",
+  "category": "Social Media Secrets",
+  "brief": "Deleted chat bubble with a surviving notification copy"
+ },
+ {
+  "key": "A093",
+  "title": "Facebook's Secret Mood Experiment",
+  "category": "Social Media Secrets",
+  "brief": "Feed sliders balancing happy and sad reactions"
+ },
+ {
+  "key": "A094",
+  "title": "Who Can See Your \"Close Friends\" Story",
+  "category": "Social Media Secrets",
+  "brief": "Private story ring with a screenshot escaping its edge"
+ },
+ {
+  "key": "A095",
+  "title": "What Ad Systems Guess About You",
+  "category": "Social Media Secrets",
+  "brief": "Ad target built from inferred interest tags"
+ },
+ {
+  "key": "A096",
+  "title": "Your Period App Told Advertisers",
+  "category": "Your Data for Sale",
+  "brief": "Cycle calendar with a private marker passing to an ad tag"
+ },
+ {
+  "key": "A097",
+  "title": "Your Data Is Auctioned in a Split Second",
+  "category": "Your Data for Sale",
+  "brief": "Auction gavel above a rapidly changing ad slot"
+ },
+ {
+  "key": "A098",
+  "title": "Your Face in a Database You Never Joined",
+  "category": "Your Data for Sale",
+  "brief": "Anonymous portrait tiles entering a database drum"
+ },
+ {
+  "key": "A099",
+  "title": "Health Apps Share More Than You Think",
+  "category": "Your Data for Sale",
+  "brief": "Health tracker sharing a pulse trace with a third party"
+ },
+ {
+  "key": "A100",
+  "title": "The Tiny Spy in Your Email",
+  "category": "Your Data for Sale",
+  "brief": "Open email with one enlarged tracking pixel"
+ },
+ {
+  "key": "A101",
+  "title": "That Fun Quiz Wanted Your Data",
+  "category": "Your Data for Sale",
+  "brief": "Quiz card funneling answers into a profile folder"
+ },
+ {
+  "key": "A102",
+  "title": "The Torch App That Sold Your Location",
+  "category": "Phone Permissions Gone Wrong",
+  "brief": "Torch beam revealing a location pin"
+ },
+ {
+  "key": "A103",
+  "title": "Is My Phone Listening to Me?",
+  "category": "Phone Permissions Gone Wrong",
+  "brief": "Muted microphone beside a search trail leading to an advert"
+ },
+ {
+  "key": "A104",
+  "title": "Your Photos Hold Hidden Locations",
+  "category": "Phone Permissions Gone Wrong",
+  "brief": "Photo print with a location pin tucked behind it"
+ },
+ {
+  "key": "A105",
+  "title": "Location \"Off\" Isn't Always Off",
+  "category": "Phone Permissions Gone Wrong",
+  "brief": "Disabled GPS pin surrounded by network signals"
+ },
+ {
+  "key": "A106",
+  "title": "The Free VPN Isn't Free",
+  "category": "Phone Permissions Gone Wrong",
+  "brief": "VPN tunnel ending at a provider’s viewing window"
+ },
+ {
+  "key": "A107",
+  "title": "Keyboard Apps That Leak What You Type",
+  "category": "Phone Permissions Gone Wrong",
+  "brief": "Mobile keyboard sending key trails into a cloud"
+ },
+ {
+  "key": "A108",
+  "title": "AI That Claims to Read Your Politics From Your Face",
+  "category": "AI Is Watching",
+  "brief": "Neutral face scan beside a ballot box and a question mark"
+ },
+ {
+  "key": "A109",
+  "title": "When an Algorithm Judges Families",
+  "category": "AI Is Watching",
+  "brief": "Family silhouettes beside an uncertain assessment dial"
+ },
+ {
+  "key": "A110",
+  "title": "Fake Reviews Written by AI: How to Spot Them",
+  "category": "AI & The Creepy Future",
+  "brief": "Synthetic review bubble with a chip and rating stars"
+ },
+ {
+  "key": "A111",
+  "title": "Who Else Can See Your ID Selfie?",
+  "category": "The Invisible Web",
+  "brief": "ID card and selfie frame routed to a verification desk"
+ },
+ {
+  "key": "A112",
+  "title": "Cameras Watching African Cities: What Is Confirmed",
+  "category": "Big Tech Watching Africa",
+  "brief": "Camera mast above a city skyline with a limited viewing cone"
+ },
+ {
+  "key": "A113",
+  "title": "Fingerprint Clock-In at Work: Know Your Data Rights",
+  "category": "Everyday Surveillance",
+  "brief": "Fingerprint reader with a time clock"
+ },
+ {
+  "key": "A114",
+  "title": "Fake Phone Masts: What They Are and How to Protect Yourself",
+  "category": "Everyday Surveillance",
+  "brief": "Two cellular masts with a phone favouring the stronger signal"
+ },
+ {
+  "key": "A115",
+  "title": "Can Wi-Fi Sense You Moving? What to Know",
+  "category": "Smart Home Spying",
+  "brief": "Router waves bending around a walking silhouette, no camera"
+ },
+ {
+  "key": "A116",
+  "title": "Who Can See Your Phone's Location, and How to Limit It",
+  "category": "Your Data for Sale",
+  "brief": "Cell towers outlining an approximate area around a phone"
+ },
+ {
+  "key": "F01",
+  "title": "Smartphone Paranoia",
+  "category": "Fallback",
+  "brief": "Phone with a privacy shutter"
+ },
+ {
+  "key": "F02",
+  "title": "Everyday Surveillance",
+  "category": "Fallback",
+  "brief": "Street lamp with a wide-angle lens"
+ },
+ {
+  "key": "F03",
+  "title": "Cybersecurity & Scams",
+  "category": "Fallback",
+  "brief": "Shield intercepting a message hook"
+ },
+ {
+  "key": "F04",
+  "title": "AI & The Creepy Future",
+  "category": "Fallback",
+  "brief": "Processor with a branching neural pattern"
+ },
+ {
+  "key": "F05",
+  "title": "The Invisible Web",
+  "category": "Fallback",
+  "brief": "Globe with a hidden layer of connected nodes"
+ },
+ {
+  "key": "F06",
+  "title": "Smart Home Spying",
+  "category": "Fallback",
+  "brief": "House enclosing a connected sensor"
+ },
+ {
+  "key": "F07",
+  "title": "Money & Banking Creep",
+  "category": "Fallback",
+  "brief": "Wallet with a digital transaction trail"
+ },
+ {
+  "key": "F08",
+  "title": "Kids & Tech",
+  "category": "Fallback",
+  "brief": "Toy blocks under a protective arch"
+ },
+ {
+  "key": "F09",
+  "title": "Big Tech Watching Africa",
+  "category": "Fallback",
+  "brief": "African continent with connected data points"
+ },
+ {
+  "key": "F10",
+  "title": "Social Media Secrets",
+  "category": "Fallback",
+  "brief": "Layered chat bubbles behind a privacy screen"
+ },
+ {
+  "key": "F11",
+  "title": "Your Data for Sale",
+  "category": "Fallback",
+  "brief": "Data cylinder with a hanging price tag"
+ },
+ {
+  "key": "F12",
+  "title": "Phone Permissions Gone Wrong",
+  "category": "Fallback",
+  "brief": "Phone with permission sliders"
+ },
+ {
+  "key": "F13",
+  "title": "AI Is Watching",
+  "category": "Fallback",
+  "brief": "Eye inside a processor frame"
+ },
+ {
+  "key": "F14",
+  "title": "Universal",
+  "category": "Fallback",
+  "brief": "Neutral faceted microchip with circuit traces"
+ }
+]

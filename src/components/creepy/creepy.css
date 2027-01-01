@@ -1,0 +1,124 @@
+/* Creepy Tech cards (owner's designs, 1 Jan 2027). Night Desk paper = light theme, Optical Glass = dark theme.
+   The theme is read from <html>, because the library page itself is always on the dark surface. */
+.ctRoot{--ct-sheet:url(/creepy-art/light.webp?v=1);--ct-ink:#131013;--ct-muted:#28201c;--ct-surface:linear-gradient(145deg,#fff3e1,#f4dabc);--ct-edge:linear-gradient(#fff9ee,#bd8d55);--ct-shadow:inset 0 0 2px white,0 2px #996339,0 4px #f4d3a7,0 6px #83512e,0 14px 14px #000c;--ct-pill:linear-gradient(#fff3dc,#bda88e);--ct-grain:.23}
+:root.dark .ctRoot{--ct-sheet:url(/creepy-art/dark.webp?v=1);--ct-ink:white;--ct-muted:#edeaf7;--ct-surface:linear-gradient(125deg,#162447,#0a0a16 50%,#211333);--ct-edge:linear-gradient(125deg,#29bdff,#9994ff 35%,#d167ff 75%,#784dfe);--ct-shadow:inset 3px 2px 8px #259fff80,inset -3px -2px 9px #bd57ff99,0 5px 16px #0007;--ct-pill:linear-gradient(125deg,#29bdff,#9994ff 35%,#d167ff 75%,#784dfe);--ct-grain:.045}
+.ctDarkOnly,:root.dark .ctLightOnly{display:none}
+:root.dark .ctDarkOnly{display:block}
+
+.ctCard{position:relative;isolation:isolate;contain:layout style;container-type:inline-size;min-width:0;padding:17px 19px;text-align:left;color:var(--ct-ink);border:2px solid transparent;border-radius:20px;background:var(--ct-surface) padding-box,var(--ct-edge) border-box;box-shadow:var(--ct-shadow)}
+.ctCard:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:url(/creepy-art/grain.svg);opacity:var(--ct-grain);mix-blend-mode:multiply}
+:root.dark .ctCard:before{mix-blend-mode:normal}
+/* The binder clip on paper; a slow shine on glass. */
+.ctCard:after{content:"";position:absolute;pointer-events:none;top:-23px;right:7%;width:46px;height:54px;background:url(/creepy-art/clip.webp?v=1) center/contain no-repeat;filter:drop-shadow(1px 3px 2px #0008)}
+:root.dark .ctCard:after{inset:-1px;width:auto;height:auto;border-radius:inherit;filter:none;background:linear-gradient(110deg,transparent 30%,#ffffff38 49%,transparent 60%) 100%/300% 100%;animation:ctSheen 9s infinite}
+.ctTopic{display:block;max-width:75%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(9px,2.9cqw,11px);line-height:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ctCard h3{width:66%;margin:7px 0 0;font-size:clamp(15px,5.5cqw,21px);line-height:1.08;font-weight:750;letter-spacing:-.035em;color:inherit}
+.ctCard h3 button{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;padding-bottom:.12em;text-align:left;text-wrap:balance;font:inherit;letter-spacing:inherit;color:inherit;outline:none}
+/* The whole card opens the article. */
+.ctCard h3 button:before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.ctCard:has(h3 button:focus-visible){outline:3px solid #53bcff;outline-offset:-6px}
+:root:not(.dark) .ctCard:has(h3 button:focus-visible){outline-color:#0b5cad}
+.ctCard p{margin:0;color:var(--ct-muted);line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+
+.ctArt{position:absolute;top:10px;right:2.5%;width:29%;max-width:104px;pointer-events:none;filter:drop-shadow(3px 6px 4px #40180370)}
+:root.dark .ctArt{top:5px;filter:drop-shadow(1px 6px 6px #0008)}
+.ctObject{height:77px;object-fit:contain;top:28px}
+:root.dark .ctObject{height:98px;top:8px}
+.ctEmoji{top:28px;font-size:44px;line-height:77px;text-align:center}
+.ctSprite{aspect-ratio:1;background:var(--ct-sheet) var(--x) var(--y)/300% 300% no-repeat}
+.ctSprite>img{position:absolute;width:1px;height:1px;opacity:0}
+.ctSprite:before,.ctSprite:after{position:absolute;pointer-events:none}
+.ctA9{background:url(/creepy-art/power.webp?v=1) center/contain no-repeat}
+/* The ten original pictures each have their own small movement. */
+.ctA0:before,.ctA0:after,.ctA7:after,.ctA8:after{content:"";inset:10%;border-radius:50%;border:1.5px solid #44caff;box-shadow:0 0 6px #009cff;opacity:0;animation:ctPing 3s ease-out infinite}
+.ctA0:before{animation-delay:-1.5s}
+.ctA1:after{content:"";left:66.7%;top:45.6%;width:15%;height:15%;border-radius:50%;background:radial-gradient(white,#87ff26 28%,#4cff00aa 47%,transparent 70%);box-shadow:0 0 14px lime;opacity:0;animation:ctBlink 3s infinite}
+:root.dark .ctA1:after{top:46.2%}
+.ctA2:after{content:"";left:40%;top:51%;width:29%;height:11%;border-radius:2px;background:repeating-linear-gradient(90deg,#ffb526 0 26%,transparent 26% 34%);box-shadow:0 0 6px orange;transform:rotate(-11deg);animation:ctDrain 5s steps(3) infinite}
+:root.dark .ctA2:after{left:38%;top:48%}
+.ctA3:after,.ctA4:after,.ctA5:after,.ctA6:after,.ctA9:after{content:"";inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff66,transparent 56%) 100%/300%;-webkit-mask:var(--ct-sheet) var(--x) var(--y)/300% 300%;mask:var(--ct-sheet) var(--x) var(--y)/300% 300%;animation:ctSheen 5s infinite}
+.ctA9:after{-webkit-mask:url(/creepy-art/power.webp?v=1) center/contain no-repeat;mask:url(/creepy-art/power.webp?v=1) center/contain no-repeat}
+@keyframes ctDrain{0%,15%{clip-path:inset(0)}75%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes ctBlink{0%,40%,100%{opacity:0}55%,70%{opacity:1}}
+@keyframes ctPing{0%{opacity:0;transform:scale(.85)}23%{opacity:.85}100%{opacity:0;transform:scale(1.44)}}
+@keyframes ctSheen{0%{background-position:100%}35%,100%{background-position:0%}}
+@keyframes ctGlow{50%{filter:brightness(1.18)}}
+
+/* Homepage header extras */
+.ctPill{border:1px solid transparent;border-radius:40px;background:linear-gradient(#17171b,#07070a) padding-box,var(--ct-pill) border-box;color:white}
+.ctPill:hover{background:linear-gradient(#26262c,#131317) padding-box,var(--ct-pill) border-box}
+.ctMotion,.ctControls button{display:flex;flex:none;align-items:center;justify-content:center;border:1px solid #ffffff44;border-radius:50%;background:#17171b;color:white}
+.ctMotion{width:42px;height:42px}
+.ctMotion svg{width:16px}
+.ctMotion:hover,.ctControls button:hover{background:#33333a}
+.ctPill:focus-visible,.ctMotion:focus-visible,.ctControls button:focus-visible{outline:3px solid #53bcff;outline-offset:2px}
+.ctProps{display:none}
+@media(min-width:1200px){
+.ctProps{display:block;flex:0 1 340px;align-self:center;height:124px;margin:-10px auto 0;background:url(/creepy-art/desk.webp?v=1) center/contain no-repeat;filter:drop-shadow(2px 9px 5px #000)}
+:root.dark .ctProps{background-image:url(/creepy-art/glass.webp?v=1);filter:none;animation:ctGlow 6s ease-in-out infinite}
+}
+
+/* Homepage carousel */
+.ctCarousel{--gap:20px;--cols:1;position:relative}
+/* Cut off at the sides only: the paper clips stand above the cards and the paper edge below them. */
+.ctView{position:relative;height:221px;touch-action:pan-y pinch-zoom;user-select:none;clip-path:inset(-32px 0 -28px)}
+.ctSlide{position:absolute;inset:0 auto 0 0;width:calc((100% - (var(--cols) - 1)*var(--gap))/var(--cols));cursor:pointer;visibility:hidden;transform:translateX(calc(var(--slot)*(100% + var(--gap)) + var(--drag,0px)));transition:transform .51s cubic-bezier(.22,.7,.25,1)}
+.ctSlide[data-slot="0"],.ctView[data-drag] .ctSlide{visibility:visible}
+.ctSlide[data-slot="-1"],.ctSlide[data-slot="1"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+.ctView[data-drag] .ctSlide{transition:none;cursor:grabbing}
+.ctSlide p{position:absolute;left:19px;right:19px;top:109px;-webkit-line-clamp:4;font-size:clamp(14px,4.2cqw,15.5px)}
+.ctControls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;height:40px;position:relative}
+.ctControls button{width:40px;height:40px}
+.ctControls svg{width:20px}
+.ctControls span{min-width:4rem;text-align:center;font-size:14px;font-weight:500;color:#c5c5cd;font-variant-numeric:tabular-nums}
+@media(min-width:768px){
+.ctCarousel{--cols:2;padding-bottom:8px}
+.ctControls{position:static;height:0;margin:0}
+.ctControls span{position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%)}
+.ctControls button{position:absolute;top:89px;width:44px;height:44px}
+.ctControls button:first-child{left:-23px}
+.ctControls button:last-child{right:-23px}
+.ctSlide[data-slot="1"]{visibility:visible;transition-delay:0s}
+.ctSlide[data-slot="2"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+}
+@media(min-width:1200px){
+.ctCarousel{--cols:3}
+.ctSlide[data-slot="2"]{visibility:visible;transition-delay:0s}
+.ctSlide[data-slot="3"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+}
+@media(min-width:1500px){
+.ctControls button:first-child{left:-54px}
+.ctControls button:last-child{right:-54px}
+}
+@media(min-width:1550px){
+.ctCarousel{--cols:4}
+.ctSlide[data-slot="3"]{visibility:visible;transition-delay:0s}
+.ctSlide[data-slot="4"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+}
+
+/* Library page */
+.ctGrid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:45px 22px}
+@media(min-width:768px){.ctGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1200px){.ctGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ctGrid .ctCard{display:flex;flex-direction:column;min-height:325px;cursor:pointer;transition:transform .28s}
+.ctGrid .ctCard:hover{transform:translateY(-3px)}
+.ctGrid h3{min-height:3.4em}
+.ctGrid p{margin-top:12px;-webkit-line-clamp:6;font-size:15px}
+.ctGrid p.ctFull{display:block;white-space:pre-line}
+.ctActions{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:12px;font-size:14px;font-weight:650;pointer-events:none}
+.ctActions button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:26px;pointer-events:auto}
+.ctActions button{white-space:nowrap}
+.ctActions .ctMore{border:1px solid currentColor}
+.ctActions button:hover{text-decoration:underline;text-underline-offset:3px}
+.ctActions button:focus-visible{outline:3px solid #53bcff;outline-offset:1px}
+:root:not(.dark) .ctActions button:focus-visible{outline-color:#0b5cad}
+.ctActions small{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:12px;font-weight:600;color:var(--ct-muted);white-space:nowrap}
+/* Smallest phones: one tidy line of buttons. */
+@container (max-width:240px){.ctActions{gap:2px;font-size:13px}.ctActions button{padding:0 9px}.ctActions small:last-child{display:none}}
+
+.ctPaused *,.ctPaused *:before,.ctPaused *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.ctRoot .ctCard,.ctRoot .ctCard:after,.ctRoot .ctSprite:before,.ctRoot .ctSprite:after,.ctRoot .ctProps{animation:none!important;transition:none!important}}
+/* Admin picker: the picture fills its little box and stands still. */
+.ctStill .ctArt,:root.dark .ctStill .ctArt{inset:4px;width:auto;height:auto;max-width:none;animation:none}
+.ctStill img.ctObject{width:calc(100% - 8px)!important;height:calc(100% - 8px)!important}
+.ctStill .ctSprite:before,.ctStill .ctSprite:after{display:none}
