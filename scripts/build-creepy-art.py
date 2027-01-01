@@ -2,7 +2,7 @@
 
 Run by hand when the artwork package changes (the PNG masters are 250 MB, so they stay out of git):
   python scripts/build-creepy-art.py <folder with library.json and assets/>
-Needs Pillow. Writes public/creepy-tech/*.webp and src/data/creepyArt*.json.
+Needs Pillow. Writes public/creepy-art/*.webp and src/data/creepyArt*.json.
 Public files are cached for a year: raise ART_VERSION in src/lib/creepyArt.ts after a re-run.
 """
 import json, os, re, sys
@@ -11,7 +11,7 @@ from PIL import Image
 
 src = sys.argv[1]
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-out = os.path.join(root, "public", "creepy-tech")
+out = os.path.join(root, "public", "creepy-art")
 os.makedirs(out, exist_ok=True)
 lib = json.load(open(os.path.join(src, "library.json"), encoding="utf-8"))
 

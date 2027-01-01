@@ -3,7 +3,7 @@
 // → the topic's picture → the universal chip → the article's emoji. Unknown keys are skipped.
 import map from "@/data/creepyArt.json";
 
-// Raise after re-making public/creepy-tech: those files are cached for a year.
+// Raise after re-making public/creepy-art: those files are cached for a year.
 const ART_VERSION = 1;
 
 export interface ArtPost {
@@ -34,7 +34,7 @@ export const isArtKey = (key: string | undefined): key is string => !!key && (fi
 export const spriteOf = (key: string): number | undefined =>
   Object.prototype.hasOwnProperty.call(sprites, key) ? sprites[key] : undefined;
 
-export const artUrl = (name: string) => `/creepy-tech/${name}.webp?v=${ART_VERSION}`;
+export const artUrl = (name: string) => `/creepy-art/${name}.webp?v=${ART_VERSION}`;
 
 /** Every usable picture for a topic, best first. */
 export function categoryArt(category: string, o: ArtOverrides = NO_OVERRIDES): string[] {

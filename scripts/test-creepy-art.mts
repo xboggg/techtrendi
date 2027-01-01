@@ -7,7 +7,7 @@ import { artChoices, artUrl, categoryArt, isArtKey, needsArt, spriteOf } from ".
 let passed = 0, failed = 0;
 const ok = (name: string, good: boolean) => { if (good) passed++; else { failed++; console.log("FAIL", name); } };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const file = (name: string) => `public/creepy-tech/${name}.webp`;
+const file = (name: string) => `public/creepy-art/${name}.webp`;
 const webpWithAlpha = (name: string) => {
   const b = readFileSync(file(name));
   return b.toString("latin1", 8, 12) === "WEBP" && b.toString("latin1", 12, 16) === "VP8X" && (b[20] & 0x10) !== 0;
@@ -34,9 +34,10 @@ ok("odd names are safe", same(artChoices({ id: "constructor", title: "__proto__"
 ok("mapped article is not flagged", !needsArt(post));
 ok("flag clears after a choice", !needsArt(fresh, { post: { new: "A001" }, category: {} }));
 ok("sprites and files do not overlap", map.files.every((k) => spriteOf(k) === undefined));
-ok("address", artUrl("F14").startsWith("/creepy-tech/F14.webp?v="));
+ok("address", artUrl("F14").startsWith("/creepy-art/F14.webp?v="));
 const css = readFileSync("src/components/creepy/creepy.css", "utf8");
 const version = artUrl("x").split("?")[1];
 ok("style sheet uses the same picture version", [...css.matchAll(/\.webp(\?v=\d+)?/g)].every((m) => m[1] === `?${version}`));
+ok("picture folder is not a page address", !existsSync("public/creepy-tech"));
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
