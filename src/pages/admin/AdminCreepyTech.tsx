@@ -1,10 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { AdminLayout } from "./AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, Eye, EyeOff, Trash2, Edit3, Save, X, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, Sparkles, Eye, EyeOff, Trash2, Edit3, Save, X, RefreshCw, ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { artChoices, needsArt, NO_OVERRIDES } from "@/lib/creepyArt";
+import { CreepyArt } from "@/components/creepy/CreepyArt";
+import { ArtworkPicker, type ArtTarget } from "@/components/creepy/ArtworkPicker";
+import { readArtOverrides } from "@/components/creepy/useArtOverrides";
 
 interface Post {
   id: string;
@@ -31,6 +35,25 @@ export default function AdminCreepyTech() {
   const [bulkGenerating, setBulkGenerating] = useState(false);
   const [adminPage, setAdminPage] = useState(1);
   const ADMIN_PER_PAGE = 10;
+  const [art, setArt] = useState(NO_OVERRIDES);
+  const [artReady, setArtReady] = useState(false);
+  const [artTarget, setArtTarget] = useState<ArtTarget | null>(null);
+  const [onlyNeedsArt, setOnlyNeedsArt] = useState(false);
+
+  const fetchArt = useCallback(async () => {
+    try {
+      setArt(await readArtOverrides());
+      setArtReady(true);
+    } catch (err) {
+      // Before the artwork table is added (DOCS/sql/creepy-tech-artwork.sql) the built-in pictures show.
+      console.warn("Creepy Tech artwork choices are not available:", err);
+      setArtReady(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchArt();
+  }, [fetchArt]);
 
   useEffect(() => {
     fetchPosts();
@@ -185,6 +208,10 @@ export default function AdminCreepyTech() {
 
   const publishedCount = posts.filter((p) => p.is_published).length;
   const withContent = posts.filter((p) => p.content).length;
+  const unmatched = posts.filter((p) => needsArt(p, art));
+  const listed = onlyNeedsArt ? unmatched : posts;
+  const adminPages = Math.max(1, Math.ceil(listed.length / ADMIN_PER_PAGE));
+  const currentPage = Math.min(adminPage, adminPages);
 
   return (
     <AdminLayout>
@@ -198,6 +225,22 @@ export default function AdminCreepyTech() {
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant={onlyNeedsArt ? "default" : "outline"}
+              size="sm"
+              aria-pressed={onlyNeedsArt}
+              onClick={() => { setOnlyNeedsArt(!onlyNeedsArt); setAdminPage(1); }}
+            >
+              Needs artwork ({unmatched.length})
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setArtTarget({ scope: "category", categories: [...new Set(posts.map((p) => p.category))].sort((a, b) => a.localeCompare(b)) })}
+            >
+              <ImageIcon className="w-4 h-4 mr-1" />
+              Topic artwork
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -235,7 +278,7 @@ export default function AdminCreepyTech() {
           </div>
         ) : (
           <div className="space-y-3">
-            {posts.slice((adminPage - 1) * ADMIN_PER_PAGE, adminPage * ADMIN_PER_PAGE).map((post) => {
+            {listed.slice((currentPage - 1) * ADMIN_PER_PAGE, currentPage * ADMIN_PER_PAGE).map((post) => {
               const isEditing = editingId === post.id;
               const isGeneratingThis = generating === post.id;
 
@@ -251,6 +294,9 @@ export default function AdminCreepyTech() {
                   <div className="flex items-start gap-3">
                     <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-1 rounded mt-0.5">
                       #{post.number}
+                    </span>
+                    <span className="ctRoot ctStill relative hidden h-14 w-14 shrink-0 sm:block">
+                      <CreepyArt choices={artChoices(post, art)} emoji={post.emoji} />
                     </span>
 
                     <div className="flex-1 min-w-0">
@@ -299,6 +345,11 @@ export default function AdminCreepyTech() {
                                 Published
                               </span>
                             )}
+                            {needsArt(post, art) && (
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                                Needs artwork
+                              </span>
+                            )}
                           </div>
                           <h3 className="font-semibold text-foreground">
                             {post.emoji} {post.title}
@@ -318,6 +369,15 @@ export default function AdminCreepyTech() {
 
                     {!isEditing && (
                       <div className="flex items-center gap-1 shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => setArtTarget({ scope: "post", post })}
+                          title="Artwork"
+                        >
+                          <ImageIcon className="w-4 h-4" />
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"
@@ -378,25 +438,25 @@ export default function AdminCreepyTech() {
         )}
 
         {/* Admin Pagination */}
-        {posts.length > ADMIN_PER_PAGE && (
+        {listed.length > ADMIN_PER_PAGE && (
           <div className="flex items-center justify-center gap-2 mt-6">
             <Button
               variant="outline"
               size="sm"
-              disabled={adminPage === 1}
-              onClick={() => setAdminPage(adminPage - 1)}
+              disabled={currentPage === 1}
+              onClick={() => setAdminPage(currentPage - 1)}
             >
               <ChevronLeft className="w-4 h-4 mr-1" />
               Prev
             </Button>
             <span className="text-sm text-muted-foreground px-3">
-              Page {adminPage} of {Math.ceil(posts.length / ADMIN_PER_PAGE)}
+              Page {currentPage} of {adminPages}
             </span>
             <Button
               variant="outline"
               size="sm"
-              disabled={adminPage >= Math.ceil(posts.length / ADMIN_PER_PAGE)}
-              onClick={() => setAdminPage(adminPage + 1)}
+              disabled={currentPage >= adminPages}
+              onClick={() => setAdminPage(currentPage + 1)}
             >
               Next
               <ChevronRight className="w-4 h-4 ml-1" />
@@ -404,6 +464,7 @@ export default function AdminCreepyTech() {
           </div>
         )}
       </div>
+      <ArtworkPicker target={artTarget} overrides={art} ready={artReady} onClose={() => setArtTarget(null)} onSaved={fetchArt} />
     </AdminLayout>
   );
 }
