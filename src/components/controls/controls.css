@@ -27,3 +27,5 @@ html[data-motion=paused] .tk-at{transition:none}
 /* Reduced motion: the new card fades in instead of sliding. Paused: it is simply there. */
 html[data-motion=reduced] :is(.ttStory,.ctSlide)[data-slot="0"]{animation:tkFade .25s!important}
 @keyframes tkFade{from{opacity:.2}}
+/* Windows high contrast: plain system buttons, so the signs on them always show. */
+@media(forced-colors:active){.tk-key{background:ButtonFace!important;border:1px solid ButtonText;color:ButtonText!important}.tk-key .tk-glyph{background:ButtonText!important;forced-color-adjust:none}}
