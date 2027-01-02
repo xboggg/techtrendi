@@ -7,22 +7,32 @@ export interface CurlMode { phone: boolean; dark: boolean }
 type Rect = readonly [number, number, number, number];
 type Ctx = CanvasRenderingContext2D;
 
-export const areaOf = (m: CurlMode): Rect => (m.phone ? [27, 149, 484, 592] : m.dark ? [0, 188, 680, 465] : [49, 167, 820, 615]);
-const SIDES: Rect[] = [[32, 703, 577, 149], [650, 703, 611, 149]];
-const stageWidth = (m: CurlMode) => (m.phone ? 590 : m.dark ? 1288 : 1320);
+/** Where the pages lie in the artwork: the phone picture, or the wide 3200 x 1000 desk (owner's ZIP, 2 Jan 2027). */
+export const areaOf = (m: CurlMode): Rect => (m.phone ? [27, 149, 484, 592] : m.dark ? [497, 155, 1278, 672] : [499, 147, 1394, 690]);
+/** The curved top edge of the drawn magazine, measured from the artwork: x, y inside the page area. */
+const TOP_EDGE = {
+  light: [[0, 5], [337, 4], [457, 2], [577, 1], [637, 3], [697, 13], [757, 3], [817, 1], [877, 0], [937, 1], [1057, 4], [1117, 5], [1394, 5]],
+  dark: [[0, 7], [339, 6], [459, 2], [519, 1], [579, 3], [639, 13], [699, 3], [759, 1], [819, 1], [879, 2], [939, 3], [1059, 5], [1278, 5]],
+};
+/** The three stories on the wide pages: the left page whole, two on the right page. Keep in step with .rr-slot in the CSS. */
+const WIDE: Record<"light" | "dark", Rect[]> = {
+  light: [[13, 21, 662, 648], [723, 21, 654, 314], [723, 355, 654, 314]],
+  dark: [[13, 23, 604, 626], [665, 23, 596, 303], [665, 346, 596, 303]],
+};
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const SANS = "Arial, Helvetica, sans-serif", SERIF = 'Georgia, "Times New Roman", serif';
 
 interface Options {
   canvas: HTMLCanvasElement;
-  sides: HTMLCanvasElement[];
   pages: RoomGuide[][];
   page: number;
   mode: CurlMode;
   cover: (url: string | null) => string;
   fallback: string;
   reduced: boolean;
+  /** The blank magazine pages of the wide artwork, drawn under the stories. */
+  paper: (dark: boolean) => string;
   onPage: (page: number) => void;
   onBusy: (busy: boolean) => void;
 }
@@ -34,6 +44,8 @@ export class PageCurl {
       resolution, because four times the dots made weak phones stutter (measured 2 Jan 2027). */
   private scale = 1;
   private sharp = 1;
+  private moving = 1;
+  private papers = new Map<string, HTMLImageElement | null>();
   private css = 1;
   private cache = new Map<string, HTMLCanvasElement>();
   private pics = new Map<string, Promise<HTMLImageElement | null>>();
@@ -88,7 +100,6 @@ export class PageCurl {
     this.finish();
     this.o.pages = pages;
     this.page = Math.min(this.page, pages.length - 1);
-    this.o.sides.forEach((c) => delete c.dataset.page);
     this.cache.clear();
     await this.load(this.page);
     if (!this.gone && !this.busy) { this.paint(0); this.idle(); }
@@ -115,7 +126,7 @@ export class PageCurl {
   private setBusy(v: boolean) {
     if (this.busy === v) return;
     this.busy = v;
-    this.grain(v ? 1 : this.sharp);
+    this.grain(v ? this.moving : this.sharp);
     if (v) this.paint(0);
     this.o.onBusy(v);
   }
@@ -130,19 +141,16 @@ export class PageCurl {
   private next() { const n = this.o.pages.length; return (this.page + this.dir + n) % n; }
 
   private size() {
-    const { canvas, sides, mode } = this.o;
+    const { canvas, mode } = this.o;
     const [, , w, h] = areaOf(mode);
     const shown = canvas.clientWidth || w;
     this.css = shown / w;
     // Sharp on good screens without drawing more dots than the movement can afford.
     const dpr = Math.min(window.devicePixelRatio || 1, mode.phone ? 2.5 : 2);
-    this.sharp = Math.min(this.slow ? 1.25 : 2, Math.max(1, this.css * dpr));
+    // The wide pages are drawn dot for dot; the phone picture is shown smaller than it is drawn.
+    this.sharp = Math.min(this.slow ? 1.25 : 2, Math.max(mode.phone ? 1 : 0.4, this.css * dpr));
+    this.moving = Math.min(1, this.sharp);
     this.grain(this.sharp);
-    sides.forEach((c, i) => {
-      c.width = Math.round(SIDES[i][2] * this.sharp);
-      c.height = Math.round(SIDES[i][3] * this.sharp);
-      delete c.dataset.page;
-    });
   }
 
   // ---- pictures ----
@@ -167,7 +175,14 @@ export class PageCurl {
     }
     return p;
   }
-  private load(n: number) { return Promise.all((this.o.pages[n] ?? []).map((g) => this.picture(g))); }
+  private async paper() {
+    const { phone, dark } = this.o.mode, src = this.o.paper(dark);
+    if (phone || this.papers.has(src)) return;
+    const im = new Image();
+    im.src = src;
+    await im.decode().then(() => this.papers.set(src, im), () => this.papers.set(src, null));
+  }
+  private load(n: number) { return Promise.all([this.paper(), ...(this.o.pages[n] ?? []).map((g) => this.picture(g))]); }
   private loaded(n: number) { return (this.o.pages[n] ?? []).every((g) => this.ready.has(this.o.cover(g.cover_image))); }
 
   /** When the browser has nothing else to do: the pages either side, and one dry run of the curl. */
@@ -185,18 +200,18 @@ export class PageCurl {
       const keep = new Set([this.page, ...around]);
       for (const k of this.cache.keys()) if (!keep.has(Number(k.split("/")[2]))) this.cache.delete(k);
       if (this.o.reduced || this.slow) return;
-      for (const n of [this.page, ...around]) later(() => { if (ok() && this.loaded(n)) this.surface(n, 1); });
-      later(() => { if (ok()) { this.surface(around[0], this.sharp); if (this.o.mode.dark && !this.o.mode.phone) [0, 1].forEach((i) => this.sidePic(around[0], i)); } });
+      for (const n of [this.page, ...around]) later(() => { if (ok() && this.loaded(n)) this.surface(n, this.moving); });
+      later(() => { if (ok()) this.surface(around[0], this.sharp); });
       const spare = document.createElement("canvas");
-      [spare.width, spare.height] = [areaOf(this.o.mode)[2], areaOf(this.o.mode)[3]];
+      [spare.width, spare.height] = [areaOf(this.o.mode)[2] * this.moving, areaOf(this.o.mode)[3] * this.moving].map(Math.round);
       const sctx = spare.getContext("2d");
       for (const f of [0.08, 0.5, 0.94]) later(() => {
         if (!ok() || !sctx) return;
         const real = this.ctx, dir = this.dir;
         this.ctx = sctx;
         this.dir = 1;
-        this.scale = 1;
-        this.paint(f, true);
+        this.scale = this.moving;
+        this.paint(f);
         this.ctx = real;
         this.dir = dir;
         this.scale = this.sharp;
@@ -205,19 +220,21 @@ export class PageCurl {
   }
 
   // ---- drawing ----
-  private card(c: Ctx, [x, y, w, h]: Rect, n: number, i: number, kind: "main" | "small" | "side") {
+  private card(c: Ctx, [x, y, w, h]: Rect, n: number, i: number) {
     const g = this.o.pages[n]?.[i];
     if (!g) return;
-    const { phone, dark } = this.o.mode, spread = !phone && !dark;
-    const major = kind === "main", side = kind === "side", caption = spread && !major;
+    const { phone, dark } = this.o.mode, major = i === 0;
+    // On the wide right-hand page the picture stands beside its words, straight on the paper.
+    const beside = !phone && !major;
+    const pw = beside ? Math.round(w * 0.485) : w, ph = h;
     c.save();
     c.translate(x, y);
+    c.save();
     c.beginPath();
-    c.roundRect(0, 0, w, h, phone ? 12 : 9);
+    c.roundRect(0, 0, pw, h, 12);
     c.clip();
-    const pw = side ? Math.round(w * 0.32) : w, ph = caption ? h - 111 : h;
-    c.fillStyle = caption ? "#faebd4" : "#091628";
-    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#091628";
+    c.fillRect(0, 0, pw, h);
     const img = this.ready.get(this.o.cover(g.cover_image));
     if (img) {
       const a = img.naturalWidth, b = img.naturalHeight;
@@ -231,20 +248,22 @@ export class PageCurl {
       c.fillStyle = t;
       c.fillRect(0, 0, pw, ph);
     }
-    if (!caption && !side) {
+    if (!beside) {
       const t = c.createLinearGradient(0, 0, 0, h);
       ([[0, "#0000"], [0.28, "#03091315"], [0.58, "#030814bb"], [1, "#030815fa"]] as const).forEach(([at, v]) => t.addColorStop(at, v));
       c.fillStyle = t;
       c.fillRect(0, 0, w, h);
     }
-    // Room for the folded corner on the first page.
-    const fold = n === 0 && this.o.pages.length > 1 ? (phone && i === 2 ? 35 : spread && i === 2 ? 57 : !phone && dark && i === 0 ? 94 : 0) : 0;
-    const left = side ? pw + 17 : caption ? 1 : phone && !major ? 10 : 17;
-    const max = w - left - (caption ? 2 : 12) - fold;
-    const maxH = side ? 105 : caption ? 83 : h * (major ? 0.53 : 0.54);
+    c.restore();
+    // Room for the folded corner.
+    const fold = phone && n === 0 && i === 2 && this.o.pages.length > 1 ? 35 : 0;
+    const left = beside ? pw + 24 : phone && !major ? 10 : phone ? 17 : 26;
+    const max = w - left - (beside ? 4 : phone ? 12 : 26) - fold;
+    // The lower story stops above the folded corner.
+    const maxH = beside ? h - (i === 2 ? 125 : 45) : h * (major ? 0.53 : 0.54);
     // Never smaller than about 12.5px on the visitor's screen; then "…" (the link has the whole title).
     const least = Math.max(15, Math.ceil(12.5 / this.css));
-    let sz = Math.max(least, major ? (phone ? 34 : spread ? 29 : 37) : phone ? 24 : side ? 25 : 23);
+    let sz = Math.max(least, phone ? (major ? 34 : 24) : major ? 46 : 34);
     let lines: string[] = [];
     const words = (phone ? concise(g.title) : g.title).split(/\s+/);
     for (; ; sz--) {
@@ -264,14 +283,14 @@ export class PageCurl {
       while (s && c.measureText(`${s}…`).width > max) s = s.replace(/\s*\S+$/, "");
       lines[fit - 1] = `${s}…`;
     }
-    const ty = side ? 39 : caption ? ph + 27 : h - (phone ? 13 : 21) - lines.length * sz * 1.09;
+    const fs = Math.max(phone ? (major ? 19 : 16) : major ? 23 : 21, Math.ceil(10.5 / this.css));
+    const ty = beside ? fs + 18 : h - (phone ? 13 : 26) - lines.length * sz * 1.09;
     c.textBaseline = "top";
-    c.fillStyle = caption ? "#261610" : "white";
+    c.fillStyle = beside && !dark ? "#261610" : "white";
     lines.forEach((s, k) => c.fillText(s, left, ty + k * sz * 1.09, max));
-    const fs = Math.max(phone ? (major ? 19 : 16) : major ? 17 : 15, Math.ceil(10.5 / this.css));
     c.font = `bold ${fs}px ${SANS}`;
-    c.fillStyle = caption ? "#844119" : dark ? "#70f6ff" : "#ffe0a2";
-    c.fillText([g.category, g.read_time_minutes && `${g.read_time_minutes} min`].filter(Boolean).join("  ·  "), left, caption ? ph + 6 : side ? 12 : ty - fs - 8, w - left - 12);
+    c.fillStyle = beside && !dark ? "#844119" : dark ? "#70f6ff" : "#ffe0a2";
+    c.fillText([g.category, g.read_time_minutes && `${g.read_time_minutes} min`].filter(Boolean).join("  ·  "), left, beside ? 6 : ty - fs - (phone ? 8 : 12), w - left - (beside ? 0 : 12));
     c.restore();
   }
   private blank(key: string, w: number, h: number, scale: number, draw: (c: Ctx) => void): HTMLCanvasElement {
@@ -286,51 +305,37 @@ export class PageCurl {
     this.cache.set(key, el);
     return el;
   }
-  private sidePic(n: number, i: number) {
-    const [, , w, h] = SIDES[i];
-    return this.blank(`s${i}/${n}`, w, h, this.sharp, (c) => {
-      c.fillStyle = "#091628";
-      c.fillRect(0, 0, w, h);
-      this.card(c, [0, 0, w, h], n, i + 1, "side");
-    });
-  }
   private surface(n: number, scale = this.scale) {
     const { phone, dark } = this.o.mode, [, , w, h] = areaOf(this.o.mode);
     return this.blank(`p/${n}`, w, h, scale, (p) => {
-      p.fillStyle = dark ? "#091628" : "#f9ead4";
+      p.fillStyle = dark ? (phone ? "#091628" : "#1b212c") : phone ? "#f9ead4" : "#efe7da";
       p.fillRect(0, 0, w, h);
-      if (phone) {
-        this.card(p, [16, 15, 452, 316], n, 0, "main");
-        this.card(p, [16, 338, 222, 239], n, 1, "small");
-        this.card(p, [246, 338, 222, 239], n, 2, "small");
-      } else if (!dark) {
-        this.card(p, [23, 31, 384, 557], n, 0, "main");
-        this.card(p, [439, 59, 342, 232], n, 1, "small");
-        this.card(p, [439, 307, 342, 250], n, 2, "small");
-        const g = p.createLinearGradient(370, 0, 470, 0);
-        ["#381c0000", "#30140661", "#42230600"].forEach((v, i) => g.addColorStop(i / 2, v));
-        p.fillStyle = g;
-        p.fillRect(370, 0, 100, h);
-      } else this.card(p, [0, 0, w, h], n, 0, "main");
+      if (phone) ([[16, 15, 452, 316], [16, 338, 222, 239], [246, 338, 222, 239]] as Rect[]).forEach((r, i) => this.card(p, r, n, i));
+      else {
+        const paper = this.papers.get(this.o.paper(dark));
+        if (paper) p.drawImage(paper, 0, 0, w, h);
+        WIDE[dark ? "dark" : "light"].forEach((r, i) => this.card(p, r, n, i));
+      }
     });
   }
   private outline(c: Ctx, w: number, h: number) {
     const { phone, dark } = this.o.mode;
     c.beginPath();
     if (phone) { c.moveTo(11, 21); c.lineTo(w - 17, 6); c.lineTo(w - 3, h - 10); c.lineTo(3, h - 3); }
-    else if (!dark) {
-      c.moveTo(16, 43); c.quadraticCurveTo(340, -10, 420, 26); c.quadraticCurveTo(560, 0, 784, 38); c.lineTo(w - 3, h - 14);
-      c.quadraticCurveTo(457, h - 29, 420, h - 5); c.quadraticCurveTo(365, h - 26, 3, h - 11);
-    } else c.roundRect(0, 0, w, h, 15);
+    else {
+      TOP_EDGE[dark ? "dark" : "light"].forEach(([x, y]) => c.lineTo(x, y));
+      c.lineTo(w, h);
+      c.lineTo(0, h);
+    }
     c.closePath();
     c.clip();
   }
   private corner(c: Ctx, w: number, h: number, t: number) {
     if (t <= 0) return;
-    const { phone, dark } = this.o.mode, spread = !phone && !dark, s = this.scale;
+    const { phone, dark } = this.o.mode, s = this.scale;
     c.save();
-    const size = (phone ? 83 : spread ? 115 : 104) * t;
-    c.translate(w - (phone ? 3 : spread ? 4 : 0), h - (phone ? 10 : spread ? 14 : 0));
+    const size = (phone ? 83 : 132) * t;
+    c.translate(w - (phone ? 3 : 0), h - (phone ? 10 : 0));
     c.scale(size / 100, size / 100);
     const grad = (x: number, y: number, X: number, Y: number, colors: string[]) => {
       const g = c.createLinearGradient(x, y, X, Y);
@@ -355,8 +360,8 @@ export class PageCurl {
     c.stroke();
     c.restore();
   }
-  private paint(f: number, warming = false) {
-    const c = this.ctx, { mode, pages } = this.o, { phone, dark } = mode, spread = !phone && !dark;
+  private paint(f: number) {
+    const c = this.ctx, { mode, pages } = this.o, { phone, dark } = mode, spread = !phone;
     const [, , w, h] = areaOf(mode), pg = this.page, n = f ? this.next() : pg, dir = this.dir;
     const old = this.surface(pg);
     c.setTransform(c.canvas.width / w, 0, 0, c.canvas.height / h, 0, 0);
@@ -412,21 +417,11 @@ export class PageCurl {
       c.restore();
       if (rev) { c.translate(w, 0); c.scale(-1, 1); }
     }
-    // The folded corner of the cover flattens into the turn and comes back with the cover.
-    if (pages.length > 1 && (pg === 0 || n === 0)) this.corner(c, w, h, !f ? 1 : pg === 0 ? 1 - smooth(clamp(f * 9)) : smooth(clamp((f - 0.89) / 0.11)));
+    // The folded corner flattens into the turn and comes back at its end: on phones with the cover, on the
+    // wide magazine with every page.
+    const flat = 1 - smooth(clamp(f * 9)), back = smooth(clamp((f - 0.89) / 0.11));
+    if (pages.length > 1 && (!phone || pg === 0 || n === 0)) this.corner(c, w, h, !f ? 1 : !phone ? Math.max(flat, back) : pg === 0 ? flat : back);
     c.restore();
-    if (warming || phone || !dark) return;
-    this.o.sides.forEach((el, i) => {
-      const ix = f > 0.5 ? n : pg;
-      if (el.dataset.page !== String(ix)) {
-        const sc = el.getContext("2d");
-        sc?.clearRect(0, 0, el.width, el.height);
-        sc?.drawImage(this.sidePic(ix, i), 0, 0, el.width, el.height);
-        el.style.visibility = pages[ix]?.[i + 1] ? "" : "hidden";
-        if (this.loaded(ix)) el.dataset.page = String(ix);
-      }
-      el.style.opacity = f ? String(1 - 0.97 * Math.pow(Math.sin(Math.PI * f), 12)) : "1";
-    });
   }
 
   // ---- turning ----

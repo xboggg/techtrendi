@@ -1,9 +1,10 @@
 // Homepage "Guides" + "Daily Rundown" as the Reading Room: a magazine whose pages curl, and a radio
 // (owner's package "Phase 1 Page Curl", 2 Jan 2027). Rules for what it shows: src/lib/readingRoom.ts.
+// From 900px wide it is the owner's wide desk (3200 x 1000 artwork, 2 Jan 2027) with the buttons on the desk.
 // Real links and text first (they are in the page's HTML); pageCurl.ts draws over them in the browser.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, List, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, List, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useTheme } from "@/contexts/ThemeContext";
 import { concise, dateLabel, editionTheme, latestEdition, radioRows, type Room, type RoomGuide, type Station } from "@/lib/readingRoom";
@@ -14,6 +15,7 @@ import "./reading-room.css";
 
 const NAMES: Record<Station, string> = { world: "World · 5am", africa: "Ghana & Africa · 6pm" };
 const GUIDE_MS = 12000, ROW_MS = 3250, SLIDE_MS = 750;
+const paperOf = (dark: boolean) => `/reading-room/wide-${dark ? "dark" : "light"}-paper.webp`;
 const meta = (g: RoomGuide) => [g.category, g.read_time_minutes && `${g.read_time_minutes} min`].filter(Boolean).join(" · ");
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -32,7 +34,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   const dark = resolvedTheme === "dark";
 
   const wrap = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const side0 = useRef<HTMLCanvasElement>(null), side1 = useRef<HTMLCanvasElement>(null), rows = useRef<HTMLUListElement>(null);
+  const rows = useRef<HTMLUListElement>(null);
   const engine = useRef<PageCurl | null>(null);
   const [near, setNear] = useState(false);
   const [live, setLive] = useState(false);
@@ -111,10 +113,10 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
     let gone = false;
     let made: PageCurl | null = null;
     import("./pageCurl").then(async ({ PageCurl }) => {
-      if (gone || !canvas.current || !side0.current || !side1.current) return;
+      if (gone || !canvas.current) return;
       const used = first.current;
       made = new PageCurl({
-        canvas: canvas.current, sides: [side0.current, side1.current],
+        canvas: canvas.current, paper: paperOf,
         pages: used.pages, page: used.page, mode: used.mode, reduced: used.reduced, cover, fallback: fallbackImage,
         onPage: setPage, onBusy: setTurning,
       });
@@ -167,8 +169,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
       g.dir = dx < 0 ? 1 : -1;
       try { stage.current.setPointerCapture(e.pointerId); } catch { /* finger already lifted */ }
     }
-    const share = phone ? 484 / 590 : dark ? 680 / 1288 : 820 / 1320;
-    g.p = Math.max(0, (-g.dir * dx) / (stage.current.clientWidth * share * 0.8));
+    g.p = Math.max(0, (-g.dir * dx) / ((canvas.current?.clientWidth || stage.current.clientWidth) * 0.8));
     engine.current?.drag(g.dir, g.p);
   };
   const up = (e: PointerEvent) => {
@@ -334,7 +335,9 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
           <div className="rr-art rr-art-header" aria-hidden="true" />
           <div className="rr-art rr-art-guides" aria-hidden="true" />
           <div className="rr-art rr-art-radio" aria-hidden="true" />
-          <Link to="/blog" className="rr-all" aria-label="All guides" />
+          {/* The wide artwork has no words of its own. */}
+          <div className="rr-title" aria-hidden="true"><b>Guides</b><i>Tech, explained for real life</i></div>
+          <Link to="/blog" className="rr-all" aria-label="All guides"><span>All guides <ArrowRight aria-hidden="true" /></span></Link>
 
           {/* The magazine */}
           {[0, 1, 2].map((i) => {
@@ -349,10 +352,8 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
             );
           })}
           <canvas ref={canvas} className="rr-page" aria-hidden="true" />
-          <canvas ref={side0} className="rr-side rr-side-0" aria-hidden="true" />
-          <canvas ref={side1} className="rr-side rr-side-1" aria-hidden="true" />
-          {many && page === 0 && live && (
-            <button type="button" data-magazine className="rr-corner" aria-label="Turn the folded corner" onClick={() => turn(1)} {...hover(setOverStories)} />
+          {many && (page === 0 || !phone) && live && (
+            <button type="button" data-magazine className="rr-corner" aria-label={phone ? "Turn the folded corner" : "Next guides, folded corner"} onClick={() => turn(1)} {...hover(setOverStories)} />
           )}
           {many && (
             <>
@@ -361,8 +362,9 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
                 <span aria-hidden="true">{page + 1} / {pages.length}</span>
                 <button type="button" aria-label="Next guides" onClick={() => turn(1)}>›</button>
               </div>
-              <button type="button" data-magazine className="rr-edge rr-edge-prev" aria-label="Previous guides" onClick={() => turn(-1)} />
-              <button type="button" data-magazine className="rr-edge rr-edge-next" aria-label="Next guides" onClick={() => turn(1)} />
+              <button type="button" data-magazine className="rr-edge rr-edge-prev" aria-label="Previous guides" onClick={() => turn(-1)}><ArrowLeft aria-hidden="true" /></button>
+              <button type="button" data-magazine className="rr-edge rr-edge-next" aria-label="Next guides" onClick={() => turn(1)}><ArrowRight aria-hidden="true" /></button>
+              <span className="rr-count" aria-hidden="true">{page + 1} / {pages.length}</span>
             </>
           )}
 
@@ -380,7 +382,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
                   return (
                     <li key={j} style={{ top: `${j * 25}%` }} aria-hidden={spare || undefined}>
                       <button type="button" tabIndex={spare ? -1 : undefined} className={speaking && (canSlide ? j === 0 : i === row) ? "is-lit" : undefined} title={headlines[i]} aria-label={headlines[i]} onClick={() => setListOpen(true)}>
-                        <b>{number(i)}</b><span className={concise(headlines[i]).length > 27 ? "is-long" : undefined}>{concise(headlines[i])}</span>
+                        <b>{number(i)}</b><span className={concise(headlines[i]).length > 27 ? (concise(headlines[i]).length > 44 ? "is-long is-longer" : "is-long") : undefined}>{concise(headlines[i])}</span>
                       </button>
                     </li>
                   );
@@ -399,19 +401,19 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
         </div>
 
         <div className="rr-bar">
-          <button type="button" aria-label="Previous headline" onClick={() => step(-1)} disabled={count < 2}><SkipBack className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" className="rr-back" aria-label="Previous headline" onClick={() => step(-1)} disabled={count < 2}><SkipBack className="h-4 w-4" aria-hidden="true" /></button>
           <button type="button" className="rr-listen" onClick={listen} disabled={missing || !count}>
             {speaking ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}{speaking ? "Stop" : "Listen"}
           </button>
-          <button type="button" aria-label="Next headline" onClick={() => step(1)} disabled={count < 2}><SkipForward className="h-4 w-4" aria-hidden="true" /></button>
-          <button type="button" onClick={() => setListOpen(true)}><List className="h-4 w-4" aria-hidden="true" />Headlines</button>
+          <button type="button" className="rr-on" aria-label="Next headline" onClick={() => step(1)} disabled={count < 2}><SkipForward className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" className="rr-list" onClick={() => setListOpen(true)}><List className="h-4 w-4" aria-hidden="true" />Headlines</button>
           {speaking && (
             <label className="rr-volume"><Volume2 className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Volume</span>
               <input type="range" min="0" max="1" step="0.05" value={loud} onChange={(e) => setVolume(Number(e.target.value))} onPointerUp={() => readFrom(row)} onKeyUp={() => readFrom(row)} />
             </label>
           )}
           {picker}
-          <button type="button" aria-pressed={stopped} onClick={() => setPaused(!stopped)}>
+          <button type="button" className="rr-move" aria-pressed={stopped} onClick={() => setPaused(!stopped)}>
             {stopped ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}{stopped ? "Start moving" : "Stop moving"}
           </button>
         </div>
@@ -419,8 +421,9 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
         <p className="sr-only" aria-live="polite">{said}</p>
       </div>
 
-      <details className="rr-every">
-        <summary>See all {pages.flat().length} guides in this issue</summary>
+      {/* On the wide desk the list opens under the picture, so it is brought into view. */}
+      <details className="rr-every" onToggle={(e) => { const d = e.currentTarget; if (d.open && !phone) d.querySelector("ul")?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); }}>
+        <summary>See all {pages.flat().length} guides<span>{"\u00a0in this issue"}</span></summary>
         <ul>
           {pages.flat().map((g) => <li key={g.slug}><Link to={`/blog/${g.slug}`}>{g.title}<small>{meta(g)}</small></Link></li>)}
         </ul>
