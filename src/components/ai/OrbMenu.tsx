@@ -47,7 +47,8 @@ export function OrbMenu({ panel, setPanel, onAsk, away }: Props) {
     const active = document.activeElement as HTMLElement | null;
     from.current = active && !box.current?.contains(active) ? active : orb.current;
     setExtra({ meme: !!memeButton(), top: window.scrollY > window.innerHeight * 0.8 });
-    const inside = (e: Event) => { const t = e.target as Node; return !!box.current?.contains(t) || !!orb.current?.contains(t); };
+    // Closing Google's privacy note (a shadow box at the end of the page) does not close this.
+    const inside = (e: Event) => { const t = e.target as Node; return !!(t as Element).shadowRoot || !!box.current?.contains(t) || !!orb.current?.contains(t); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); closeNow.current(); } };
     const outside = (e: Event) => { if (!inside(e)) closeNow.current(false); };
     document.addEventListener("keydown", key, true);

@@ -49,3 +49,5 @@ html:not([data-motion="full"]) .orb-live{display:none}
 .orb-paused i{width:3px;height:9px;border-radius:1px;background:#ffca2c}
 /* Windows high contrast: a solid panel, never see-through. */
 @media(forced-colors:active){.orb-panel,.dark .orb-panel.is-metal,.orb-panel.is-metal{background:Canvas!important;border:2px solid CanvasText}}
+/* Google's privacy note is open (bottom left, above everything): on a narrow screen the panel moves to the top, clear of it. */
+@media(max-width:767px){html.privacy-open .orb-panel{top:72px;bottom:auto;max-height:max(180px,calc(100dvh - 80px - var(--google-note,0px)));overflow-y:auto}html.privacy-open .orb-tail{display:none}}
