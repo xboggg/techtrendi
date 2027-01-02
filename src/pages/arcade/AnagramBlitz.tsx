@@ -388,7 +388,13 @@ export default function AnagramBlitz() {
   const { player, getPlayerId, getDisplayName } = usePlayerProfile();
   const { calculateElo, getTierForRating } = useRankSystem();
   const { streak, recordWin, recordLoss } = useStreakTracker();
-  const { entries: leaderboard, submitScore } = useLeaderboard({ gameSlug: GAME_SLUG });
+  const {
+    entries: leaderboardEntries,
+    loading: leaderboardLoading,
+    timeRange,
+    setTimeRange,
+    submitScore,
+  } = useLeaderboard({ gameSlug: GAME_SLUG });
   const dailyChallenge = useDailyChallenge({ gameSlug: GAME_SLUG });
 
   // ─── Game state ───────────────────────────────────────────────────────────
@@ -951,7 +957,13 @@ export default function AnagramBlitz() {
               )}
 
               {/* Leaderboard */}
-              <Leaderboard gameSlug={GAME_SLUG} />
+              <Leaderboard
+                entries={leaderboardEntries}
+                loading={leaderboardLoading}
+                timeRange={timeRange}
+                onTimeRangeChange={setTimeRange}
+                compact
+              />
             </motion.div>
           )}
 
