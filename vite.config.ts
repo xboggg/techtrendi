@@ -5,6 +5,7 @@ import { componentTagger } from "lovable-tagger";
 import { createHash } from "crypto";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DATA_BUNDLES_PRERENDER, DATA_BUNDLES_ROUTE } from "./src/data/dataBundlesRoute";
+import { markHomeShell, startFreshInShell } from "./src/ssg/homeShell";
 
 // The data bundle pages' offline copy (public/sw-data-bundles.js): stamp a build id from the
 // client build's file names into the copy in the output, so every build is a new worker and old
@@ -78,7 +79,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), mode === "development" && componentTagger(), adsenseOnlyOnLive(), dataBundlesSw()].filter(Boolean),
+  plugins: [react(), mode === "development" && componentTagger(), adsenseOnlyOnLive(), dataBundlesSw(), startFreshInShell()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -93,6 +94,8 @@ export default defineConfig(({ mode }) => ({
     noExternal: ["react-helmet-async"],
   },
   ssgOptions: {
+    // The homepage file also stands in for pages with no built file: see src/ssg/homeShell.ts.
+    onPageRendered: (route: string, html: string) => markHomeShell(route, html),
     // Not pre-rendered (work client-side; ~no SEO value as static snapshots):
     //  - admin: auth-gated dashboards
     //  - arcade: purely interactive games

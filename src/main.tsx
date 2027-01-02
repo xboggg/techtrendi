@@ -1,6 +1,7 @@
 import "./ssg/ssr-polyfill"; // must run before anything reads storage (build-only)
 import { ViteReactSSG } from "vite-react-ssg";
 import { routes } from "./ssg/routes";
+import { SHELL_ATTR } from "./ssg/homeShell";
 import "./index.css";
 
 // Stale-deploy recovery (global backstop for the router .catch in routes.tsx).
@@ -31,6 +32,14 @@ if (typeof window !== "undefined") {
   window.addEventListener("unhandledrejection", (e) =>
     recover((e?.reason && (e.reason.message || String(e.reason))) || "")
   );
+}
+
+// The homepage file standing in for a page with no built file (admin, sign-in, arcade, not found):
+// drop the homepage content and start fresh instead of attaching to it. See src/ssg/homeShell.ts.
+if (typeof document !== "undefined" && document.documentElement?.hasAttribute?.(SHELL_ATTR)) {
+  document.getElementById("root")?.replaceChildren();
+  document.documentElement.removeAttribute(SHELL_ATTR);
+  (window as unknown as { __TT_START_FRESH__?: boolean }).__TT_START_FRESH__ = true;
 }
 
 // vite-react-ssg entry: pre-renders `routes` to static HTML at build time and
