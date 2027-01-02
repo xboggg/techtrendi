@@ -2,17 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { X, Cookie, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { updateConsent } from '@/lib/gtag';
+import { applyCookieChoice, googleMayAsk, googleMessage, googleShieldReach, readCookieChoice, saveCookieChoice, type CookiePreferences } from '@/lib/cookieChoice';
 
-interface CookiePreferences {
-  essential: boolean;
-  analytics: boolean;
-  advertising: boolean;
-  functional: boolean;
-  timestamp: string;
-}
+/** While Google's privacy message is open, the round chat button and LOL.exe step aside. */
+const OPEN_CLASS = 'privacy-open';
+const OPEN_CSS = `html.${OPEN_CLASS} :is(.eit-float, button[aria-label="Open AI Chat"]) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }`;
 
-const COOKIE_CONSENT_KEY = 'cookie-consent';
 /** The data bundle pages (preview and launch addresses) get a compact one-row bar on phones,
  *  so the page's answer stays on the first screen (UI audit M3). */
 const COMPACT_PATH = /^\/(?:tools-preview\/)?data-bundles(?:\/|$)/;
@@ -20,6 +15,7 @@ const COMPACT_PATH = /^\/(?:tools-preview\/)?data-bundles(?:\/|$)/;
 export function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [googleOpen, setGoogleOpen] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
     essential: true,
     analytics: false,
@@ -40,7 +36,7 @@ export function CookieConsent() {
   // It also publishes its height as --cookie-bar-h so the floating Ei Tech! and
   // AI chat buttons sit just above it instead of hiding underneath (audit, 12 Nov 2026).
   useEffect(() => {
-    if (!isVisible || showSettings) return;
+    if (!isVisible || showSettings || googleOpen) return;
     const el = barRef.current;
     if (!el || typeof document === 'undefined') return;
     const root = document.documentElement;
@@ -53,49 +49,44 @@ export function CookieConsent() {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null;
     ro?.observe(el);
     return () => { ro?.disconnect(); root.style.scrollPaddingBottom = prev; root.style.removeProperty('--cookie-bar-h'); };
-  }, [isVisible, showSettings, compact]);
+  }, [isVisible, showSettings, googleOpen, compact]);
 
+  // One privacy message at a time. Google's (shown to visitors in Europe and the UK) comes a few seconds
+  // after the page, so looking for it once after 1.5 seconds missed it and both stood on top of each other
+  // (audit, 2 Jan 2027). Now ours waits for it, and comes only after Google's has been closed. If Google asks
+  // the same question itself, ours stays away.
   useEffect(() => {
-    const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (!stored) {
-      // Avoid showing a second competing consent bar when Google's certified IAB TCF CMP is active.
-      const timer = setTimeout(() => {
-        const hasGoogleCmp =
-          typeof (window as unknown as { __tcfapi?: unknown }).__tcfapi === 'function' ||
-          Boolean(document.querySelector('.fc-consent-root, .fc-dialog-container'));
-        if (!hasGoogleCmp) {
-          setIsVisible(true);
-        }
-      }, 1500);
-      return () => clearTimeout(timer);
-    } else {
-      try {
-        const parsed = JSON.parse(stored);
-        setPreferences(parsed);
-        applyPreferences(parsed);
-      } catch {
-        setIsVisible(true);
+    const stored = readCookieChoice();
+    if (stored) { setPreferences(stored); applyCookieChoice(stored); }
+    const began = Date.now();
+    let chosen = !!stored, noteSeen = false, t = 0;
+    const look = () => {
+      const now = document.hidden ? null : googleMessage(), age = Date.now() - began;
+      setGoogleOpen(!!now);
+      if (now === 'choice' && !noteSeen) { chosen = true; setIsVisible(false); }
+      if (now === 'note') noteSeen = true;
+      if (!chosen && !now && !document.hidden) {
+        if (age >= (googleMayAsk() && !noteSeen ? 5000 : 1500)) { setIsVisible(true); chosen = true; }
       }
-    }
+      // LOL.exe rests above Google's shield button instead of under it (EiTechFloat.tsx).
+      const reach = googleShieldReach(), root = document.documentElement.style;
+      if (reach) root.setProperty('--google-shield', `${reach}px`); else root.removeProperty('--google-shield');
+      t = window.setTimeout(look, age < 30000 ? 400 : 1500);
+    };
+    t = window.setTimeout(look, 1500);
+    // A choice made on the Cookie Policy page.
+    const onChoice = (e: Event) => { chosen = true; setPreferences((e as CustomEvent<CookiePreferences>).detail); setIsVisible(false); };
+    window.addEventListener('cookieConsentUpdate', onChoice);
+    return () => { clearTimeout(t); document.documentElement.style.removeProperty('--google-shield'); window.removeEventListener('cookieConsentUpdate', onChoice); };
   }, []);
 
-  const applyPreferences = (prefs: CookiePreferences) => {
-    if (typeof window === 'undefined') return;
-
-    (window as any).cookieConsent = prefs;
-    window.dispatchEvent(new CustomEvent('cookieConsentUpdate', { detail: prefs }));
-
-    // Always send both signals, granted AND denied. The old version only ever
-    // sent 'granted' and never revoked, so Decline silently did nothing —
-    // which matters now that non-EEA visitors default to granted.
-    updateConsent(prefs.analytics, prefs.advertising);
-  };
+  useEffect(() => {
+    document.documentElement.classList.toggle(OPEN_CLASS, googleOpen);
+    return () => document.documentElement.classList.remove(OPEN_CLASS);
+  }, [googleOpen]);
 
   const savePreferences = (prefs: CookiePreferences) => {
-    const finalPrefs = { ...prefs, essential: true, timestamp: new Date().toISOString() };
-    localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(finalPrefs));
-    setPreferences(finalPrefs);
-    applyPreferences(finalPrefs);
+    setPreferences(saveCookieChoice(prefs));
     setIsVisible(false);
     setShowSettings(false);
   };
@@ -108,6 +99,7 @@ export function CookieConsent() {
     savePreferences({ essential: true, analytics: false, advertising: false, functional: false, timestamp: '' });
   };
 
+  if (googleOpen) return <style>{OPEN_CSS}</style>;
   if (!isVisible) return null;
 
   // Accept: white on a darker blue than the site's (the site blue gives 4.45:1 in light and 3.4:1 in
@@ -221,10 +213,7 @@ export function useCookieConsent() {
   const [consent, setConsent] = useState<CookiePreferences | null>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (stored) {
-      try { setConsent(JSON.parse(stored)); } catch { setConsent(null); }
-    }
+    setConsent(readCookieChoice());
     const handleUpdate = (e: CustomEvent<CookiePreferences>) => setConsent(e.detail);
     window.addEventListener('cookieConsentUpdate', handleUpdate as EventListener);
     return () => window.removeEventListener('cookieConsentUpdate', handleUpdate as EventListener);

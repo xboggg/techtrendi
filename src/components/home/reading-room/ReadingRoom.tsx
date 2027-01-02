@@ -2,7 +2,7 @@
 // (owner's package "Phase 1 Page Curl", 2 Jan 2027). Rules for what it shows: src/lib/readingRoom.ts.
 // From 900px wide it is the owner's wide desk (3200 x 1000 artwork, 2 Jan 2027) with the buttons on the desk.
 // Real links and text first (they are in the page's HTML); pageCurl.ts draws over them in the browser.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, List, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -14,7 +14,7 @@ import { useNarration } from "./useNarration";
 import "./reading-room.css";
 
 const NAMES: Record<Station, string> = { world: "World · 5am", africa: "Ghana & Africa · 6pm" };
-const GUIDE_MS = 12000, ROW_MS = 3250, SLIDE_MS = 750;
+const GUIDE_MS = 12000, ROW_MS = 6000, SLIDE_MS = 600;
 const paperOf = (dark: boolean) => `/reading-room/wide-${dark ? "dark" : "light"}-paper.webp`;
 const meta = (g: RoomGuide) => [g.category, g.read_time_minutes && `${g.read_time_minutes} min`].filter(Boolean).join(" · ");
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -213,7 +213,9 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   // The new top row and "no longer moved" reach the screen together.
   useIsoLayoutEffect(() => { setF(0); }, [rowAt, editionId]);
   useEffect(() => { if (count && (rowAt < 0 || rowAt >= count)) setRow(((rowAt % count) + count) % count); }, [rowAt, count]);
-  const canSlide = count > 4;
+  // Phones show three taller rows, so a headline has room for two lines.
+  const shown = phone ? 3 : 4;
+  const canSlide = count > shown;
   const step = (dir: number) => {
     if (!count) return;
     const to = (row + dir + count) % count;
@@ -233,7 +235,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   const rowsMove = (e: PointerEvent) => {
     const g = feed.current;
     if (!g || g.id !== e.pointerId || !rows.current) return;
-    const dy = g.y - e.clientY, rowH = rows.current.clientHeight / 4;
+    const dy = g.y - e.clientY, rowH = rows.current.clientHeight / shown;
     if (!g.on) {
       if (Math.abs(dy) < 6) return;
       g.on = true;
@@ -294,7 +296,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   useEffect(() => {
     if (!free || speaking || overRows || feeding || !canSlide) return;
     let t = window.setTimeout(function go() {
-      if (engine.current?.busy) { t = window.setTimeout(go, 1450); return; }
+      if (engine.current?.busy) { t = window.setTimeout(go, 300); return; }
       slide(1);
     }, ROW_MS);
     return () => clearTimeout(t);
@@ -302,8 +304,10 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
 
   if (!edition) return null;
   const href = `/news/${edition.slug}`, date = dateLabel(edition.created_at), number = (i: number) => String(i + 1).padStart(2, "0");
-  const showRows = canSlide ? [-1, 0, 1, 2, 3, 4] : radioRows(count, 0);
+  const showRows = canSlide ? [-1, ...radioRows(shown + 1, 0, shown + 1)] : radioRows(count, 0, shown);
+  const place = (j: number) => ({ "--j": j }) as CSSProperties;
   const many = pages.length > 1;
+  const turned = { "--p": (page + 1) / pages.length } as CSSProperties;
   const hover = (set: (v: boolean) => void) => ({
     onPointerEnter: (e: PointerEvent) => { if (e.pointerType === "mouse") set(true); },
     onPointerLeave: (e: PointerEvent) => { if (e.pointerType === "mouse") set(false); },
@@ -359,12 +363,12 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
             <>
               <div className="rr-nav" data-magazine {...hover(setOverStories)}>
                 <button type="button" aria-label="Previous guides" onClick={() => turn(-1)}>‹</button>
-                <span aria-hidden="true">{page + 1} / {pages.length}</span>
+                <span aria-hidden="true" style={turned}>{page + 1} / {pages.length}<i className="rr-line" /></span>
                 <button type="button" aria-label="Next guides" onClick={() => turn(1)}>›</button>
               </div>
               <button type="button" data-magazine className="rr-edge rr-edge-prev" aria-label="Previous guides" onClick={() => turn(-1)}><ArrowLeft aria-hidden="true" /></button>
               <button type="button" data-magazine className="rr-edge rr-edge-next" aria-label="Next guides" onClick={() => turn(1)}><ArrowRight aria-hidden="true" /></button>
-              <span className="rr-count" aria-hidden="true">{page + 1} / {pages.length}</span>
+              <span className="rr-count" aria-hidden="true" style={turned}>{page + 1} / {pages.length}<i className="rr-line" /></span>
             </>
           )}
 
@@ -376,11 +380,11 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
             ))}
             {got === "failed" ? <p className="rr-note">The headlines could not load. The full edition is below.</p> : (
               <ul ref={rows} className="rr-rows" {...hover(setOverRows)} onPointerDown={rowsDown} onPointerMove={rowsMove} onPointerUp={rowsUp} onPointerCancel={rowsUp}>
-                {!count && [0, 1, 2, 3].map((j) => <li key={j} style={{ top: `${j * 25}%` }}><span className="is-wait" /></li>)}
+                {!count && radioRows(shown, 0, shown).map((j) => <li key={j} style={place(j)}><span className="is-wait" /></li>)}
                 {count > 0 && showRows.map((j) => {
-                  const i = (row + j + count) % count, spare = canSlide && (j < 0 || j > 3);
+                  const i = (row + j + count) % count, spare = canSlide && (j < 0 || j >= shown);
                   return (
-                    <li key={j} style={{ top: `${j * 25}%` }} aria-hidden={spare || undefined}>
+                    <li key={j} style={place(j)} aria-hidden={spare || undefined}>
                       <button type="button" tabIndex={spare ? -1 : undefined} className={speaking && (canSlide ? j === 0 : i === row) ? "is-lit" : undefined} title={headlines[i]} aria-label={headlines[i]} onClick={() => setListOpen(true)}>
                         <b>{number(i)}</b><span className={concise(headlines[i]).length > 27 ? (concise(headlines[i]).length > 44 ? "is-long is-longer" : "is-long") : undefined}>{concise(headlines[i])}</span>
                       </button>
@@ -389,6 +393,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
                 })}
               </ul>
             )}
+            {count > 0 && <i className="rr-line rr-heard" aria-hidden="true" style={{ "--p": (row + 1) / count } as CSSProperties} />}
             <Link to={href} className="rr-read" aria-label={`Read the full Rundown of ${date}: ${editionTheme(edition.title)}`}>Read {date} →</Link>
           </div>
           <div className="rr-mesh" aria-hidden="true" />
@@ -414,7 +419,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
           )}
           {picker}
           <button type="button" className="rr-move" aria-pressed={stopped} onClick={() => setPaused(!stopped)}>
-            {stopped ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}{stopped ? "Start moving" : "Stop moving"}
+            {stopped ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}{stopped ? "Resume motion" : "Pause motion"}
           </button>
         </div>
         <p className="sr-only" aria-live="polite">{said}</p>
