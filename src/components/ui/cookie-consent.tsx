@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { X, Cookie, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { applyCookieChoice, googleMayAsk, googleMessage, googleShieldReach, readCookieChoice, saveCookieChoice, type CookiePreferences } from '@/lib/cookieChoice';
+import { applyCookieChoice, googleMayAsk, googleMessage, googleNoteHeight, googleShieldReach, readCookieChoice, saveCookieChoice, type CookiePreferences } from '@/lib/cookieChoice';
 
 /** While Google's privacy message is open, the round chat button and LOL.exe step aside. */
 const OPEN_CLASS = 'privacy-open';
@@ -71,13 +71,18 @@ export function CookieConsent() {
       // LOL.exe rests above Google's shield button instead of under it (EiTechFloat.tsx).
       const reach = googleShieldReach(), root = document.documentElement.style;
       if (reach) root.setProperty('--google-shield', `${reach}px`); else root.removeProperty('--google-shield');
+      // Our own parts make room for Google's open note, which stands on top of everything: the footer gets that much
+      // space under it (footer.css) and the Preferences panel opens above it on phones (orb.css).
+      // 50 px is where Google rests the note, 16 px is air.
+      const note = googleNoteHeight();
+      if (note) root.setProperty('--google-note', `${note + 66}px`); else root.removeProperty('--google-note');
       t = window.setTimeout(look, age < 30000 ? 400 : 1500);
     };
     t = window.setTimeout(look, 1500);
     // A choice made on the Cookie Policy page.
     const onChoice = (e: Event) => { chosen = true; setPreferences((e as CustomEvent<CookiePreferences>).detail); setIsVisible(false); };
     window.addEventListener('cookieConsentUpdate', onChoice);
-    return () => { clearTimeout(t); document.documentElement.style.removeProperty('--google-shield'); window.removeEventListener('cookieConsentUpdate', onChoice); };
+    return () => { clearTimeout(t); for (const v of ['--google-shield', '--google-note']) document.documentElement.style.removeProperty(v); window.removeEventListener('cookieConsentUpdate', onChoice); };
   }, []);
 
   useEffect(() => {

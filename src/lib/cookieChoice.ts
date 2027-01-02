@@ -52,6 +52,9 @@ export const googleShieldReach = (): number => {
   const r = googleBox(".ft-reg-button");
   return r && r.left < innerWidth / 2 ? Math.round(innerHeight - r.top) : 0;
 };
+/** How tall Google's open note is, in px (0 = closed). Its height only, not its place: Google moves it about by itself,
+ *  so making room from its place would chase it up and down. */
+export const googleNoteHeight = (): number => Math.ceil(googleBox(".ft-reg-bubble")?.height ?? 0);
 /** Ads, and so Google's message, only load on the real address (AdsenseRestore.tsx). */
 export const googleMayAsk = (): boolean => {
   try { return location.hostname === "techtrendi.com" && localStorage.getItem("tt_no_ads") !== "1"; } catch { return true; }

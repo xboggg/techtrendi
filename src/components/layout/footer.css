@@ -37,3 +37,5 @@ html[data-motion] [data-open]>.foot-list{display:block;animation:footOpen .22s e
 html:not([data-motion="full"]) .tt-foot :is(.animate-gradient-x,.animate-pulse-slow,.newsletter-cta,.newsletter-cta-shine,.newsletter-cta-icon),html:not([data-motion="full"]) .tt-foot .newsletter-cta::before{animation:none}
 html:not([data-motion="full"]) .tt-foot .newsletter-cta-shine{display:none}
 html[data-motion=paused] .tt-foot *{animation:none!important;transition:none!important}
+/* While Google's privacy note is open, room to scroll every footer link clear of it (cookie-consent.tsx). */
+.tt-foot>.relative{padding-bottom:var(--google-note,0px)}

@@ -1,4 +1,4 @@
-import { useReducedMotion } from "framer-motion";
+import { useMotionMode } from "@/lib/motionPolicy";
 
 /**
  * "How fibre reaches your home": light pulses travel along a glass cable from the
@@ -6,7 +6,7 @@ import { useReducedMotion } from "framer-motion";
  * Pure SVG + CSS animation (no picture files). Respects "reduce motion".
  */
 export function FibreJourney() {
-  const reduce = useReducedMotion();
+  const reduce = useMotionMode() !== "full";
   const pulse = (delay: number, colour: string) =>
     reduce ? null : (
       <circle r="5" fill={colour} filter="url(#fj-glow)">

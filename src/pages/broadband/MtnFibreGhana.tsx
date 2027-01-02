@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, animate, useReducedMotion, useInView } from "framer-motion";
+import { motion, animate, useInView } from "framer-motion";
+import { useMotionMode } from "@/lib/motionPolicy";
 import {
   Wifi, Check, Zap, Users, Gamepad2, Download, MapPin, Phone, MessageCircle, Mail, Router, AlertTriangle,
   CalendarClock, BadgePercent, Smartphone, Building2, ExternalLink, ShieldCheck, Share2, Lightbulb, Home, Sparkles, ArrowRight, BarChart3,
@@ -23,7 +24,7 @@ const SITE = "https://techtrendi.com";
 function Counter({ value, format = ghs, className }: { value: number; format?: (v: number) => string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const last = useRef(value);
-  const reduce = useReducedMotion();
+  const reduce = useMotionMode() !== "full";
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -39,7 +40,7 @@ function Counter({ value, format = ghs, className }: { value: number; format?: (
 function SpeedDial({ mbps }: { mbps: number }) {
   const ref = useRef<SVGSVGElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const reduce = useReducedMotion();
+  const reduce = useMotionMode() !== "full";
   const angle = -90 + (mbps / 500) * 180; // 0 → left, 500 → right
   return (
     <svg ref={ref} viewBox="0 0 120 70" className="w-28 h-16" aria-hidden="true">
@@ -175,7 +176,7 @@ function DownloadRace() {
   const [fileId, setFileId] = useState<(typeof RACE_FILES)[number]["id"]>("film");
   const file = RACE_FILES.find((f) => f.id === fileId)!;
   const slowest = downloadSeconds(file.gb, PLANS[0].mbps);
-  const reduce = useReducedMotion();
+  const reduce = useMotionMode() !== "full";
   return (
     <section id="speed" className="scroll-mt-24">
       <SectionTitle icon={Download} sub="How long a download takes at each speed, at best.">Download race</SectionTitle>
@@ -197,7 +198,7 @@ function DownloadRace() {
                 <span>{humanTime(secs)}</span>
               </div>
               <div className="h-4 rounded-full bg-muted overflow-hidden">
-                <motion.div key={`${fileId}-${plan.id}`} className={cn("h-full rounded-full bg-gradient-to-r", plan.colour)}
+                <motion.div key={`${fileId}-${plan.id}-${reduce}`} className={cn("h-full rounded-full bg-gradient-to-r", plan.colour)}
                   initial={{ width: reduce ? "100%" : "0%" }} animate={{ width: "100%" }}
                   transition={{ duration: reduce ? 0 : 0.6 + 2.4 * (secs / slowest), ease: "linear" }} />
               </div>
@@ -216,7 +217,7 @@ function DownloadRace() {
 function PriceCut() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
-  const reduce = useReducedMotion();
+  const reduce = useMotionMode() !== "full";
   const pctCut = Math.round((1 - PRICE_CUT.after / PRICE_CUT.before) * 100);
   return (
     <section id="price-cut" className="scroll-mt-24 rounded-3xl bg-slate-950 text-white p-5 md:p-7">
