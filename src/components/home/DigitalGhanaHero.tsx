@@ -11,6 +11,7 @@ import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useStat
 import { Link, useNavigate } from "react-router-dom";
 import { HeroToolSearch, typeIcon, typeLabel, useHeroSearch } from "@/components/home/HeroToolSearch";
 import { chooseHeroStyle, HERO_STYLES, onHeroStyle, readHeroStyle } from "@/lib/heroStyle";
+import { lessMotion, openPreferences, watchZone } from "@/lib/motionPolicy";
 import { cn } from "@/lib/utils";
 import css from "./digital-ghana-hero.css?inline";
 
@@ -18,7 +19,8 @@ const BASE = "/hero-ghana/v3/";
 type HeroElement = HTMLElement & {
   setPanel(mode: string): void;
   showTools(on: boolean, instant?: boolean): void;
-  setPaused(paused: boolean): void;
+  /** Off the screen, in a hidden tab or behind a pop-up. */
+  rest(on: boolean): void;
 };
 
 const PAGES: Record<string, string> = {
@@ -66,7 +68,7 @@ function loadHero() {
     }
     if (customElements.get("tt-ghana-hero")) return done();
     const s = document.createElement("script");
-    s.src = `${BASE}hero.js?v=4`;
+    s.src = `${BASE}hero.js?v=5`;
     s.onload = () => (customElements.get("tt-ghana-hero") ? done() : fail(new Error("hero.js did not start")));
     s.onerror = () => {
       s.remove();
@@ -78,9 +80,7 @@ function loadHero() {
   return scriptOnce;
 }
 
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: boolean) => void }) {
+export function DigitalGhanaHero() {
   const navigate = useNavigate();
   // "still": picture + links from the HTML. "moving": the real hero. "failed": picture + normal search.
   const [stage, setStage] = useState<"still" | "moving" | "failed">("still");
@@ -150,7 +150,7 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       let by = 0;
       if (h.bottom > window.innerHeight) by = Math.min(h.bottom - window.innerHeight, panelTop - top);
       else if (panelTop < top) by = panelTop - top;
-      if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm() ? "auto" : "smooth" });
+      if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: lessMotion() ? "auto" : "smooth" });
     };
     // Closing it on a phone: if the page had moved (typing does that too), slide back up, so the whole hero is on the screen again.
     let wasOpen = false;
@@ -160,7 +160,7 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       else {
         setOpen(false);
         if (wasOpen && isPhone() && window.scrollY > 0 && hero.getBoundingClientRect().bottom > 0) {
-          window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+          window.scrollTo({ top: 0, behavior: lessMotion() ? "auto" : "smooth" });
         }
       }
       wasOpen = isOpen;
@@ -181,6 +181,7 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
         else { place(); setOpen(true); } // shows the "no matches" line
         return;
       }
+      if (action === "motion") return openPreferences();
       if (action === "style") { // the small button on the panel: the next of the four
         const at = HERO_STYLES.findIndex((s) => s.mode === readHeroStyle());
         chooseHeroStyle(HERO_STYLES[(at + 1) % HERO_STYLES.length].mode);
@@ -190,10 +191,10 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       if (!page) return;
       if (newTab) { window.open(page, "_blank", "noopener"); return; }
       clearTimeout(press);
-      if (!isPhone() || calm()) go(page);
+      if (!isPhone() || lessMotion()) go(page);
       else press = setTimeout(() => go(page), PRESS_MS);
     }, { signal });
-    hero.addEventListener("tt-motion", (e) => onPausedChange((e as CustomEvent<{ paused: boolean }>).detail.paused), { signal });
+    const unwatch = watchZone(wrap, (active) => hero.rest(!active));
 
     // The hero's shortcuts are buttons: keep what people expect from links (Ctrl/middle click = new tab).
     hero.addEventListener("click", (e) => { newTab = e.ctrlKey || e.metaKey || e.shiftKey; }, { signal, capture: true });
@@ -207,7 +208,7 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       if (!isPhone()) return;
       // Leave room for the results above the phone's keyboard.
       const by = input.getBoundingClientRect().top - 90;
-      if (by > 0) window.scrollBy({ top: by, behavior: calm() ? "auto" : "smooth" });
+      if (by > 0) window.scrollBy({ top: by, behavior: lessMotion() ? "auto" : "smooth" });
     }, { signal });
     // Capture, so Escape closes the results first and only then the panel.
     wrap.addEventListener("keydown", (e) => {
@@ -253,9 +254,9 @@ export function DigitalGhanaHero({ onPausedChange }: { onPausedChange: (paused: 
       sizes.disconnect();
       stopStyle();
       clearTimeout(press);
-      onPausedChange(false);
+      unwatch();
     };
-  }, [registered, go, place, setActive, onPausedChange]);
+  }, [registered, go, place, setActive]);
 
   // Tapped before the moving hero was ready: do it now.
   useEffect(() => {

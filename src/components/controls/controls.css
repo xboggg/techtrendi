@@ -1,0 +1,31 @@
+/* Round buttons and the moving line under the card rows (Key.tsx, Carousel.tsx). */
+.tk-glyph{display:block;width:1.5em;height:1.5em;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.tk-key{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--key) center/100% 100% no-repeat;color:#fff;font-size:15px;cursor:pointer;transition:filter .16s,transform .16s}
+.tk-key:hover{filter:brightness(1.25)}
+.tk-key:active{transform:scale(.95)}
+.tk-key:focus-visible{outline:3px solid #53bcff;outline-offset:2px}
+.tk-key:disabled{opacity:.45;cursor:default;filter:none}
+html[data-motion=paused] .tk-key{transition:none}
+
+.tk-row{position:relative;display:flex;align-items:center;gap:14px;height:44px;margin-top:12px}
+.tk-track{position:relative;flex:1;min-width:0;height:4px;border-radius:3px;background:var(--rail)}
+.tk-track i{display:block;height:100%;border-radius:inherit;background:var(--fill);transform-origin:left}
+.tk-clock{animation:tkClock linear both;animation-play-state:paused}
+[data-run=true]>.tk-row .tk-clock{animation-play-state:running}
+.tk-at{transition:width .3s}
+html[data-motion=paused] .tk-at{transition:none}
+.tk-track b{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;line-height:16px;font-weight:600;color:#d3d3da;font-variant-numeric:tabular-nums}
+@keyframes tkClock{from{transform:scaleX(0)}to{transform:none}}
+
+.tk-safety{--key:url(@/assets/controls/key-safety.svg);--rail:#1d3b32;--fill:linear-gradient(90deg,#32ebae,#12ddf2)}
+.tk-creepy{--key:url(@/assets/controls/key-paper.svg);--rail:#4b3d31;--fill:#f2d6ad}
+.dark .tk-creepy{--key:url(@/assets/controls/key-optical.svg);--rail:#34305a;--fill:linear-gradient(90deg,#29bdff,#b06cff)}
+
+/* On computers the row sits in the empty space already under the cards, so the section is exactly as tall as before. */
+@media(min-width:768px){.tk-row{position:absolute;left:0;right:0;top:100%;margin-top:-3px}.tk-creepy{margin-top:6px}}
+@media(forced-colors:active){.tk-key{border:1px solid ButtonText}.tk-glyph{background:ButtonText}.tk-track{outline:1px solid CanvasText}.tk-track i{background:Highlight}}
+/* Reduced motion: the new card fades in instead of sliding. Paused: it is simply there. */
+html[data-motion=reduced] :is(.ttStory,.ctSlide)[data-slot="0"]{animation:tkFade .25s!important}
+@keyframes tkFade{from{opacity:.2}}
+/* Windows high contrast: plain system buttons, so the signs on them always show. */
+@media(forced-colors:active){.tk-key{background:ButtonFace!important;border:1px solid ButtonText;color:ButtonText!important}.tk-key .tk-glyph{background:ButtonText!important;forced-color-adjust:none}}

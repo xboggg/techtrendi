@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { isBotTraffic } from "@/lib/isBotTraffic";
 import { hasAnalyticsConsent, isNewView, readGeo, takeBounceClear, writeGeo, type Geo } from "@/lib/pageViewHelpers";
+import { readSaved, save } from "@/lib/safeStorage";
 
 function getDeviceType(): string {
   const w = window.innerWidth;
@@ -41,8 +42,8 @@ function getSessionId(): string {
 
 function isNewVisitor(): boolean {
   const key = "tt_returning";
-  if (localStorage.getItem(key)) return false;
-  localStorage.setItem(key, "1");
+  if (readSaved(key)) return false;
+  save(key, "1");
   return true;
 }
 

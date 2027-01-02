@@ -37,6 +37,7 @@ import { allTools } from "@/data/tools";
 import type { HomeData } from "@/ssg/news-data";
 import type { TapeFacts } from "@/components/home/HeroTapeFacts";
 import HeroTape from "@/components/home/HeroTape";
+import { lessMotion } from "@/lib/motionPolicy";
 import { DigitalGhanaHero } from "@/components/home/DigitalGhanaHero";
 import { DIGITAL_GHANA_ON } from "@/config/digitalGhana";
 
@@ -139,7 +140,7 @@ const FLOATS: { cls: string; own: string; css: string; away?: () => boolean; res
   {
     cls: "home-chat-covering",
     own: ASSISTANT_SELECTOR,
-    css: `${ASSISTANT_SELECTOR}:not(:focus-visible) { opacity: 0 !important; transform: translateY(24px) scale(0.9) !important; pointer-events: none !important; }`,
+    css: `${ASSISTANT_SELECTOR}:not(:focus-visible):not([aria-expanded="true"]) { opacity: 0 !important; transform: translateY(24px) scale(0.9) !important; pointer-events: none !important; }`,
     // AIChatInterface: a 56px circle, 24px from the right and from the bottom (above the cookie bar).
     // Its resting place, so the check also works while it is hidden, and before it has loaded: on a slow
     // page it used to arrive after the check and sit on a scam alert (owner, 26 Dec 2026).
@@ -329,7 +330,6 @@ export default function Index() {
   const [featuredGuides, setFeaturedGuides] = useState<FeaturedGuide[]>(() => staticFeaturedGuides as FeaturedGuide[]);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(BAKED_HERO_SLIDES);
   const [heroIndex, setHeroIndex] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
   // The Reading Room (magazine + radio) reads its own guides and Rundowns; off, the queries below do.
   const reading = useReadingRoom(baked?.room ?? null, READING_ROOM_ON);
   const newestEdition = READING_ROOM_ON ? (reading.room ? latestEdition(reading.room)?.edition : undefined) : rundownEditions[0];
@@ -339,7 +339,7 @@ export default function Index() {
   // motion, stay on the first picture.
   useEffect(() => {
     if (DIGITAL_GHANA_ON || heroSlides.length < 2) return;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (lessMotion()) return;
     const id = setInterval(() => setHeroIndex((i) => (i + 1) % heroSlides.length), 7000);
     return () => clearInterval(id);
   }, [heroSlides.length]);
@@ -507,7 +507,7 @@ export default function Index() {
           content is taller than the screen and the strip simply follows it, never covering it. */}
       {DIGITAL_GHANA_ON ? (
       <section id="home-hero" className="relative text-white pt-16 md:pt-20" style={{ background: "linear-gradient(90deg, #000919, #172945)" }}>
-        <DigitalGhanaHero onPausedChange={setHeroPaused} />
+        <DigitalGhanaHero />
         {mounted && (
           <Suspense fallback={null}>
             <HeroTapeFacts onChange={onFacts} />
@@ -515,7 +515,7 @@ export default function Index() {
         )}
         {/* The same gold strip as below, once; it also waits while the visitor has paused the hero. */}
         <div className="relative z-10">
-          <HeroTape items={tapeItems} paused={heroPaused} />
+          <HeroTape items={tapeItems} />
         </div>
       </section>
       ) : (
@@ -594,6 +594,7 @@ export default function Index() {
 
       {/* 2. GUIDES + THE RUNDOWN (owner's decision 6 Dec 2026: reads as a tech site, not a finance site). */}
       {READING_ROOM_ON ? (
+        <div className="hp-edge hp-edge-gold">
         <ReadingRoomSlot room={reading.room} onHold={reading.hold} cover={resolveCoverImage} fallbackImage={FALLBACK_CARD_IMAGE}>
           <GuidesSection
             guides={featuredGuides}
@@ -604,6 +605,7 @@ export default function Index() {
             fallbackImage={FALLBACK_CARD_IMAGE}
           />
         </ReadingRoomSlot>
+        </div>
       ) : (
         <GuidesSection
           guides={featuredGuides}
@@ -621,27 +623,27 @@ export default function Index() {
       {/* Sections 3–7 sit below the first screens: each is drawn only when the reader scrolls near it
           (.home-lazy in index.css), so the page is ready sooner on phones. */}
       {/* 3. ONLINE SAFETY */}
-      <div className="home-lazy">
+      <div className="home-lazy hp-edge hp-edge-recess">
         <CreepyTechHomeSection variant="safety" />
       </div>
 
       {/* 4. FREE TOOLS: tool chest / vending machine when VITE_TOOLS_MACHINE=1, else X15 dial / X04 mixer */}
-      <div className="home-lazy">
+      <div className="home-lazy hp-edge hp-edge-champagne">
         <ToolsSlot />
       </div>
 
       {/* 5. JOBS: connected map (owner's pick 26 Dec 2026) */}
-      <div className="home-lazy">
+      <div className="home-lazy hp-edge hp-edge-blend">
         <JobsStrip />
       </div>
 
       {/* 6. WHATSAPP: the Pocket Printer (owner's pick 27 Dec 2026), with a link to the latest Rundown. */}
-      <div className="home-lazy">
+      <div className="home-lazy hp-edge hp-edge-warm">
         <WhatsAppSection latest={newestEdition ? { title: newestEdition.title, slug: newestEdition.slug } : undefined} />
       </div>
 
       {/* 7. CREEPY TECH, the last section before the footer (owner's decision 10 Dec 2026). */}
-      <div className="home-lazy">
+      <div className="home-lazy hp-edge hp-edge-raised">
         <CreepyTechHomeSection variant="creepy" />
       </div>
     </Layout>

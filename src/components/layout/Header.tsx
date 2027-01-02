@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown, User, LogOut, Crown, Shield, LayoutDashboard } from "lucide-react";
+import { Menu, X, ChevronDown, User, LogOut, Crown, Settings, Shield, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,6 +10,7 @@ import { ThemeToggleSimple as ThemeToggle } from "@/components/ui/theme-toggle";
 import { DesktopMenu, PHONE_ROWS, PhonePanel, SITE_NAV, type NavKey } from "@/components/layout/SiteMenus";
 import { HeroStylePicker } from "@/components/layout/HeroStylePicker";
 import { DIGITAL_GHANA_ON } from "@/config/digitalGhana";
+import { openPreferences } from "@/lib/motionPolicy";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -359,7 +360,17 @@ export function Header() {
               )}
             </div>
 
-            {DIGITAL_GHANA_ON && isHomepage && <HeroStylePicker onPick={() => setIsMobileMenuOpen(false)} />}
+            <div className="pointer-events-auto shrink-0 w-full max-w-lg mx-auto rounded-[22px] border border-border bg-card shadow-2xl px-4 py-1 divide-y divide-border">
+              {DIGITAL_GHANA_ON && isHomepage && <HeroStylePicker onPick={() => setIsMobileMenuOpen(false)} />}
+              <button
+                type="button"
+                onClick={() => { setIsMobileMenuOpen(false); requestAnimationFrame(openPreferences); }}
+                className="flex w-full items-center gap-3 min-h-[44px] px-1 text-[15px] font-semibold text-foreground"
+              >
+                <Settings className="w-[18px] h-[18px] shrink-0 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                Preferences
+              </button>
+            </div>
 
             <nav
               aria-label="Menu"

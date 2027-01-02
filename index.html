@@ -32,6 +32,19 @@
         } catch (e) {}
       })();
     </script>
+    <!-- Motion before the first paint, the same rules as src/lib/motionPolicy.ts: the visitor's own choice
+         (Preferences) wins, else the device's "reduce motion" setting. On its own, so it can never stop the theme above. -->
+    <script>
+      (function () {
+        try {
+          var mo = null;
+          try { mo = /^v1:(full|reduced|paused)$/.exec(window.localStorage.getItem("techtrendi-motion") || ""); } catch (e) {}
+          mo = mo ? mo[1] : window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";
+          document.documentElement.setAttribute("data-motion", mo);
+          if (mo !== "full") document.documentElement.classList.add("reduce-motion");
+        } catch (e) {}
+      })();
+    </script>
     <!-- title, description, keywords, author, canonical, robots, Open Graph &
          Twitter tags are injected PER PAGE by SEOHead via vite-react-ssg <Head>.
          Do NOT add static versions here — they block/duplicate the per-page ones. -->

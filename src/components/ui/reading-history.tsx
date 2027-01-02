@@ -2,6 +2,7 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { History, Trash2, Clock, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
+import { readSaved, save } from "@/lib/safeStorage";
 
 interface HistoryItem {
   id: string;
@@ -33,7 +34,7 @@ export function ReadingHistoryProvider({ children }: { children: ReactNode }) {
 
   // Load history from localStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readSaved(STORAGE_KEY);
     if (stored) {
       try {
         setHistory(JSON.parse(stored));
@@ -45,7 +46,7 @@ export function ReadingHistoryProvider({ children }: { children: ReactNode }) {
 
   // Save history to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    save(STORAGE_KEY, JSON.stringify(history));
   }, [history]);
 
   const addToHistory = (item: Omit<HistoryItem, 'visitedAt'>) => {

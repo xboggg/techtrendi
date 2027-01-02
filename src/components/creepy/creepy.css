@@ -47,11 +47,11 @@
 /* Homepage header extras */
 .ctPill{border:1px solid transparent;border-radius:40px;background:linear-gradient(#17171b,#07070a) padding-box,var(--ct-pill) border-box;color:white}
 .ctPill:hover{background:linear-gradient(#26262c,#131317) padding-box,var(--ct-pill) border-box}
-.ctMotion,.ctControls button{display:flex;flex:none;align-items:center;justify-content:center;border:1px solid #ffffff44;border-radius:50%;background:#17171b;color:white}
+.ctMotion{display:flex;flex:none;align-items:center;justify-content:center;border:1px solid #ffffff44;border-radius:50%;background:#17171b;color:white}
 .ctMotion{width:42px;height:42px}
 .ctMotion svg{width:16px}
-.ctMotion:hover,.ctControls button:hover{background:#33333a}
-.ctPill:focus-visible,.ctMotion:focus-visible,.ctControls button:focus-visible{outline:3px solid #53bcff;outline-offset:2px}
+.ctMotion:hover{background:#33333a}
+.ctPill:focus-visible,.ctMotion:focus-visible{outline:3px solid #53bcff;outline-offset:2px}
 .ctProps{display:none}
 @media(min-width:1200px){
 .ctProps{display:block;flex:0 1 340px;align-self:center;height:124px;margin:-10px auto 0;background:url(/creepy-art/desk.webp?v=1) center/contain no-repeat;filter:drop-shadow(2px 9px 5px #000)}
@@ -62,38 +62,25 @@
 .ctCarousel{--gap:20px;--cols:1;position:relative}
 /* Cut off at the sides only: the paper clips stand above the cards and the paper edge below them. */
 .ctView{position:relative;height:221px;touch-action:pan-y pinch-zoom;user-select:none;clip-path:inset(-32px 0 -28px)}
-.ctSlide{position:absolute;inset:0 auto 0 0;width:calc((100% - (var(--cols) - 1)*var(--gap))/var(--cols));cursor:pointer;visibility:hidden;transform:translateX(calc(var(--slot)*(100% + var(--gap)) + var(--drag,0px)));transition:transform .51s cubic-bezier(.22,.7,.25,1)}
+.ctSlide{position:absolute;inset:0 auto 0 0;width:calc((100% - (var(--cols) - 1)*var(--gap))/var(--cols));cursor:pointer;visibility:hidden;transform:translateX(calc(var(--slot)*(100% + var(--gap)) + var(--drag,0px)));transition:transform .6s cubic-bezier(.22,.7,.25,1)}
 .ctSlide[data-slot="0"],.ctView[data-drag] .ctSlide{visibility:visible}
-.ctSlide[data-slot="-1"],.ctSlide[data-slot="1"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+.ctSlide[data-slot="-1"],.ctSlide[data-slot="1"]{transition:transform .6s cubic-bezier(.22,.7,.25,1),visibility 0s .6s}
 .ctView[data-drag] .ctSlide{transition:none;cursor:grabbing}
 .ctSlide p{position:absolute;left:19px;right:19px;top:109px;-webkit-line-clamp:4;font-size:clamp(14px,4.2cqw,15.5px)}
-.ctControls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;height:40px;position:relative}
-.ctControls button{width:40px;height:40px}
-.ctControls svg{width:20px}
-.ctControls span{min-width:4rem;text-align:center;font-size:14px;font-weight:500;color:#c5c5cd;font-variant-numeric:tabular-nums}
 @media(min-width:768px){
 .ctCarousel{--cols:2;padding-bottom:8px}
-.ctControls{position:static;height:0;margin:0}
-.ctControls span{position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%)}
-.ctControls button{position:absolute;top:89px;width:44px;height:44px}
-.ctControls button:first-child{left:-23px}
-.ctControls button:last-child{right:-23px}
 .ctSlide[data-slot="1"]{visibility:visible;transition-delay:0s}
-.ctSlide[data-slot="2"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+.ctSlide[data-slot="2"]{transition:transform .6s cubic-bezier(.22,.7,.25,1),visibility 0s .6s}
 }
 @media(min-width:1200px){
 .ctCarousel{--cols:3}
 .ctSlide[data-slot="2"]{visibility:visible;transition-delay:0s}
-.ctSlide[data-slot="3"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
-}
-@media(min-width:1500px){
-.ctControls button:first-child{left:-54px}
-.ctControls button:last-child{right:-54px}
+.ctSlide[data-slot="3"]{transition:transform .6s cubic-bezier(.22,.7,.25,1),visibility 0s .6s}
 }
 @media(min-width:1550px){
 .ctCarousel{--cols:4}
 .ctSlide[data-slot="3"]{visibility:visible;transition-delay:0s}
-.ctSlide[data-slot="4"]{transition:transform .51s cubic-bezier(.22,.7,.25,1),visibility 0s .51s}
+.ctSlide[data-slot="4"]{transition:transform .6s cubic-bezier(.22,.7,.25,1),visibility 0s .6s}
 }
 
 /* Library page */
@@ -116,8 +103,8 @@
 /* Smallest phones: one tidy line of buttons. */
 @container (max-width:240px){.ctActions{gap:2px;font-size:13px}.ctActions button{padding:0 9px}.ctActions small:last-child{display:none}}
 
-.ctPaused *,.ctPaused *:before,.ctPaused *:after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.ctRoot .ctCard,.ctRoot .ctCard:after,.ctRoot .ctSprite:before,.ctRoot .ctSprite:after,.ctRoot .ctProps{animation:none!important;transition:none!important}}
+.ctRoot:has(.ctCarousel.ctPaused) .ctProps,.ctPaused *,.ctPaused *:before,.ctPaused *:after{animation-play-state:paused!important}
+html:not([data-motion="full"]) .ctRoot .ctCard,html:not([data-motion="full"]) .ctRoot .ctCard:after,html:not([data-motion="full"]) .ctRoot .ctSprite:before,html:not([data-motion="full"]) .ctRoot .ctSprite:after,html:not([data-motion="full"]) .ctRoot .ctProps{animation:none!important;transition:none!important}
 /* Admin picker: the picture fills its little box and stands still. */
 .ctStill .ctArt,:root.dark .ctStill .ctArt{inset:4px;width:auto;height:auto;max-width:none;animation:none}
 .ctStill img.ctObject{width:calc(100% - 8px)!important;height:calc(100% - 8px)!important}

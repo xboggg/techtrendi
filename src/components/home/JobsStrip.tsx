@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Pause, Play } from "lucide-react";
 import { GhanaFlag } from "@/components/ui/ghana-flag";
+import { useMotionMode, watchZone } from "@/lib/motionPolicy";
 import { cn } from "@/lib/utils";
 import {
   COUNTRY_NAME, EMPTY_STATE, FIELDS, jobsUrl, writeState,
@@ -166,6 +167,7 @@ export function JobsStrip() {
   const [drawn, setDrawn] = useState(false); // the lines draw themselves once, the first time the map is seen
   const [onScreen, setOnScreen] = useState(false);
   const [paused, setPaused] = useState(false);
+  const mode = useMotionMode();
   const [fields, setFields] = useState<Partial<Record<Country, FieldCounts>>>({});
   const [wide, setWide] = useState(false);
 
@@ -234,20 +236,10 @@ export function JobsStrip() {
   useEffect(() => {
     const el = mapRef.current;
     if (!el || !MapView) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setDrawn(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        const seen = entries[entries.length - 1].isIntersecting;
-        setOnScreen(seen);
-        if (seen) setDrawn(true);
-      },
-      { threshold: 0.2 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return watchZone(el, (active) => {
+      setOnScreen(active);
+      if (active) setDrawn(true);
+    });
   }, [MapView]);
 
   const pick = (c: Country) => {
@@ -310,7 +302,7 @@ export function JobsStrip() {
           <div
             ref={mapRef}
             data-drawn={drawn}
-            data-moving={onScreen && !paused}
+            data-moving={onScreen && !paused && mode === "full"}
             className="jm-map relative mx-auto aspect-[940/700] w-full max-w-[420px] md:max-w-[760px]"
           >
             {MapView && (

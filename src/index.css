@@ -952,15 +952,22 @@ body {
    can be pushed sideways by finger or mouse; pan-y keeps up/down page scrolling for the browser. */
 .hp-tape { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
 .hp-tape.is-dragging { cursor: grabbing; }
-/* Phones: words fade in and out at the strip's two ends instead of being cut mid-letter (owner, 26 Dec
-   2026). Same amber-400 as the strip; taps and pushes go straight through. */
-@media (max-width: 767px) {
-  .hp-tape { position: relative; }
-  .hp-tape::before, .hp-tape::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 32px; pointer-events: none; }
-  .hp-tape::before { left: 0; background: linear-gradient(to right, rgb(251 191 36), rgb(251 191 36 / 0)); }
-  .hp-tape::after { right: 0; background: linear-gradient(to left, rgb(251 191 36), rgb(251 191 36 / 0)); }
-}
+/* The strip itself (owner's Phase 3 boards, 2 Jan 2027): light = "Adaptive Gold", dark = "Electric Line" with a thin
+   circuit trace along its top. The words fade out at both ends, so none slides under the pause button. */
+.hp-strip { --tape: #ffca2c; --tape-ink: #10141b; --key: url(@/assets/controls/key-adaptive.svg); --dot: url(@/assets/controls/ticker-star.svg);
+  position: relative; display: flex; align-items: center; background: var(--tape); color: var(--tape-ink); }
+.dark .hp-strip { --tape: #041126; --tape-ink: #ffda29; --key: url(@/assets/controls/key-electric.svg); --dot: url(@/assets/controls/ticker-diamond.svg); }
+.dark .hp-strip::before { content: ""; position: absolute; inset: 0 0 auto; height: 10px; pointer-events: none; background: url(@/assets/controls/ticker-trace.svg) 0 0 / auto 100% repeat-x; opacity: .8; }
+.hp-strip .hp-tape { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.hp-strip .hp-tape i { flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--dot) center / contain no-repeat; mask: var(--dot) center / contain no-repeat; }
+.hp-strip .hp-tape a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+/* 34px to look at, 44px to tap, and the strip stays as low as it was. */
+.hp-strip .tk-key { position: relative; width: 34px; height: 34px; margin: -3px 14px -3px 6px; font-size: 12px; color: #ffca2c; }
+.hp-strip .tk-key::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.hp-strip .tk-key:focus-visible { outline-color: var(--tape-ink); }
 .hp-tape-run { display: flex; width: max-content; will-change: transform; }
+/* Motion policy (src/lib/motionPolicy.ts): a section that is off the screen, behind a pop-up or in a hidden tab rests. */
+[data-idle], [data-idle]::before, [data-idle]::after, [data-idle] *, [data-idle] *::before, [data-idle] *::after { animation-play-state: paused !important; }
 @keyframes hp-sweep { to { transform: rotate(360deg); } }
 .hp-sweep { animation: hp-sweep 6s linear infinite; }
 /* The radar dots' pulse grows a ring with transform + opacity only (drawn by the graphics chip, not
@@ -968,10 +975,8 @@ body {
 @keyframes hp-ping { 0% { transform: scale(1); opacity: .75; } 70%, 100% { transform: scale(3.6); opacity: 0; } }
 .hp-ping { position: relative; }
 .hp-ping::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: rgba(248,113,113,.75); animation: hp-ping 2s infinite; animation-delay: inherit; }
-@media (prefers-reduced-motion: reduce) {
-  .hp-sweep, .hp-ping::after { animation: none; }
-  .hp-ping::after { opacity: 0; }
-}
+html:not([data-motion="full"]) .hp-sweep, html:not([data-motion="full"]) .hp-ping::after { animation: none; }
+html:not([data-motion="full"]) .hp-ping::after { opacity: 0; }
 /* The Rundown box tabs (RundownTabs.tsx, owner 12 Dec 2026): the tab you are NOT reading glows
    softly so people see it can be tapped, both ways (after a tap the other tab glows). Slower and paler than the
    red radar dots so the two never compete. Reduced motion: a still outline instead. */
@@ -980,20 +985,37 @@ body {
   50% { box-shadow: 0 0 0 2px rgba(255,255,255,.65), 0 0 16px 3px rgba(255,255,255,.35); background-color: rgba(255,255,255,.16); }
 }
 .rt-nudge { animation: rt-nudge 2.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .rt-nudge { animation: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
-}
+html:not([data-motion="full"]) .rt-nudge { animation: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
 /* Homepage sections below the first screens: the browser skips drawing them until the reader scrolls
    near (content-visibility), so the page is ready sooner on phones. 720px is only a first guess at
    their height; the browser then remembers the real one (auto). */
 .home-lazy { content-visibility: auto; contain-intrinsic-size: auto 720px; }
+/* Homepage headings (owner's Phase 3 boards 08 and 09): the site's own Inter, a little heavier, on one scale. */
+.hp-title { font-size: clamp(2rem, 1.62rem + 1.55vw, 2.75rem); line-height: 1.08; font-weight: 800; letter-spacing: -.028em; }
+.hp-lead { margin-top: 8px; max-width: 46rem; font-size: 1rem; line-height: 1.5; }
+@media (min-width: 768px) { .hp-lead { font-size: 1.125rem; } }
+/* Where two homepage sections meet (boards 10 and 11): one thin line and a soft shadow, drawn in the space that is
+   already there. Taps go straight through. */
+.hp-edge { --edge: transparent; --shade: transparent; position: relative; }
+.hp-edge::before { content: ""; position: absolute; z-index: 3; inset: 0 0 auto; height: 8px; pointer-events: none; border-top: 1px solid var(--edge); background: linear-gradient(var(--shade), transparent); }
+.hp-edge > section { border-top-color: transparent !important; }
+.hp-edge-gold { --edge: #b37a0066; --shade: #6b4a0026; }
+.dark .hp-edge-gold { --edge: #ffda2959; --shade: #0006; }
+.hp-edge-recess { --edge: #0006; --shade: #0009; }
+.hp-edge-champagne { --edge: #e8c98aa6; --shade: #3a200e33; }
+.dark .hp-edge-champagne { --edge: #e8c98a5c; --shade: #0006; }
+.hp-edge-blend { --edge: #a98e6a2e; --shade: #8a6a4424; }
+.dark .hp-edge-blend { --edge: #ffffff12; --shade: #0000004d; }
+.hp-edge-warm { --edge: #d9962e59; --shade: #d9962e26; }
+.dark .hp-edge-warm { --edge: #d9a24e47; --shade: #d9a24e14; }
+.hp-edge-raised { --edge: #ffffff2e; --shade: #0009; }
 /* Sheen sweep for primary CTAs (signature touch) */
 @keyframes ctaSheen { 0% { transform: translateX(-150%); } 60%,100% { transform: translateX(250%); } }
 .cta-sheen { position: relative; overflow: hidden; }
 .cta-sheen::after { content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 100%;
   background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
   transform: translateX(-150%); animation: ctaSheen 4.5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .cta-sheen::after { animation: none; display: none; } }
+html:not([data-motion="full"]) .cta-sheen::after { animation: none; display: none; }
 
 /* Fixed bottom ticker: sliding marquee text + a slowly flowing Ghana-flag line. */
 @keyframes tickerScroll {
@@ -1007,10 +1029,7 @@ body {
 .animate-ticker-scroll { animation: tickerScroll 38s linear infinite; will-change: transform; }
 .animate-flag-flow { background-size: 200% 100%; animation: flagFlow 11s linear infinite; will-change: background-position; }
 .ticker-wrap:hover .animate-ticker-scroll { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .animate-hero-float, .animate-hero-glow, .animate-hero-zoom,
-  .animate-ticker-scroll, .animate-flag-flow { animation: none; }
-}
+html:not([data-motion="full"]) .animate-hero-float, html:not([data-motion="full"]) .animate-hero-glow, html:not([data-motion="full"]) .animate-hero-zoom, html:not([data-motion="full"]) .animate-ticker-scroll, html:not([data-motion="full"]) .animate-flag-flow { animation: none; }
 
 /* Homepage "The Rundown" box (src/components/home/RundownLive.tsx).
    A light that runs round the border, drifting glows, a scrolling grid, a scan
@@ -1052,18 +1071,15 @@ body {
 @media (max-width: 640px) { .eit-neon { font-size: 16px; padding: 7px 11px; } }
 .eit-pop { animation: eitPop .25s ease-out; }
 @keyframes eitPop { from { opacity: 0; transform: translateY(10px) scale(.97) } }
-@media (prefers-reduced-motion: reduce) { .eit-neon.is-fresh, .eit-pop { animation: none; } }
+html:not([data-motion="full"]) .eit-neon.is-fresh, html:not([data-motion="full"]) .eit-pop { animation: none; }
 /* Ticker (computers only): the box is pinned to the news height, the topic
    list scrolls inside it — no scrollbar, soft fade at top and bottom. */
 @media (min-width: 1024px) {
   .rl-ticker { scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); }
   .rl-ticker::-webkit-scrollbar { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .rl-frame, .rl-glow-a, .rl-glow-b, .rl-grid, .rl-scan, .rl-title, .rl-shown .rl-up,
-  .rl-topic.is-spot::before, .rl-day:hover .rl-nudge { animation: none; }
-  .rl-scan { display: none; }
-}
+html:not([data-motion="full"]) .rl-frame, html:not([data-motion="full"]) .rl-glow-a, html:not([data-motion="full"]) .rl-glow-b, html:not([data-motion="full"]) .rl-grid, html:not([data-motion="full"]) .rl-scan, html:not([data-motion="full"]) .rl-title, html:not([data-motion="full"]) .rl-shown .rl-up, html:not([data-motion="full"]) .rl-topic.is-spot::before, html:not([data-motion="full"]) .rl-day:hover .rl-nudge { animation: none; }
+html:not([data-motion="full"]) .rl-scan { display: none; }
 
 /* Sponsor pages (/sponsored/*). All motion is skipped for "reduce motion".
    Scroll reveal only hides things once SponsorSections adds .sp-anim (JS ran), and
@@ -1162,11 +1178,9 @@ body {
   background-size: 18px 18px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cr-rise, .cr-float, .cr-drift, .cr-ping, .cr-glow, .cr-pop, .cr-card, .cr-shine::after {
+html:not([data-motion="full"]) .cr-rise, html:not([data-motion="full"]) .cr-float, html:not([data-motion="full"]) .cr-drift, html:not([data-motion="full"]) .cr-ping, html:not([data-motion="full"]) .cr-glow, html:not([data-motion="full"]) .cr-pop, html:not([data-motion="full"]) .cr-card, html:not([data-motion="full"]) .cr-shine::after {
     animation: none !important;
   }
-}
 
 /* Coloured boxes and table cells written into article HTML with an inline pale background
    (#f…/#e…). In dark mode the theme's near-white text made them unreadable; they keep a dark
@@ -1207,10 +1221,8 @@ body {
 .sh-live { animation: sh-live 2.4s ease-out infinite; }
 @keyframes sh-live { 0% { opacity: .6; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.4); } }
 
-@media (prefers-reduced-motion: reduce) {
-  .sh-story *, .sh-dot-v, .sh-dot-h, .sh-step, .sh-scan, .sh-draw, .sh-rise, .sh-live { animation: none !important; }
-  .sh-dot-v, .sh-dot-h, .sh-live, .sh-story .sh-ping { display: none; }
-}
+html:not([data-motion="full"]) .sh-story *, html:not([data-motion="full"]) .sh-dot-v, html:not([data-motion="full"]) .sh-dot-h, html:not([data-motion="full"]) .sh-step, html:not([data-motion="full"]) .sh-scan, html:not([data-motion="full"]) .sh-draw, html:not([data-motion="full"]) .sh-rise, html:not([data-motion="full"]) .sh-live { animation: none !important; }
+html:not([data-motion="full"]) .sh-dot-v, html:not([data-motion="full"]) .sh-dot-h, html:not([data-motion="full"]) .sh-live, html:not([data-motion="full"]) .sh-story .sh-ping { display: none; }
 .reduce-motion .sh-story *, .reduce-motion .sh-dot-v, .reduce-motion .sh-dot-h, .reduce-motion .sh-step,
 .reduce-motion .sh-scan, .reduce-motion .sh-draw, .reduce-motion .sh-rise, .reduce-motion .sh-live { animation: none !important; }
 .reduce-motion .sh-dot-v, .reduce-motion .sh-dot-h, .reduce-motion .sh-live, .reduce-motion .sh-story .sh-ping { display: none; }
@@ -1318,11 +1330,9 @@ body {
 @media (max-width: 374px) { .jm-chip-small { padding: 5px 9px; font-size: 12px; } }
 
 /* Motion turned off: a finished, still map with the lights resting on their lines, and no pause button. */
-@media (prefers-reduced-motion: reduce) {
-  .jobs-map *, .jobs-map svg { transition: none !important; animation: none !important; }
-  .jm-light { opacity: 1; }
-  .jm-pause { display: none; }
-}
+html:not([data-motion="full"]) .jobs-map *, html:not([data-motion="full"]) .jobs-map svg { transition: none !important; animation: none !important; }
+html:not([data-motion="full"]) .jm-light { opacity: 1; }
+html:not([data-motion="full"]) .jm-pause { display: none; }
 .reduce-motion .jobs-map * { transition: none !important; animation: none !important; }
 .reduce-motion .jm-light { opacity: 1; }
 .reduce-motion .jm-pause { display: none; }

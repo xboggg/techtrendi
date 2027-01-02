@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Eye, ShieldCheck } from "lucide-react";
@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { CardModal } from "@/components/ui/card-modal";
 import { Awareness, useAwareness } from "./Awareness";
 import { CreepyCarousel } from "@/components/creepy/CreepyCarousel";
-import { MotionButton, useMotionPause } from "@/components/creepy/MotionButton";
 import { useArtOverrides } from "@/components/creepy/useArtOverrides";
 
 interface Post {
@@ -33,7 +32,17 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
   const showCyber = variant === "both" || variant === "safety";
   const cyberPosts = useAwareness(staticCyberAwareness as Post[], showCyber, !!modalPost);
   const artOverrides = useArtOverrides(showCreepy);
-  const [paused, togglePaused] = useMotionPause();
+  // Closing the reader puts the keyboard back on the card it was opened from.
+  const openedFrom = useRef<HTMLElement | null>(null);
+  const openPost = (post: Post, source: "creepy" | "cyber") => {
+    openedFrom.current = document.activeElement as HTMLElement | null;
+    setModalPost(post);
+    setModalSource(source);
+  };
+  const closePost = () => {
+    setModalPost(null);
+    requestAnimationFrame(() => openedFrom.current?.focus({ preventScroll: true }));
+  };
 
   useEffect(() => {
     if (showCreepy) supabase
@@ -50,7 +59,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
   return (
     <section
       style={showCyber ? { backgroundColor: "#0B0C0F" } : undefined}
-      className={cn("py-12 md:py-16 bg-zinc-950 dark:bg-background dark:border-t dark:border-border relative overflow-hidden", showCreepy && "ctRoot", showCreepy && paused && "ctPaused")}
+      className={cn("py-12 md:py-16 bg-zinc-950 dark:bg-background dark:border-t dark:border-border relative overflow-hidden", showCreepy && "ctRoot")}
     >
       {/* Subtle grid bg */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
@@ -67,16 +76,16 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
         {/* Header — safety framing for the Cyber Awareness pillar; curiosity
             framing when this is the standalone Creepy Tech section. */}
         {showCyber ? (
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9 md:mb-[22px]">
             <div>
               <div className="flex items-center gap-2.5 mb-3">
                 <span className="h-px w-8 bg-gradient-to-r from-emerald-400 to-cyan-400" />
-                <span className="text-xs font-semibold tracking-[0.2em] uppercase text-emerald-400">Stay Safe Online</span>
+                <span className="text-xs md:text-[13px] md:leading-4 font-semibold tracking-[0.2em] uppercase text-emerald-400">Stay Safe Online</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
+              <h2 className="hp-title text-white">
                 Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">online safety</span> toolkit
               </h2>
-              <p className="text-white/70 mt-2 max-w-xl">
+              <p className="hp-lead text-white/75">
                 Plain-English guides and quick alerts — from MoMo fraud to romance scams — drawn from Ghana's CSA and SEC.
               </p>
             </div>
@@ -89,16 +98,16 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9 md:mb-[22px]">
             <div>
               <div className="flex items-center gap-2.5 mb-3">
                 <span className="h-px w-8 bg-gradient-to-r from-red-500 to-purple-500" />
-                <span className="text-xs font-semibold tracking-[0.2em] uppercase text-red-400">Did You Know?</span>
+                <span className="text-xs md:text-[13px] md:leading-4 font-semibold tracking-[0.2em] uppercase text-red-400">Did You Know?</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
+              <h2 className="hp-title text-white">
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-purple-500">Creepy Tech</span>
               </h2>
-              <p className="text-white/70 mt-2 max-w-xl">
+              <p className="hp-lead text-white/75">
                 The surprising things your phone, apps and gadgets do behind the scenes — explained in plain language.
               </p>
             </div>
@@ -108,7 +117,6 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
                 See them all
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <MotionButton paused={paused} onToggle={togglePaused} />
             </div>
           </div>
         )}
@@ -126,7 +134,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
                   </div>
                   <span className="hidden md:block text-sm text-zinc-500">The surprising things your devices do behind the scenes</span>
                 </div>
-                <Button variant="ghost" size="sm" asChild className="text-red-400 hover:text-red-300">
+                <Button variant="ghost" size="sm" asChild className="text-[15px] text-red-400 hover:text-red-300">
                   <Link to="/creepy-tech" className="flex items-center gap-1">
                     View All
                     <ArrowRight className="w-4 h-4" />
@@ -134,7 +142,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
                 </Button>
               </div>
             )}
-            <CreepyCarousel posts={creepyPosts} overrides={artOverrides} open={!!modalPost} paused={paused} onOpen={(post) => { setModalPost(post); setModalSource("creepy"); }} />
+            <CreepyCarousel posts={creepyPosts} overrides={artOverrides} open={!!modalPost} onOpen={(post) => openPost(post, "creepy")} />
           </div>
         )}
 
@@ -149,14 +157,14 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
                 </div>
                 <span className="hidden md:block text-sm text-zinc-500">Protecting your family online, no jargon needed</span>
               </div>
-              <Button variant="ghost" size="sm" asChild className="text-green-400 hover:text-green-300">
+              <Button variant="ghost" size="sm" asChild className="text-[15px] text-green-400 hover:text-green-300">
                 <Link to="/cyber-awareness" className="flex items-center gap-1">
                   View All
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
             </div>
-            <Awareness posts={cyberPosts} open={!!modalPost} onOpen={(post) => { setModalPost(post); setModalSource("cyber"); }} />
+            <Awareness posts={cyberPosts} open={!!modalPost} onOpen={(post) => openPost(post as Post, "cyber")} />
           </div>
         )}
       </div>
@@ -166,7 +174,7 @@ export function CreepyTechHomeSection({ variant = "both" }: { variant?: "both" |
         return (
           <CardModal
             post={modalPost}
-            onClose={() => setModalPost(null)}
+            onClose={closePost}
             onPrev={() => {
               if (!modalPost) return;
               const idx = allPosts.findIndex((p) => p.id === modalPost.id);

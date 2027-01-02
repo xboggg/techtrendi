@@ -2,25 +2,31 @@
 // themselves?"). It still slides slowly by itself, but a finger (or a mouse drag) can now push it
 // either way. It waits 3 seconds after the finger lifts, then carries on sliding by itself, so it is
 // never left stuck. A plain tap on an item still opens it. A mouse resting on it, or keyboard focus
-// inside it, pauses it as before. With the phone's "reduce motion" setting it never moves by itself,
-// but can still be pushed by hand.
+// inside it, pauses it as before. It has its own pause button at the right (Phase 3, 2 Jan 2027), and
+// follows the site's motion setting; standing still, it can be pushed by hand, or with the keyboard.
 //
 // The movement is drawn with a transform (not by scrolling the box), so it stays smooth on phones,
 // and two copies of the list sit side by side so it loops without a gap (CSS: .hp-tape in index.css).
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Key } from "@/components/controls/Key";
+import { useLocalPause, watchZone } from "@/lib/motionPolicy";
 
 export type TapeItem = { to: string; text: string };
 
-/** One full loop of the list takes this long when it slides by itself (same pace as before). */
-const LOOP_MS = 45_000;
+/** Pixels a second when it slides by itself (the pace it always had), whatever the length of the list. */
+const SPEED = 38;
+/** A focused item stops this far from the left edge, clear of the fade. */
+const EDGE_PX = 36;
 /** After the finger lifts, wait this long before sliding by itself again. */
 const RESUME_AFTER_MS = 3_000;
 /** A finger has to move this far sideways before it counts as a push, not a tap. */
 const DRAG_START_PX = 6;
 
-/** `paused`: the visitor paused the hero's moving picture, so the strip waits too (it can still be pushed). */
-export default function HeroTape({ items, paused = false }: { items: TapeItem[]; paused?: boolean }) {
+export default function HeroTape({ items }: { items: TapeItem[] }) {
+  const { mode, paused, toggle } = useLocalPause();
+  // Enough copies of the list to fill the widest screen with no gap.
+  const [copies, setCopies] = useState(2);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -39,8 +45,6 @@ export default function HeroTape({ items, paused = false }: { items: TapeItem[];
     let focused = false;
     let resumeAt = 0;
     let onScreen = true;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let still = motion.matches;
 
     // The finger (or mouse button) currently pressed on the strip, if any.
     let press: { id: number; startX: number; startOffset: number; dragging: boolean } | null = null;
@@ -58,8 +62,8 @@ export default function HeroTape({ items, paused = false }: { items: TapeItem[];
     const tick = (now: number) => {
       const dt = last ? Math.min(now - last, 50) : 0;
       last = now;
-      if (!still && !pausedRef.current && !hover && !focused && !press && now >= resumeAt && loop > 0) {
-        offset = wrapAround(offset + (loop / LOOP_MS) * dt);
+      if (!pausedRef.current && !hover && !focused && !press && now >= resumeAt && loop > 0) {
+        offset = wrapAround(offset + (SPEED / 1000) * dt);
         draw();
       }
       frame = requestAnimationFrame(tick);
@@ -77,23 +81,19 @@ export default function HeroTape({ items, paused = false }: { items: TapeItem[];
     // The list grows when the live facts arrive, so keep its width up to date.
     const sizes = new ResizeObserver(() => {
       loop = first.offsetWidth;
+      if (loop) setCopies(Math.max(2, Math.ceil(wrap.offsetWidth / loop) + 1));
       offset = wrapAround(offset);
       draw();
     });
     sizes.observe(first);
+    sizes.observe(wrap);
 
     // Only animate while the strip is on screen (saves the phone's battery).
-    const seen = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
+    const unwatch = watchZone(wrap, (active) => {
+      onScreen = active;
       if (onScreen) start();
       else stop();
     });
-    seen.observe(wrap);
-
-    const onMotion = () => {
-      still = motion.matches;
-    };
-    motion.addEventListener("change", onMotion);
 
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -154,14 +154,22 @@ export default function HeroTape({ items, paused = false }: { items: TapeItem[];
       // Keyboard users: slide the focused item into view.
       if (keyboard && run.contains(link)) {
         const inRun = link.getBoundingClientRect().left - run.getBoundingClientRect().left;
-        // Never below 0 (Codex, PR #97): wrapping -16 would show the hidden copy of the first item
-        // and push the focused one off screen.
-        offset = wrapAround(Math.max(0, inRun - 16));
+        // The very first item may need a little room on its left, so this can be a small minus. Not wrapped here:
+        // that would show the hidden copy and push the focused one off screen (Codex, PR #97).
+        offset = inRun - EDGE_PX;
         draw();
       }
     };
     const focusOut = (e: FocusEvent) => {
       if (!wrap.contains(e.relatedTarget as Node | null)) focused = false;
+    };
+    // A sideways wheel or trackpad push.
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      offset = wrapAround(offset + e.deltaX);
+      resumeAt = performance.now() + RESUME_AFTER_MS;
+      draw();
     };
     const noNativeDrag = (e: DragEvent) => e.preventDefault();
 
@@ -175,13 +183,13 @@ export default function HeroTape({ items, paused = false }: { items: TapeItem[];
     wrap.addEventListener("focusin", focusIn);
     wrap.addEventListener("focusout", focusOut);
     wrap.addEventListener("dragstart", noNativeDrag);
+    wrap.addEventListener("wheel", wheel, { passive: false });
     start();
 
     return () => {
       stop();
       sizes.disconnect();
-      seen.disconnect();
-      motion.removeEventListener("change", onMotion);
+      unwatch();
       wrap.removeEventListener("pointerdown", down);
       wrap.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
@@ -192,35 +200,43 @@ export default function HeroTape({ items, paused = false }: { items: TapeItem[];
       wrap.removeEventListener("focusin", focusIn);
       wrap.removeEventListener("focusout", focusOut);
       wrap.removeEventListener("dragstart", noNativeDrag);
+      wrap.removeEventListener("wheel", wheel);
     };
   }, []);
 
   return (
-    <div ref={wrapRef} className="hp-tape w-full overflow-hidden bg-amber-400 text-slate-950">
+    <div className="hp-strip">
+      <div ref={wrapRef} className="hp-tape">
       <div ref={runRef} className="hp-tape-run">
-        {[0, 1].map((copy) => (
+        {Array.from({ length: copies }, (_, copy) => (
           <ul
             key={copy}
             ref={copy === 0 ? firstRef : undefined}
-            aria-hidden={copy === 1 ? true : undefined}
-            className="flex items-center gap-8 pr-8 py-3 text-sm md:text-[15px] font-extrabold uppercase tracking-wide whitespace-nowrap"
+            aria-hidden={copy > 0 ? true : undefined}
+            className="flex items-center gap-8 pr-8 py-3 text-sm md:text-[15px] font-bold whitespace-nowrap"
           >
             {items.map((item, i) => (
               <li key={i} className="flex items-center gap-8">
                 <Link
                   to={item.to}
                   draggable={false}
-                  tabIndex={copy === 1 ? -1 : undefined}
+                  tabIndex={copy > 0 ? -1 : undefined}
                   className="hover:underline underline-offset-4"
                 >
                   {item.text}
                 </Link>
-                <span aria-hidden="true">★</span>
+                <i aria-hidden="true" />
               </li>
             ))}
           </ul>
         ))}
       </div>
+      </div>
+      <Key
+        glyph={paused ? "play" : "pause"}
+        label={mode !== "full" ? "Play news strip: opens motion preferences" : paused ? "Play news strip" : "Pause news strip"}
+        onClick={toggle}
+      />
     </div>
   );
 }

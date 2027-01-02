@@ -4,13 +4,15 @@
    Marked "fits the screen": on short phones the map rests a little higher.
    Marked "still map" (owner, 31 Dec 2026): opening the phone panel no longer moves the map.
    Marked "change style" (owner, 31 Dec 2026): a small button beside the closing tab asks the page for the next panel;
-   the old panel stays until the next one's picture is ready, then fades into it. */
+   the old panel stays until the next one's picture is ready, then fades into it.
+   Marked "motion policy" (2 Jan 2027): the site's motion setting (data-motion on <html>) and the page decide when it rests;
+   the cars' large picture is fetched after the scene is already on show. */
 (()=>{
 const ART_ROOT=new URL('assets/',document.currentScript.src)
 function createScene(v,m,loaded,fail){
 const c=v.getContext('2d',{alpha:m}),{sin,cos,PI,abs}=Math,T=PI*2
 let running=false,disposed=false,request=0,gap=32,drawn=0,watch=0
-let fleet=new Image(),w,h,bg,land,sat,clip,ready=false,time=0,last=0
+let fleet=new Image(),cars0=0,w,h,bg,land,sat,clip,ready=false,time=0,last=0
 function layer(W=w,H=h){let a=document.createElement('canvas');a.width=W;a.height=H;return a}
 function path(s){return new Path2D(s)}
 function line(x,y,X,Y,col,r=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=r;c.strokeStyle=col;c.stroke()}
@@ -48,7 +50,7 @@ function vehicle(u,bus,rev){
  let f=rev?1-u:u,idx0=Math.floor(f*1200),p=point(idx0/1200,rev),q=point(Math.min(1,(idx0+1)/1200),rev),k0=f*1200-idx0,x=p[0]*(1-k0)+q[0]*k0,y=p[1]*(1-k0)+q[1]*k0,h=p[2]+k0*Math.atan2(sin(q[2]-p[2]),cos(q[2]-p[2]))
  let k=(m?1:.83)*(.74+.26*Math.min(1,f*2.15))*Math.min(1,.53+(1-f)*5),scale=k*(bus?11.9:12.36)*(1-.45*abs(sin(h)))
  let ang=(h/T*128+128)%128,ix=Math.round(ang)%128+(bus?128:0)
- return {y,paint(){c.globalAlpha=Math.min(1,u*17,(1-u)*17);c.drawImage(fleet,(ix%16)*160,Math.floor(ix/16)*128,160,128,x-4*scale,y-4.45*scale,8*scale,6.4*scale);c.globalAlpha=1}}}
+ return {y,paint(){c.globalAlpha=Math.min(1,u*17,(1-u)*17)*Math.min(1,running?(performance.now()-cars0)/600:1);c.drawImage(fleet,(ix%16)*160,Math.floor(ix/16)*128,160,128,x-4*scale,y-4.45*scale,8*scale,6.4*scale);c.globalAlpha=1}}}
 function flag(x,y,W,t){
  let H=W*.64,point=(u,v)=>[x+W*u*(.94+.06*cos(5*u-3*t)),y+v*H+u*(4+3*sin(7*u-4*t))+sin(6*u-3*t)*1.6]
  for(let i=0;i<26;i++)for(let k=0;k<3;k++){let a=i/26,b=(i+1.55)/26,r=k/3,l=(k+1.08)/3,j=.81+.18*sin(7*a-3*t);poly([point(a,r),point(b,r),point(b,l),point(a,l)],'rgb('+[[244,18,25],[255,209,4],[5,130,53]][k].map(v=>v*j).join(',')+')')}
@@ -143,8 +145,8 @@ function draw(t){
  for(let [x,y,cols,rows] of (m?[[306,590,5,5],[390,607,7,4],[522,599,4,5],[420,500,3,5],[324,525,3,4]]:[[931,275,5,4],[1001,295,9,4],[1100,281,5,4],[1030,167,3,6],[1141,310,6,3]])){
  for(let i=0;i<cols*rows;i++){let a=sin(i*43+x+t*(.9+i%4*.27));c.fillStyle='rgba(255,201,85,'+(.26+.26*a)+')';c.fillRect(x+i%cols*8,y+Math.floor(i/cols)*10,3,4)}}
  let cars=[]
- for(let i=0;i<3;i++)cars.push(vehicle((t/15+i/3+.48)%1,i===0,false))
- for(let i=0;i<2;i++)cars.push(vehicle((t/15+i/2+.21)%1,i===1,true))
+ if(cars0)for(let i=0;i<3;i++)cars.push(vehicle((t/15+i/3+.48)%1,i===0,false))
+ if(cars0)for(let i=0;i<2;i++)cars.push(vehicle((t/15+i/2+.21)%1,i===1,true))
  cars.sort((a,b)=>a.y-b.y).forEach(item=>item.paint())
  if(m){flag(363,736,37,t);flag(589,740,38,t+.6)}else{flag(980,424,30,t);flag(1168,424,31,t+.6)}
  c.restore()
@@ -180,11 +182,15 @@ let observer=new ResizeObserver(fit)
 observer.observe(v)
 bg=new Image();land=new Image();sat=new Image()
 const prefix=m?'Mobile-':'Desktop-'
-for(let [el,key] of [[bg,prefix+'bg'],[land,prefix+'land'],[sat,prefix+'sat'],[fleet,'vehicles']])el.src=new URL(key+'.webp',ART_ROOT)
-Promise.all([bg,land,sat,fleet].map(a=>a.decode())).then(()=>{
+for(let [el,key] of [[bg,prefix+'bg'],[land,prefix+'land'],[sat,prefix+'sat']])el.src=new URL(key+'.webp',ART_ROOT)
+Promise.all([bg,land,sat].map(a=>a.decode())).then(()=>{
  if(disposed)return
  w=bg.width;h=bg.height;land.X=m?110:770;land.Y=m?340:40;sat.X=m?610:1370;sat.Y=m?126:65;clip=path(outline)
  ready=true;if(!running)time=3;fit();start(running);loaded()
+ const later=window.requestIdleCallback||(f=>setTimeout(f,300)) // motion policy: the cars come last and fade in
+ later(()=>{if(disposed||navigator.connection?.saveData)return
+ fleet.src=new URL('vehicles.webp',ART_ROOT)
+ fleet.decode().then(()=>{if(disposed)return;cars0=performance.now();if(!running)draw(time)}).catch(()=>{})},{timeout:2500})
 }).catch(()=>{if(!disposed)fail()})
 return {start,reveal,settle,dispose(){cancelAnimationFrame(moving);disposed=true;start(false);observer.disconnect()}}
 }
@@ -200,11 +206,12 @@ function photo(mode){
 }
 const nextOf=mode=>{const all=Object.keys(names);return all[(all.indexOf(mode)+1)%all.length]}
 class GhanaHero extends HTMLElement{
- constructor(){super();this.attachShadow({mode:'open'});this.mode='camera';this.visible=true;this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.paused=this.motion.matches}
+ constructor(){super();this.attachShadow({mode:'open'});this.mode='camera';this.visible=true;this.paused=false}
+ get calm(){return document.documentElement.dataset.motion!=='full'} // motion policy
  connectedCallback(){
  const root=this.shadowRoot
  this.mode=Object.hasOwn(names,this.getAttribute('panel'))?this.getAttribute('panel'):'camera'
- const css=new URL('../hero.css?v=4',ART_ROOT)
+ const css=new URL('../hero.css?v=5',ART_ROOT)
  root.innerHTML=`<link rel="stylesheet" href="${css.href}">
  <section aria-label="TechTrendi tools" class="hero">
  <div class="art"><canvas aria-hidden="true"></canvas></div>
@@ -214,7 +221,7 @@ class GhanaHero extends HTMLElement{
  
  <div class="base" aria-hidden="true"><div class="rods"></div><div class="foot"></div></div>
  <div class="carriage">
- <button class="handle" aria-expanded="false" aria-controls="tools" aria-label="Search and tools"><b></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22"/></svg><span>Search &amp; tools</span><i></i></button>
+ <button class="handle" aria-expanded="false" aria-controls="tools" ><b></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22"/></svg><span>Search &amp; tools</span><i></i></button>
  <button type="button" class="restyle" inert>${icon('<path d="M20 11A8 8 0 0 0 6 6L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3M21 20v-5h-5"/>')}Change style</button>
  <div id="tools" class="panel">
  <form role="search">${icon('<circle cx="10" cy="10" r="7.6"/><path d="m16 16 6 6"/>')}<input type="search" aria-label="Search tools and guides" autocomplete="off" placeholder="Search tools and guides…"></form>
@@ -234,25 +241,25 @@ class GhanaHero extends HTMLElement{
  clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('fired'),520)
  emit('tt-action',{action:b.dataset.action})}
  $('.restyle').onclick=()=>emit('tt-action',{action:'style'}) // change style
- $('.motion').onclick=()=>this.setPaused(!this.paused)
- this.sync=()=>{const active=!this.paused&&this.visible&&!document.hidden;this.scene?.start(active)
+ $('.motion').onclick=()=>{if(this.calm)emit('tt-action',{action:'motion'});else this.setPaused(!this.paused)}
+ this.sync=()=>{const active=!this.paused&&!this.calm&&this.visible;this.scene?.start(active)
  wrap.classList.toggle('still',!active)
- let b=$('.motion');b.textContent=this.paused?'▶':'Ⅱ';b.setAttribute('aria-label',this.paused?'Play animation':'Pause animation')}
- this.motion.addEventListener('change',e=>this.setPaused(e.matches),options)
- document.addEventListener('visibilitychange',this.sync,options)
- this.observer=new IntersectionObserver(([entry])=>{this.visible=entry.isIntersecting;this.sync()});this.observer.observe(this)
+ wrap.classList.toggle('calm',this.calm)
+ const off=this.paused||this.calm
+ let b=$('.motion');b.textContent=off?'▶':'Ⅱ';b.setAttribute('aria-label',this.calm?'Play animation: opens motion preferences':off?'Play animation':'Pause animation')}
+ this.observer=new MutationObserver(this.sync);this.observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']})
  let old,expanded=false
  const handle=$('.handle'),panel=$('.panel')
  this.showTools=(on,instant=false)=>{
  expanded=!!on
  wrap.classList.toggle('expanded',expanded)
  handle.setAttribute('aria-expanded',String(expanded))
- handle.setAttribute('aria-label',expanded?'Close tools':'Search and tools')
+ if(expanded)handle.setAttribute('aria-label','Close tools');else handle.removeAttribute('aria-label')
  if(!expanded&&(panel.contains(root.activeElement)||$('.restyle')===root.activeElement))handle.focus({preventScroll:true})
  panel.inert=old&&!expanded
  if(old&&expanded)this.readyNext()
  $('.restyle').inert=!expanded
- if(old)this.scene?.reveal(expanded,instant||this.paused||this.motion.matches)
+ if(old)this.scene?.reveal(expanded,instant||this.paused||this.calm)
  }
  let touch,ignore=0
  handle.onclick=e=>{if(!e.detail||performance.now()>ignore)this.showTools(!expanded)}
@@ -282,11 +289,12 @@ class GhanaHero extends HTMLElement{
  panel.querySelectorAll('.was').forEach(x=>x.remove())
  was.className='was';was.style.setProperty('--was','url("'+photoUrl(before)+'")');panel.append(was)
  wrap.dataset.mode=mode
- was.animate([{opacity:1},{opacity:0}],{delay:50,duration:this.paused||this.motion.matches?1:280,easing:'ease-in-out',fill:'both'}).onfinish=()=>was.remove()
+ was.animate([{opacity:1},{opacity:0}],{delay:50,duration:this.paused||this.calm?1:280,easing:'ease-in-out',fill:'both'}).onfinish=()=>was.remove()
  if(wrap.classList.contains('expanded'))this.readyNext()
  })}
  readyNext(){if(!navigator.connection?.saveData)photo(nextOf(this.mode))}
- setPaused(paused){this.paused=paused;this.sync?.();this.dispatchEvent(new CustomEvent('tt-motion',{detail:{paused},bubbles:true}))}
+ setPaused(paused){this.paused=paused;this.sync?.()}
+ rest(on){this.visible=!on;this.sync?.()} // motion policy: off the screen, hidden tab or behind a pop-up
  disconnectedCallback(){this.scene?.dispose();this.observer?.disconnect();this.layout?.disconnect();this.events?.abort()}
 }
 if(!customElements.get('tt-ghana-hero'))customElements.define('tt-ghana-hero',GhanaHero)

@@ -148,6 +148,16 @@ export function boxLoading(root: HTMLElement): Promise<void> | null {
   ]).then(() => { delete root.dataset.tlWait; });
 }
 
+/** The pictures of the four tools on show are here (3 seconds at most). */
+export function toolsReady(root: HTMLElement): Promise<unknown> {
+  const parts = [...root.querySelectorAll<HTMLImageElement>(".tl-box img, .tm-batch:not(.tm-old) .tl-art img")];
+  parts.forEach((img) => { img.loading = "eager"; });
+  return Promise.race([
+    Promise.allSettled(parts.map((img) => img.decode())),
+    new Promise((done) => { setTimeout(done, 3000); }),
+  ]);
+}
+
 /** A mouse resting on a tool turns it once. */
 export function hoverTurn(tile: HTMLElement): (() => void) | null {
   const art = tile.querySelector<HTMLElement>(".tl-turns");

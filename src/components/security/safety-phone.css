@@ -28,4 +28,4 @@
 @keyframes ghp-rise{from{opacity:0;transform:translateY(3cqi)}}
 @keyframes ghp-check{from{stroke-dashoffset:1}}
 .reduce-motion .ghphone *,.ghphone.reduce-motion *{animation:none!important}.reduce-motion .ghphone button,.ghphone.reduce-motion button{display:none}
-@media(prefers-reduced-motion:reduce){.ghphone *{animation:none!important}.ghphone button{display:none}}
+html:not([data-motion="full"]) .ghphone *{animation:none!important}html:not([data-motion="full"]) .ghphone button{display:none}

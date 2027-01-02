@@ -34,11 +34,25 @@ export function CardModal({
   accentColor = "text-blue-400",
   shareUrl,
 }: CardModalProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
   const handleKey = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") onPrev();
       if (e.key === "ArrowRight") onNext();
+      // Tab stays inside the story while it is open.
+      const box = cardRef.current?.parentElement; // the card and the arrows beside it
+      if (e.key !== "Tab" || !box) return;
+      const stops = [...box.querySelectorAll<HTMLElement>("button,a[href]")].filter((b) => b.offsetParent !== null);
+      const first = stops[0], last = stops[stops.length - 1], at = document.activeElement;
+      if (!first) return;
+      if (e.shiftKey ? at === first || at === cardRef.current : at === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!box.contains(at)) {
+        e.preventDefault();
+        first.focus();
+      }
     },
     [onClose, onPrev, onNext]
   );
@@ -55,11 +69,15 @@ export function CardModal({
   }, [post, handleKey]);
 
   // Every story starts at its top, also when "next" is tapped at the end of a long one.
-  const cardRef = useRef<HTMLDivElement>(null);
   const postId = post?.id;
   useEffect(() => {
     cardRef.current?.scrollTo({ top: 0 });
   }, [postId]);
+  // Opening a story moves the keyboard and the screen reader into it.
+  const isOpen = !!post;
+  useEffect(() => {
+    if (isOpen) cardRef.current?.focus({ preventScroll: true });
+  }, [isOpen]);
 
   const handleShare = async () => {
     if (!post) return;
@@ -92,6 +110,9 @@ export function CardModal({
     <AnimatePresence>
       {post && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={post.title}
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 md:p-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -110,6 +131,7 @@ export function CardModal({
           {/* Prev arrow: beside the card. On phones there is no room there, see the footer. */}
           <button
             onClick={onPrev}
+            aria-label="Previous story"
             className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hidden sm:flex items-center justify-center text-white hover:bg-white/20 transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -118,6 +140,7 @@ export function CardModal({
           {/* Next arrow */}
           <button
             onClick={onNext}
+            aria-label="Next story"
             className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hidden sm:flex items-center justify-center text-white hover:bg-white/20 transition-colors"
           >
             <ChevronRight className="w-5 h-5" />
@@ -126,7 +149,8 @@ export function CardModal({
           {/* Modal card */}
           <motion.div
             ref={cardRef}
-            className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-white/10 shadow-2xl"
+            tabIndex={-1}
+            className="relative outline-none z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-white/10 shadow-2xl"
             initial={{ opacity: 0, y: 40, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.95 }}
@@ -146,11 +170,13 @@ export function CardModal({
                   onClick={handleShare}
                   className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/10 transition-colors"
                   title="Share"
+                  aria-label="Share"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
                 <button
                   onClick={onClose}
+                  aria-label="Close"
                   className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   <X className="w-4 h-4" />

@@ -326,8 +326,6 @@
   .rr-near .rr-stage { background-image: url(/reading-room/wide-light-3200.webp); }
   .dark .rr-near .rr-stage { background-image: url(/reading-room/wide-dark-3200.webp); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .rr *, .rr *::after { transition: none !important; animation: none !important; }
-  .rr-mesh { display: none; }
-}
+html:not([data-motion="full"]) .rr *, html:not([data-motion="full"]) .rr *::after { transition: none !important; animation: none !important; }
+html:not([data-motion="full"]) .rr-mesh { display: none; }
 @media (forced-colors: active) { .rr-live .rr-face { opacity: 1; } .rr-live .rr-page { opacity: 0 !important; } }

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { readSaved, save } from "@/lib/safeStorage";
 
 export interface CartItem {
   id: string;
@@ -31,7 +32,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Load cart from localStorage on mount
   useEffect(() => {
-    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+    const savedCart = readSaved(CART_STORAGE_KEY);
     if (savedCart) {
       try {
         setItems(JSON.parse(savedCart));
@@ -43,7 +44,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Save cart to localStorage on change
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    save(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
   const addToCart = (item: Omit<CartItem, "quantity">) => {
