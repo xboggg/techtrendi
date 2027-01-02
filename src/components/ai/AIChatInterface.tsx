@@ -20,6 +20,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useHideOnScroll } from '@/hooks/useHideOnScroll';
+import { onOpenPreferences } from '@/lib/motionPolicy';
+import { OrbMenu, type OrbPanel } from './OrbMenu';
 import { AI_CHAT_URL, AI_MODEL, AI_REASONING_EFFORT } from "@/lib/aiProxy";
 
 interface Message {
@@ -134,6 +136,8 @@ export function AIChatInterface() {
   const [sessionId] = useState(() => crypto.randomUUID());
   const [showScrollDown, setShowScrollDown] = useState(false);
   const scrollHidden = useHideOnScroll();
+  const [panel, setPanel] = useState<OrbPanel>(null);
+  useEffect(() => onOpenPreferences(() => { setIsOpen(false); setPanel('preferences'); }), []);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -260,58 +264,8 @@ export function AIChatInterface() {
     }
   };
 
-  // Compact floating chat button with galaxy orbiting stars
-  // (slides away while the reader scrolls down so it never covers text — see useHideOnScroll)
-  if (!isOpen) {
-    return (
-      <button
-        onClick={() => setIsOpen(true)}
-        className={cn(
-          "fixed right-6 z-50 group transition-[opacity,transform,bottom] duration-300",
-          scrollHidden ? "opacity-0 translate-y-24 pointer-events-none" : "opacity-100 translate-y-0"
-        )}
-        // 24px from the bottom, or just above the cookie bar while it shows.
-        style={{ bottom: 'calc(var(--cookie-bar-h, 0px) + 24px)' }}
-        data-scroll-hidden={scrollHidden ? "true" : undefined}
-        tabIndex={scrollHidden ? -1 : undefined}
-        aria-label="Open AI Chat"
-      >
-        <div className="relative w-14 h-14 overflow-visible">
-          {/* Ghostly emanation rings */}
-          <div className="absolute inset-0 rounded-full bg-purple-500/20 animate-ping" style={{ animationDuration: '2s' }} />
-          <div className="absolute inset-[-4px] rounded-full bg-violet-400/15 animate-ping" style={{ animationDuration: '3s', animationDelay: '0.5s' }} />
-
-          {/* Outer glow ring */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-500/30 to-purple-600/30 blur-md animate-pulse-slow" />
-
-          {/* Main button */}
-          <div className="relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 shadow-lg shadow-purple-500/40 group-hover:shadow-xl group-hover:shadow-purple-500/50 group-hover:scale-110 transition-all duration-300">
-            <Sparkles className="w-6 h-6 text-white" />
-          </div>
-
-          {/* Orbiting star 1 */}
-          <div className="absolute inset-[-6px] animate-spin" style={{ animationDuration: '6s' }}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_2px_rgba(34,211,238,0.6)]" />
-          </div>
-
-          {/* Orbiting star 2 */}
-          <div className="absolute inset-[-8px] animate-spin" style={{ animationDuration: '8s', animationDirection: 'reverse' }}>
-            <div className="absolute bottom-0 right-0 w-1.5 h-1.5 rounded-full bg-yellow-300 shadow-[0_0_6px_2px_rgba(253,224,71,0.6)]" />
-          </div>
-
-          {/* Orbiting star 3 */}
-          <div className="absolute inset-[-4px] animate-spin" style={{ animationDuration: '5s' }}>
-            <div className="absolute top-1/2 right-0 w-1 h-1 rounded-full bg-pink-400 shadow-[0_0_6px_2px_rgba(244,114,182,0.6)]" />
-          </div>
-        </div>
-
-        {/* Tooltip */}
-        <div className="absolute bottom-full right-0 mb-3 px-3 py-1.5 rounded-lg bg-card border border-border shadow-lg text-xs font-medium text-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          Ask TechTrendi AI
-        </div>
-      </button>
-    );
-  }
+  // The round button (it slides away while the reader scrolls down so it never covers text, see useHideOnScroll).
+  if (!isOpen) return <OrbMenu panel={panel} setPanel={setPanel} onAsk={() => setIsOpen(true)} away={scrollHidden} />;
 
   return (
     <div

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, List, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { takeTurn, useDwell, useLocalPause, useZone } from "@/lib/motionPolicy";
 import { useTheme } from "@/contexts/ThemeContext";
 import { concise, dateLabel, editionTheme, latestEdition, radioRows, type Room, type RoomGuide, type Station } from "@/lib/readingRoom";
 import type { PageCurl } from "./pageCurl";
@@ -38,11 +39,11 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   const engine = useRef<PageCurl | null>(null);
   const [near, setNear] = useState(false);
   const [live, setLive] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [away, setAway] = useState(false);
+  const visible = useZone(wrap);
   const [phone, setPhone] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const [paused, setPaused] = useState<boolean | null>(null);
+  // Its own pause button, and the site's motion setting (Preferences).
+  const { mode, paused: stopped, toggle: toggleMotion } = useLocalPause();
+  const reduced = mode !== "full";
   const [focused, setFocused] = useState(false);
   const [overStories, setOverStories] = useState(false);
   const [overRows, setOverRows] = useState(false);
@@ -51,7 +52,6 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   const [said, setSaid] = useState("");
   const [listOpen, setListOpen] = useState(false);
   const page = Math.min(pageAt, pages.length - 1);
-  const stopped = paused ?? reduced;
 
   // ---- which edition the radio is on. Nothing chosen = the newest one. ----
   const newest = latestEdition(room);
@@ -82,27 +82,20 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
 
   // ---- what the visitor's screen and settings are ----
   useEffect(() => {
-    const wide = matchMedia("(min-width: 900px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const read = () => { setPhone(!wide.matches); setReduced(calm.matches); };
-    const tab = () => setAway(document.hidden);
+    const wide = matchMedia("(min-width: 900px)");
+    const read = () => setPhone(!wide.matches);
     read();
     wide.addEventListener("change", read);
-    calm.addEventListener("change", read);
-    document.addEventListener("visibilitychange", tab);
     const el = wrap.current!;
-    if (!("IntersectionObserver" in window)) { setNear(true); setVisible(true); return; }
+    if (!("IntersectionObserver" in window)) { setNear(true); return; }
     const a = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); a.disconnect(); } }, { rootMargin: "700px 0px" });
-    const b = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
     a.observe(el);
-    b.observe(el);
     return () => {
-      a.disconnect(); b.disconnect();
+      a.disconnect();
       wide.removeEventListener("change", read);
-      calm.removeEventListener("change", read);
-      document.removeEventListener("visibilitychange", tab);
     };
   }, []);
-  useEffect(() => { onHold((visible && !away) || listOpen || speaking); }, [visible, away, listOpen, speaking, onHold]);
+  useEffect(() => { onHold(visible || listOpen || speaking); }, [visible, listOpen, speaking, onHold]);
   useEffect(() => () => onHold(false), [onHold]);
 
   // ---- the page curl ----
@@ -284,23 +277,15 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
   };
 
   // ---- moving by itself ----
-  const free = near && visible && !away && !stopped && !focused && !listOpen;
-  useEffect(() => {
-    if (!free || reduced && paused === null || overStories || turning || pages.length < 2) return;
-    let t = window.setTimeout(function go() {
-      if (busyRows.current) { t = window.setTimeout(go, 850); return; }
-      turn(1, false);
-    }, GUIDE_MS);
-    return () => clearTimeout(t);
-  }, [free, reduced, paused, overStories, turning, pages.length, page, turn]);
-  useEffect(() => {
-    if (!free || speaking || overRows || feeding || !canSlide) return;
-    let t = window.setTimeout(function go() {
-      if (engine.current?.busy) { t = window.setTimeout(go, 300); return; }
-      slide(1);
-    }, ROW_MS);
-    return () => clearTimeout(t);
-  }, [free, speaking, overRows, feeding, canSlide, row, slide]);
+  const free = near && visible && !stopped && !focused && !listOpen;
+  useDwell(free && !overStories && !turning && pages.length > 1, GUIDE_MS, page, () => {
+    if (busyRows.current || !takeTurn()) return false;
+    turn(1, false);
+  });
+  useDwell(free && !speaking && !overRows && !feeding && canSlide, ROW_MS, row, () => {
+    if (engine.current?.busy || !takeTurn()) return false;
+    slide(1);
+  });
 
   if (!edition) return null;
   const href = `/news/${edition.slug}`, date = dateLabel(edition.created_at), number = (i: number) => String(i + 1).padStart(2, "0");
@@ -385,7 +370,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
                   const i = (row + j + count) % count, spare = canSlide && (j < 0 || j >= shown);
                   return (
                     <li key={j} style={place(j)} aria-hidden={spare || undefined}>
-                      <button type="button" tabIndex={spare ? -1 : undefined} className={speaking && (canSlide ? j === 0 : i === row) ? "is-lit" : undefined} title={headlines[i]} aria-label={headlines[i]} onClick={() => setListOpen(true)}>
+                      <button type="button" tabIndex={spare ? -1 : undefined} className={speaking && (canSlide ? j === 0 : i === row) ? "is-lit" : undefined} title={headlines[i]} aria-label={`${number(i)} ${headlines[i]}`} onClick={() => setListOpen(true)}>
                         <b>{number(i)}</b><span className={concise(headlines[i]).length > 27 ? (concise(headlines[i]).length > 44 ? "is-long is-longer" : "is-long") : undefined}>{concise(headlines[i])}</span>
                       </button>
                     </li>
@@ -394,7 +379,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
               </ul>
             )}
             {count > 0 && <i className="rr-line rr-heard" aria-hidden="true" style={{ "--p": (row + 1) / count } as CSSProperties} />}
-            <Link to={href} className="rr-read" aria-label={`Read the full Rundown of ${date}: ${editionTheme(edition.title)}`}>Read {date} →</Link>
+            <Link to={href} className="rr-read" aria-label={`Read ${date}, the full Rundown: ${editionTheme(edition.title)}`}>Read {date} →</Link>
           </div>
           <div className="rr-mesh" aria-hidden="true" />
           <div className="rr-needle" data-station={station} aria-hidden="true" />
@@ -418,7 +403,7 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
             </label>
           )}
           {picker}
-          <button type="button" className="rr-move" aria-pressed={stopped} onClick={() => setPaused(!stopped)}>
+          <button type="button" className="rr-move" aria-pressed={stopped} onClick={toggleMotion}>
             {stopped ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}{stopped ? "Resume motion" : "Pause motion"}
           </button>
         </div>

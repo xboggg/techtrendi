@@ -1,13 +1,10 @@
-import { useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
+import { useLocalPause } from "@/lib/motionPolicy";
 
-/** Pause state for the Creepy Tech cards: starts paused for people who ask their device for less motion. */
+/** Pause state for the Creepy Tech library cards. */
 export function useMotionPause() {
-  const reduced = useReducedMotion();
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const paused = choice ?? !!reduced;
-  return [paused, () => setChoice(!paused)] as const;
+  const { paused, toggle } = useLocalPause();
+  return [paused, toggle] as const;
 }
 
 export function MotionButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {

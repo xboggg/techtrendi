@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Glyph } from "@/components/controls/Key";
 import { dataBundlesLink } from "@/data/dataBundlesRoute";
+import { lessMotion, onMotionChange, watchZone } from "@/lib/motionPolicy";
+import companyIcon from "@/assets/controls/footer-company.svg";
+import exploreIcon from "@/assets/controls/footer-explore.svg";
+import topicsIcon from "@/assets/controls/footer-topics.svg";
+import "./footer.css";
 
 // Custom social icons as SVG components
 const FacebookIcon = ({ className }: { className?: string }) => (
@@ -39,16 +45,15 @@ const TikTokIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-// `brand` is each platform's own hover color/gradient (applied on hover).
 // The TechTrendi WhatsApp channel: the social icon and the "Follow on WhatsApp" button both open it.
 const WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VbDHi9BJkK77clxGD02T";
 
 const socialLinks = [
-  { icon: FacebookIcon, href: "https://facebook.com/techtrendi", label: "Facebook", brand: "#1877F2" },
-  { icon: XIcon, href: "https://twitter.com/techtrendi", label: "X (Twitter)", brand: "#000000" },
-  { icon: InstagramIcon, href: "https://instagram.com/techtrendi", label: "Instagram", brand: "linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)" },
-  { icon: WhatsAppIcon, href: WHATSAPP_CHANNEL, label: "WhatsApp", brand: "#25D366" },
-  { icon: TikTokIcon, href: "https://tiktok.com/@tech.trendi", label: "TikTok", brand: "linear-gradient(135deg,#25F4EE,#000000 45%,#FE2C55)" },
+  { icon: FacebookIcon, href: "https://facebook.com/techtrendi", label: "Facebook", color: "#1877f2" },
+  { icon: XIcon, href: "https://twitter.com/techtrendi", label: "X (Twitter)", color: "#0b0b0d" },
+  { icon: InstagramIcon, href: "https://instagram.com/techtrendi", label: "Instagram", color: "#d62976" },
+  { icon: WhatsAppIcon, href: WHATSAPP_CHANNEL, label: "WhatsApp", color: "#128c4a" },
+  { icon: TikTokIcon, href: "https://tiktok.com/@tech.trendi", label: "TikTok", color: "#0b0b0d" },
 ];
 
 const footerLinks = {
@@ -100,7 +105,7 @@ function FloatingParticles() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animId: number;
+    let animId = 0;
     const particles: { x: number; y: number; vx: number; vy: number; size: number; opacity: number; hue: number }[] = [];
 
     const resize = () => {
@@ -161,9 +166,18 @@ function FloatingParticles() {
       animId = requestAnimationFrame(animate);
     };
 
-    animate();
+    // Only while the footer is on the screen and motion is on.
+    let active = false;
+    const sync = () => {
+      cancelAnimationFrame(animId);
+      if (active && !lessMotion()) animate();
+    };
+    const unwatch = watchZone(canvas.closest("footer")!, (on) => { active = on; sync(); });
+    const offMotion = onMotionChange(sync);
 
     return () => {
+      unwatch();
+      offMotion();
       window.removeEventListener("resize", resize);
       cancelAnimationFrame(animId);
     };
@@ -183,14 +197,23 @@ function FloatingParticles() {
 // suppressHydrationWarning on the copyright line keeps the built text until the next build, with no error.
 const CURRENT_YEAR = new Date().getFullYear();
 
+type FooterItem = { label: string; href: string };
+/** The three lists. On phones each opens under its name, one at a time; from tablets up they are always open. */
+const GROUPS: { id: keyof typeof footerLinks; name: string; icon: string; bar: string; list: string }[] = [
+  { id: "explore", name: "Explore", icon: exploreIcon, bar: "from-blue-500 to-purple-500", list: "" },
+  { id: "topics", name: "Topics", icon: topicsIcon, bar: "from-purple-500 to-pink-500", list: "lg:columns-2" },
+  { id: "company", name: "Company", icon: companyIcon, bar: "from-pink-500 to-orange-500", list: "" },
+];
+
 export function Footer() {
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   return (
-    <footer className="relative overflow-hidden">
+    <footer className="tt-foot relative overflow-hidden">
       {/* Animated gradient top bar */}
-      <div className="h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 animate-gradient-x" />
+      <div className="h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 animate-gradient-x" />
 
       {/* Main Footer */}
-      <div className="relative bg-gradient-to-b from-background via-background to-muted/30 border-t border-border">
+      <div className="relative bg-gradient-to-b from-background via-background to-muted/30 md:border-t border-transparent">
         {/* Particle canvas */}
         <FloatingParticles />
 
@@ -199,12 +222,12 @@ export function Footer() {
         <div className="absolute bottom-10 right-[10%] w-72 h-72 bg-purple-500/5 rounded-full blur-3xl animate-pulse-slow pointer-events-none" style={{ animationDelay: "2s" }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/3 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="container relative z-10 py-12">
+        <div className="container relative z-10 pt-7 pb-6 md:py-12">
           {/* ===== Compact 4-column footer ===== */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.45fr_1fr_2fr_0.9fr] gap-8 lg:gap-12">
+          <div className="grid md:grid-cols-3 lg:grid-cols-[1.45fr_1fr_2fr_0.9fr] gap-4 md:gap-8 lg:gap-12">
             {/* Brand + social + WhatsApp button: its own row on phones and tablets */}
-            <div className="col-span-2 md:col-span-3 lg:col-span-1">
-              <Link to="/" className="inline-flex items-center gap-2 mb-2.5 group">
+            <div className="md:col-span-3 lg:col-span-1">
+              <Link to="/" className="relative after:absolute after:-inset-1 inline-flex items-center gap-2 mb-1.5 md:mb-2.5 group">
                 <img
                   src="/logo-t-sm.png"
                   alt=""
@@ -217,30 +240,13 @@ export function Footer() {
                   <span className="bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">Trendi</span>
                 </span>
               </Link>
-              <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-                Tech tips, tools, and tutorials that make your digital life easier. Stay sharp, stay ahead.
+              <p className="text-[15px] md:text-sm text-muted-foreground mb-3.5 md:mb-3 leading-relaxed">
+                <span className="hidden md:inline">Tech tips, tools, and tutorials that make your digital life easier. </span>Stay sharp, stay ahead.
               </p>
-              <div className="flex items-center gap-2 flex-wrap mb-4">
-                {socialLinks.map((social, i) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative w-8 h-8 rounded-lg border border-border/50 bg-card/50 backdrop-blur-sm flex items-center justify-center text-muted-foreground hover:text-white hover:border-transparent transition-all duration-300 hover:scale-110"
-                    aria-label={social.label}
-                    style={{ animationDelay: `${i * 0.05}s` }}
-                  >
-                    {/* Each icon glows in its own brand color on hover */}
-                    <span
-                      className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      style={{ background: social.brand }}
-                    />
-                    <span
-                      className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-40 blur-lg transition-opacity duration-300"
-                      style={{ background: social.brand }}
-                    />
-                    <social.icon className="w-3.5 h-3.5 relative z-10" />
+              <div className="flex items-center justify-between max-w-[300px] md:max-w-none md:justify-start gap-2 mb-4 md:mb-3">
+                {socialLinks.map((social) => (
+                  <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" className="foot-social" aria-label={social.label} style={{ "--mark": social.color } as React.CSSProperties}>
+                    <social.icon className="w-5 h-5 md:w-4 md:h-4" />
                   </a>
                 ))}
               </div>
@@ -250,7 +256,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="newsletter-cta wa-cta group"
-                aria-label="Follow TechTrendi on WhatsApp (opens WhatsApp)"
+                aria-label="Follow on WhatsApp (opens WhatsApp)"
               >
                 <span className="newsletter-cta-shine" aria-hidden="true" />
                 <span className="newsletter-cta-icon" aria-hidden="true">
@@ -263,81 +269,45 @@ export function Footer() {
               </a>
             </div>
 
-            {/* Explore */}
-            <div>
-              <h2 className="footer-head">
-                <span className="footer-head-bar bg-gradient-to-r from-blue-500 to-purple-500" />
-                EXPLORE
-              </h2>
-              <ul className="space-y-2.5">
-                {footerLinks.explore.map((link) => (
-                  <li key={link.label}>
-                    <Link to={link.href} className="footer-link">
-                      <span className="footer-link-dot" aria-hidden="true" />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <div className="foot-groups">
+              {GROUPS.map((g) => {
+                const on = openGroup === g.id;
+                return (
+                  <div key={g.id} className="foot-group" data-open={on || undefined}>
+                    <h2>
+                      <button type="button" className="foot-toggle" aria-expanded={on} aria-controls={`foot-${g.id}`} onClick={() => setOpenGroup(on ? null : g.id)}>
+                        <img src={g.icon} alt="" width={28} height={28} />
+                        <span>{g.name}</span>
+                        <Glyph name="down" />
+                      </button>
+                      <span className="footer-head">
+                        <span className={`footer-head-bar bg-gradient-to-r ${g.bar}`} />
+                        {g.name.toUpperCase()}
+                      </span>
+                    </h2>
+                    <ul id={`foot-${g.id}`} className={`foot-list ${g.list}`}>
+                      {(footerLinks[g.id] as FooterItem[]).map((link) => (
+                        <li key={link.label}>
+                          <Link to={link.href} className="footer-link">
+                            <span className="footer-link-dot" aria-hidden="true" />
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
-
-            {/* Topics: on phones it goes full width below Explore and Company */}
-            <div className="col-span-2 order-last md:col-span-1 md:order-none">
-              <h2 className="footer-head">
-                <span className="footer-head-bar bg-gradient-to-r from-purple-500 to-pink-500" />
-                TOPICS
-              </h2>
-              <ul className="columns-2 md:columns-1 lg:columns-2 gap-x-6">
-                {footerLinks.topics.map((link) => (
-                  <li key={link.label} className="mb-2.5 break-inside-avoid">
-                    <Link to={link.href} className="footer-link">
-                      <span className="footer-link-dot" aria-hidden="true" />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div>
-              <h2 className="footer-head">
-                <span className="footer-head-bar bg-gradient-to-r from-pink-500 to-orange-500" />
-                COMPANY
-              </h2>
-              <ul className="space-y-2.5">
-                {footerLinks.company.map((link) => (
-                  <li key={link.label}>
-                    {link.href.startsWith('http') || link.href.endsWith('.xml') ? (
-                      <a
-                        href={link.href}
-                        target={link.href.startsWith('http') ? '_blank' : undefined}
-                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                        className="footer-link"
-                      >
-                        <span className="footer-link-dot" aria-hidden="true" />
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link to={link.href} className="footer-link">
-                        <span className="footer-link-dot" aria-hidden="true" />
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
           </div>
 
           {/* Bottom bar */}
-          <div className="relative mt-10 pt-6 border-t border-border/50">
+          <div className="relative mt-4 pt-4 md:mt-10 md:pt-6 border-t border-border/50">
             <div className="absolute left-1/2 -translate-x-1/2 top-0 w-32 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-                <Link to="/cookies" className="hover:text-primary transition-colors">Cookie Policy</Link>
+                <Link to="/cookies" className="hover:text-primary transition-colors inline-flex items-center min-h-[44px] sm:min-h-0">Cookie Policy</Link>
                 <span className="text-border">|</span>
                 <span suppressHydrationWarning>{`\u00a9 ${CURRENT_YEAR} TechTrendi. All rights reserved.`}</span>
               </div>
@@ -347,7 +317,7 @@ export function Footer() {
                   href="https://novastreamdigital.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent hover:from-cyan-300 hover:via-blue-400 hover:to-purple-500 transition-all duration-300"
+                  className="font-semibold bg-gradient-to-r from-blue-700 to-purple-700 dark:from-cyan-400 dark:to-purple-400 bg-clip-text text-transparent hover:underline"
                 >
                   NovaStream
                 </a>
@@ -424,7 +394,7 @@ export function Footer() {
         /* WhatsApp green version */
         .wa-cta {
           white-space: nowrap;
-          background-image: linear-gradient(110deg, #25D366 0%, #128C7E 45%, #075E54 75%, #25D366 100%);
+          background-image: linear-gradient(110deg, #0c7c3c 0%, #08682f 45%, #065226 75%, #0c7c3c 100%);
           box-shadow: 0 6px 18px -6px rgba(18, 140, 126, 0.6);
         }
         .wa-cta:hover { box-shadow: 0 12px 26px -6px rgba(18, 140, 126, 0.75); }
@@ -467,13 +437,6 @@ export function Footer() {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-2px); }
         }
-        @media (prefers-reduced-motion: reduce) {
-          .newsletter-cta,
-          .newsletter-cta::before,
-          .newsletter-cta-shine,
-          .newsletter-cta-icon { animation: none; }
-        }
-
         /* ===== Footer column headers + links ===== */
         .footer-head {
           display: flex;

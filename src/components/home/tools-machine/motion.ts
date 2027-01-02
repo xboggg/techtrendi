@@ -1,5 +1,5 @@
 // The turning shelves of the vending machine, timed as in the design package. The toolbox: light/motion.ts.
-export const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export { lessMotion } from "@/lib/motionPolicy";
 
 export type Motion = {
   animations: Animation[]; cancel: () => void; done: Promise<unknown>;

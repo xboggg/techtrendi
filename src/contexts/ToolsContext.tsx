@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { allTools, Tool } from '@/data/tools';
+import { readSaved, save } from "@/lib/safeStorage";
 
 interface ToolUsage {
   toolId: string;
@@ -45,9 +46,9 @@ export function ToolsProvider({ children }: { children: ReactNode }) {
 
   // Load from localStorage on mount
   useEffect(() => {
-    const savedFavorites = localStorage.getItem(STORAGE_KEYS.FAVORITES);
-    const savedRecent = localStorage.getItem(STORAGE_KEYS.RECENT);
-    const savedRatings = localStorage.getItem(STORAGE_KEYS.RATINGS);
+    const savedFavorites = readSaved(STORAGE_KEYS.FAVORITES);
+    const savedRecent = readSaved(STORAGE_KEYS.RECENT);
+    const savedRatings = readSaved(STORAGE_KEYS.RATINGS);
 
     if (savedFavorites) {
       try {
@@ -76,17 +77,17 @@ export function ToolsProvider({ children }: { children: ReactNode }) {
 
   // Save favorites to localStorage
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+    save(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
   }, [favorites]);
 
   // Save recent to localStorage
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.RECENT, JSON.stringify(recentlyUsed));
+    save(STORAGE_KEYS.RECENT, JSON.stringify(recentlyUsed));
   }, [recentlyUsed]);
 
   // Save ratings to localStorage
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.RATINGS, JSON.stringify(ratings));
+    save(STORAGE_KEYS.RATINGS, JSON.stringify(ratings));
   }, [ratings]);
 
   const addFavorite = (toolId: string) => {

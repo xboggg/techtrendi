@@ -1,0 +1,39 @@
+/* Footer (owner's Phase 3 boards 12 and 13, 2 Jan 2027): metal social keys everywhere; on phones the three lists fold
+   into one glass panel. The lists are only folded when JavaScript runs (data-motion is set in index.html), so
+   without it every link is simply there. */
+.foot-social{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;color:var(--mark);background:url(@/assets/controls/social-key-day.svg) center/100% 100% no-repeat;transition:transform .2s,filter .2s}
+.dark .foot-social{color:#fff;background-image:url(@/assets/controls/social-key-night.svg)}
+.foot-social:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.foot-toggle{display:none}
+.foot-list{display:block}
+.foot-list li{margin-bottom:10px;break-inside:avoid}
+.foot-list li:last-child{margin-bottom:0}
+@media(min-width:768px){
+.foot-groups,.foot-groups h2{display:contents}
+.foot-social{width:36px;height:36px}
+.foot-list.lg\:columns-2 li:last-child{margin-bottom:10px}
+}
+@media(min-width:1024px){.foot-list.lg\:columns-2{column-gap:24px}}
+@media(max-width:767px){
+.tt-foot .newsletter-cta{display:flex;justify-content:center;min-height:50px;padding:0 20px;font-size:17px;font-weight:700}
+.foot-groups{padding:0 18px;border:1px solid #c3cff0;border-radius:18px;background:linear-gradient(140deg,#ffffffd9,#e9eefdd9 60%,#f1e8fdd9);box-shadow:inset 0 1px #fff,0 6px 18px #4e5fb324}
+.dark .foot-groups{border-color:#3a4a78;background:linear-gradient(140deg,#0d1a36d9,#111a3bd9 60%,#21143dd9);box-shadow:inset 0 1px #ffffff1f,0 6px 18px #0006}
+.foot-group+.foot-group{border-top:1px solid #b9c4e380}
+.dark .foot-group+.foot-group{border-color:#ffffff24}
+.foot-group:not(:has(.foot-toggle)) h2{padding-top:16px}
+html[data-motion] .foot-group .footer-head{display:none}
+html[data-motion] .foot-toggle{display:flex;align-items:center;gap:16px;width:100%;min-height:54px;font-size:17px;font-weight:700;text-align:left}
+.foot-toggle span:not(.tk-glyph){flex:1}
+.foot-toggle .tk-glyph{width:22px;height:22px;transition:transform .25s}
+.foot-toggle[aria-expanded=true] .tk-glyph{transform:rotate(180deg)}
+.foot-toggle:focus-visible{outline:3px solid #2f7cf6;outline-offset:2px;border-radius:10px}
+.foot-list{columns:2;column-gap:20px;padding-bottom:10px}
+.foot-list li{margin:0}
+html[data-motion] .foot-list{display:none}
+html[data-motion] [data-open]>.foot-list{display:block;animation:footOpen .22s ease-out}
+.tt-foot .footer-link{display:flex;min-height:44px;font-size:16px}
+}
+@keyframes footOpen{from{opacity:0;transform:translateY(-6px)}}
+html:not([data-motion="full"]) .tt-foot :is(.animate-gradient-x,.animate-pulse-slow,.newsletter-cta,.newsletter-cta-shine,.newsletter-cta-icon),html:not([data-motion="full"]) .tt-foot .newsletter-cta::before{animation:none}
+html:not([data-motion="full"]) .tt-foot .newsletter-cta-shine{display:none}
+html[data-motion=paused] .tt-foot *{animation:none!important;transition:none!important}

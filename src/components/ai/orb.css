@@ -1,0 +1,49 @@
+/* The round button's small window (OrbMenu.tsx) and the motion selector inside it (MotionSelector.tsx). */
+.orb-panel{--face:linear-gradient(160deg,#071831f5,#0d1230f5 55%,#2a1150f5);--ink:#fff;--line:#ffffff2b;--tail:#1d1140;
+position:fixed;z-index:60;right:16px;bottom:calc(var(--cookie-bar-h,0px) + 24px + 56px + 24px);width:232px;max-width:calc(100vw - 32px);color:var(--ink);border:1.5px solid transparent;border-radius:26px;background:var(--face) padding-box,linear-gradient(115deg,#35d9ff,#7f8dff 45%,#b455ff) border-box;box-shadow:0 0 18px #43b6ff4d,6px 4px 26px #a044ff66,0 18px 36px #0006;animation:orbIn .18s ease-out;transform-origin:calc(100% - 36px) 100%}
+.orb-panel.is-metal{--face:repeating-linear-gradient(0deg,#ffffff24 0 1px,#8b745312 1px 3px),linear-gradient(160deg,#f3ebdf,#e3d6c4 60%,#e6d8ee);--ink:#171a2b;--line:#4a3f3338;--tail:#e6d8ee;width:344px}
+.dark .orb-panel.is-metal{--face:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#0000001a 1px 3px),linear-gradient(160deg,#39404b,#242932 60%,#2c2340);--ink:#fff;--line:#ffffff2e;--tail:#2b2540}
+@keyframes orbIn{from{opacity:0;transform:scale(.94)}}
+html[data-motion=paused] .orb-panel{animation:none}
+html[data-motion=reduced] .orb-panel{animation-name:tkFade}
+.orb-tail{position:absolute;right:16px;top:calc(100% - .5px);width:40px;height:20px;overflow:visible;pointer-events:none}
+.orb-tail-fill{fill:var(--tail)}.orb-tail-line{fill:none;stroke:#a95cff;stroke-width:1.5}
+.orb-list{padding:8px 16px}
+.orb-row{display:flex;align-items:center;gap:16px;width:100%;min-height:50px;padding:0 8px;font-size:16px;font-weight:600;text-align:left;border-radius:10px}
+.orb-row+.orb-row{border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.orb-row svg{flex:none;width:22px;height:22px}
+.orb-row:hover{background:#ffffff14}
+.orb-row:focus-visible{outline:3px solid #53bcff;outline-offset:-3px}
+.orb-head{display:flex;align-items:center;justify-content:space-between;margin:6px 10px 0;border-bottom:1px solid var(--line)}
+.orb-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.orb-plain{background:none;color:var(--ink)}
+.sel{min-width:0;padding:8px 18px 12px}
+.sel legend{float:left;width:100%;font-size:16px;font-weight:800;padding-bottom:6px}
+.sel-body{clear:both;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px}
+.sel-track{position:relative;width:56px;height:168px;align-self:center;cursor:grab;touch-action:none}
+.sel-track>img{position:absolute;width:100%;height:100%;user-select:none}
+.sel-track>.sel-knob{left:50%;width:85%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 4px #0007);transition:top .18s ease-out}
+.sel-track[data-held]{cursor:grabbing}.sel-track[data-held]>.sel-knob,html[data-motion=paused] .sel-knob{transition:none}
+.sel-rows{display:grid;grid-auto-rows:minmax(56px,auto)}
+.sel-row{position:relative;display:flex;align-items:center;gap:12px;padding:0 12px 0 10px;font-size:16px;font-weight:600;cursor:pointer;border-radius:14px}
+.sel-row:not(:last-child):after{content:"";position:absolute;left:8px;right:8px;bottom:0;border-bottom:1px solid var(--line)}
+.sel-row input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sel-row img{width:30px;height:30px;flex:none}
+.sel-row span{flex:1;min-width:0}
+.sel-row i{flex:none;width:12px;height:12px;border-radius:50%;background:#0000002e;box-shadow:inset 0 1px 2px #0006}
+.dark .sel-row i{background:#ffffff26}
+.sel-row:hover{background:#8f5bff1f}
+.sel-row:has(:checked){background:#a976ff47}
+.sel-row:has(:checked):after{display:none}
+.sel-row:has(:checked) i{background:radial-gradient(circle at 40% 35%,#fff,#b66dff 35%,#7d22ff);box-shadow:0 0 9px #a14bff}
+.sel-row:has(:focus-visible){outline:3px solid #2f7cf6;outline-offset:-1px}
+.dark .sel-row:has(:focus-visible){outline-color:#53bcff}
+.sel p{min-height:20px;margin:8px 0 0 70px;font-size:14px;line-height:20px;font-style:italic}
+@media(max-height:470px){.orb-panel{bottom:8px;right:92px;max-height:calc(100dvh - 16px);overflow-y:auto}.orb-tail{display:none}}
+@media(forced-colors:active){.sel-row:has(:checked){outline:2px solid Highlight}.sel-row:has(:checked) i{background:Highlight;forced-color-adjust:none}}
+
+/* Motion off: the button stays steady. */
+html:not([data-motion="full"]) .tt-orb *{animation:none!important}
+html:not([data-motion="full"]) .orb-live{display:none}
+.orb-paused{position:absolute;right:-5px;top:-5px;display:flex;align-items:center;justify-content:center;gap:3px;width:21px;height:21px;border-radius:50%;background:#071831;border:1.5px solid #ffca2c}
+.orb-paused i{width:3px;height:9px;border-radius:1px;background:#ffca2c}

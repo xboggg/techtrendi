@@ -15,7 +15,7 @@ export function HeroStylePicker({ onPick }: { onPick: () => void }) {
   const next = HERO_STYLES[(HERO_STYLES.findIndex((s) => s.mode === now) + 1) % HERO_STYLES.length].mode;
   const button = "flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-xl text-[14px] font-semibold transition-colors";
   return (
-    <div className="min-[900px]:hidden pointer-events-auto shrink-0 w-full max-w-lg mx-auto rounded-[22px] border border-border bg-card shadow-2xl px-4 py-1">
+    <div className="min-[900px]:hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}

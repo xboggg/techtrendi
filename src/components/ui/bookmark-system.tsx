@@ -2,6 +2,7 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { Bookmark, BookmarkCheck, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { readSaved, save } from "@/lib/safeStorage";
 
 interface BookmarkItem {
   id: string;
@@ -31,7 +32,7 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
 
   // Load bookmarks from localStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readSaved(STORAGE_KEY);
     if (stored) {
       try {
         setBookmarks(JSON.parse(stored));
@@ -43,7 +44,7 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
 
   // Save bookmarks to localStorage whenever they change
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
+    save(STORAGE_KEY, JSON.stringify(bookmarks));
   }, [bookmarks]);
 
   const addBookmark = (item: Omit<BookmarkItem, 'savedAt'>) => {

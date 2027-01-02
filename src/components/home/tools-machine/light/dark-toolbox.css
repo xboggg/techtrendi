@@ -4,10 +4,11 @@
 html.dark .ttm.ttm{color-scheme:dark;--tm-bg:transparent;--tm-ink:#f3f1f2;--tm-muted:#b9b3b8;--tm-surface:#1c1d22;--tm-line:#3b3c45;--tm-key:#ff5a50;--tm-focus:#7ab8ff;background:none}
 html.dark .ttm.ttm:before,html.dark .ttm.ttm:after{background-image:url(/home-tools/light-toolbox/desk-night.webp)}
 html.dark .ttm.ttm :is(h2 em,.tm-count strong){color:#ff4b42}
-html.dark .ttm.ttm :is(.tm-filters button,.tm-navigator button,.tm-links .tm-all){background:linear-gradient(#2c2d33,#222329);border-color:#ffffff29;box-shadow:0 2px 2px #0006}
+html.dark .ttm.ttm :is(.tm-filters button,.tm-links .tm-all){background:linear-gradient(#2c2d33,#222329);border-color:#ffffff29;box-shadow:0 2px 2px #0006}
 html.dark .ttm.ttm .tm-filters button:before{border-color:#8f8f99}
 html.dark .ttm.ttm .tm-filters button[aria-pressed=true]:before{border-color:#ce0e0c}
 html.dark .ttm.ttm .tm-bar{background:#ffffff2b}
+html.dark .ttm.ttm .tm-navigator button{background-image:url(@/assets/controls/toolbox-key-night.svg);color:#fff}
 html.dark .ttm.ttm .tl-replay{color:#c9c4c8}
 /* A shadow cannot be seen on black, so a faint warm glow lifts the box off the page instead. */
 html.dark .ttm.ttm .tl-floor{box-shadow:0 .8cqw 1.4cqw #000,0 3cqw 6cqw #000b}
