@@ -255,10 +255,11 @@ export class PageCurl {
       c.fillRect(0, 0, w, h);
     }
     c.restore();
-    // Room for the folded corner.
-    const fold = phone && i === 2 && this.o.pages.length > 1 ? 35 : 0;
     const left = beside ? pw + 24 : phone && !major ? 10 : phone ? 17 : 26;
-    const max = w - left - (beside ? 4 : phone ? 12 : 26) - fold;
+    const max = w - left - (beside ? 4 : phone ? 12 : 26);
+    // Phones: the lines beside the folded corner (the lowest ones of the third story) end before it.
+    const curl = phone && i === 2 && this.o.pages.length > 1;
+    const room = (fromEnd: number, line: number) => (curl && fromEnd * line + 13 < 64 ? max - 48 : max);
     // The lower story stops above the folded corner.
     const maxH = beside ? h - (i === 2 ? 125 : 45) : h * (major ? 0.53 : 0.54);
     // Never smaller than about 12.5px on the visitor's screen; then "…" (the link has the whole title).
@@ -266,21 +267,28 @@ export class PageCurl {
     let sz = Math.max(least, phone ? (major ? 34 : 24) : major ? 46 : 34);
     let lines: string[] = [];
     const words = (phone ? concise(g.title) : g.title).split(/\s+/);
+    /** Breaks the title into lines. Beside the corner it is filled from the last line up, as the room depends on that;
+        a title too long for its `most` lines is filled from the top and cut. */
+    const wrap = (most = 0) => {
+      const up = curl && !most, out = [""];
+      for (const word of up ? [...words].reverse() : words) {
+        const k = up ? 0 : out.length - 1, str = (up ? `${word} ${out[k]}` : `${out[k]} ${word}`).trim();
+        if (!out[k] || c.measureText(str).width <= room(up ? out.length - 1 : Math.max(0, most - out.length), sz * 1.09)) out[k] = str;
+        else if (up) out.unshift(word);
+        else out.push(word);
+      }
+      return out;
+    };
     for (; ; sz--) {
       c.font = `bold ${sz}px ${dark ? SANS : SERIF}`;
-      lines = [""];
-      for (const word of words) {
-        const last = lines[lines.length - 1], str = `${last} ${word}`.trim();
-        if (last && c.measureText(str).width > max) lines.push(word);
-        else lines[lines.length - 1] = str;
-      }
+      lines = wrap();
       if (lines.length * sz * 1.09 <= maxH || sz <= least) break;
     }
     const fit = Math.max(1, Math.floor(maxH / (sz * 1.09)));
     if (lines.length > fit) {
-      lines = lines.slice(0, fit);
+      lines = wrap(fit).slice(0, fit);
       let s = lines[fit - 1];
-      while (s && c.measureText(`${s}…`).width > max) s = s.replace(/\s*\S+$/, "");
+      while (s && c.measureText(`${s}…`).width > room(0, sz * 1.09)) s = s.replace(/\s*\S+$/, "");
       lines[fit - 1] = `${s}…`;
     }
     const fs = Math.max(phone ? (major ? 19 : 16) : major ? 23 : 21, Math.ceil(10.5 / this.css));
@@ -330,6 +338,8 @@ export class PageCurl {
     c.closePath();
     c.clip();
   }
+  /** The raised corner. One line (CREASE) shapes all three parts: the page is cut away along it, so the sheet
+      below shows; the contact shadow lies on that sheet along it; the rolled paper ends on it. */
   private corner(c: Ctx, w: number, h: number, t: number) {
     if (t <= 0) return;
     const { phone, dark } = this.o.mode, s = this.scale;
@@ -342,21 +352,43 @@ export class PageCurl {
       colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
       return g;
     };
-    // The next leaf stays under the rolled edge.
-    c.beginPath(); c.moveTo(-105, 0); c.bezierCurveTo(-74, -1, -3, -48, 0, -94); c.lineTo(13, -94); c.lineTo(13, 15); c.lineTo(-105, 15); c.closePath();
-    c.fillStyle = grad(-53, -52, 0, 0, dark ? ["#02050d", "#13243e", "#364966"] : ["#775232", "#e8c89f", "#fff2dc"]);
-    c.fill();
-    c.beginPath(); c.moveTo(-105, 0); c.bezierCurveTo(-77, -3, -24, -25, -7, -61); c.quadraticCurveTo(-1, -74, 0, -94);
+    const crease = () => { c.moveTo(-105, 0); c.bezierCurveTo(-77, -3, -24, -25, -7, -61); c.quadraticCurveTo(-1, -74, 0, -94); };
+    c.save();
+    c.beginPath(); crease(); c.lineTo(40, -94); c.lineTo(40, 40); c.lineTo(-105, 40); c.closePath();
+    c.clip();
+    c.clearRect(-110, -100, 160, 150);
+    if (phone) {
+      // The phone artwork's own page ends in a square corner; the next sheet ends in a round one.
+      c.fillStyle = dark ? "#c9c3bf" : "#dcc9b2";
+      c.fillRect(-110, -100, 160, 150);
+      c.beginPath(); c.moveTo(-112, 3.6); c.lineTo(-19, 0.8); c.quadraticCurveTo(-0.5, 0, -0.9, -19); c.lineTo(-3, -100); c.lineTo(-112, -100); c.closePath();
+      c.fillStyle = dark ? grad(-70, -50, 0, 0, ["#0a1830", "#142846"]) : grad(-70, -50, 0, 0, ["#f1dfc6", "#fbeedb"]);
+      c.fill();
+      c.strokeStyle = dark ? "#33496b" : "#c9ae8c";
+      c.lineWidth = 0.8;
+      c.stroke();
+    }
+    // Darkest where the paper leaves the sheet below, gone a little further out.
+    c.strokeStyle = dark ? "#0000000a" : "#3d221007";
+    for (let i = 1; i <= 24; i++) { c.lineWidth = 4 + 48 * (i / 24) ** 1.5; c.beginPath(); crease(); c.stroke(); }
+    c.restore();
+    c.shadowColor = dark ? "#000c" : "#34190466";
+    c.shadowBlur = 9 * t * s;
+    c.shadowOffsetX = -3 * t * s;
+    c.shadowOffsetY = 2 * t * s;
+    c.save();
+    // The shadow falls on the page only, never on the sheet below.
+    c.beginPath(); crease(); c.lineTo(0, -140); c.lineTo(-170, -140); c.lineTo(-170, 0); c.closePath(); c.clip();
+    c.beginPath(); crease();
     c.bezierCurveTo(-4, -65, -43, -78, -71, -73); c.bezierCurveTo(-57, -38, -75, -7, -105, 0); c.closePath();
-    c.shadowColor = dark ? "#000e" : "#34190499";
-    c.shadowBlur = 10 * t * s;
-    c.shadowOffsetX = -5 * t * s;
-    c.shadowOffsetY = 3 * t * s;
-    c.fillStyle = grad(-78, -78, -27, -24, dark ? ["#6f829b", "#d3e2ef", "#96acc6", "#506989", "#233956", "#162239"] : ["#ead0a9", "#fffdf8", "#fff3dc", "#e7c39a", "#b48a5c", "#745234"]);
+    c.fillStyle = grad(-78, -78, -27, -24, dark ? ["#6f829b", "#c3d3e2", "#8ea4be", "#506989", "#233956", "#162239"] : phone ? ["#ead0a9", "#fffdf8", "#fff3dc", "#e9cda9", "#c6a27a", "#8f6f50"] : ["#ddcfb8", "#fffdf8", "#f8f0e1", "#e2d2ba", "#bda588", "#8a745b"]);
     c.fill();
+    c.restore();
     c.shadowColor = "transparent";
-    c.strokeStyle = dark ? "#dceaffbb" : "#fff9ece6";
-    c.lineWidth = 1.1;
+    // The lit edge of the sheet: only along its free side, as thin as paper.
+    c.beginPath(); c.moveTo(0, -94); c.bezierCurveTo(-4, -65, -43, -78, -71, -73); c.bezierCurveTo(-57, -38, -75, -7, -105, 0);
+    c.strokeStyle = dark ? "#dceaff66" : "#fffaf0cc";
+    c.lineWidth = 0.8;
     c.stroke();
     c.restore();
   }
@@ -445,7 +477,7 @@ export class PageCurl {
 
   private settle(goal: 0 | 1) {
     const from = this.progress, id = ++this.token;
-    const duration = this.o.reduced ? 0 : this.slow ? 350 : Math.max(235, 1300 * Math.abs(goal - from));
+    const duration = this.o.reduced ? 0 : this.slow ? 350 : Math.max(235, 1100 * Math.abs(goal - from));
     let t0 = performance.now(), last = 0, late = 0, frames = 0;
     const tick = (t: number) => {
       if (id !== this.token || this.gone) return;

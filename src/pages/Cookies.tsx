@@ -2,8 +2,9 @@ import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { Cookie, Mail, Settings, BarChart3, Target, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
+import { readCookieChoice, saveCookieChoice } from "@/lib/cookieChoice";
 
 interface CookiePreferences {
   essential: boolean;
@@ -16,15 +17,17 @@ export default function Cookies() {
   const lastUpdated = "January 9, 2026";
   const [preferences, setPreferences] = useState<CookiePreferences>({
     essential: true,
-    analytics: true,
-    advertising: true,
-    functional: true,
+    analytics: false,
+    advertising: false,
+    functional: false,
   });
+  const [saved, setSaved] = useState(false);
+  // What this visitor chose before; everything optional is off until they choose.
+  useEffect(() => { const p = readCookieChoice(); if (p) setPreferences({ essential: true, analytics: !!p.analytics, advertising: !!p.advertising, functional: !!p.functional }); }, []);
 
   const handleSavePreferences = () => {
-    localStorage.setItem('cookiePreferences', JSON.stringify(preferences));
-    // In production, would also update consent management platform
-    alert('Your cookie preferences have been saved.');
+    saveCookieChoice(preferences);
+    setSaved(true);
   };
 
   return (
@@ -117,6 +120,7 @@ export default function Cookies() {
             <Button onClick={handleSavePreferences} className="mt-6 w-full sm:w-auto">
               Save Preferences
             </Button>
+            <p role="status" className="mt-3 text-sm font-medium text-foreground">{saved && "Saved. Your choice is now in use on this device."}</p>
           </div>
 
           {/* Cookie Policy Content */}
