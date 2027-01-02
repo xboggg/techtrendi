@@ -352,8 +352,8 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
             );
           })}
           <canvas ref={canvas} className="rr-page" aria-hidden="true" />
-          {many && (page === 0 || !phone) && live && (
-            <button type="button" data-magazine className="rr-corner" aria-label={phone ? "Turn the folded corner" : "Next guides, folded corner"} onClick={() => turn(1)} {...hover(setOverStories)} />
+          {many && live && (
+            <button type="button" data-magazine className="rr-corner" aria-label="Next guides, folded corner" onClick={() => turn(1)} {...hover(setOverStories)} />
           )}
           {many && (
             <>
@@ -417,17 +417,17 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
             {stopped ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}{stopped ? "Start moving" : "Stop moving"}
           </button>
         </div>
-        {missing && <p role="status" className="mt-2 px-4 text-center text-sm text-muted-foreground">This device has no built-in reading voice. The headlines are all here to read.</p>}
         <p className="sr-only" aria-live="polite">{said}</p>
       </div>
 
-      {/* On the wide desk the list opens under the picture, so it is brought into view. */}
+      {/* Its button lies on the desk with the others; the list opens under the picture (brought into view on the wide desk). */}
       <details className="rr-every" onToggle={(e) => { const d = e.currentTarget; if (d.open && !phone) d.querySelector("ul")?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); }}>
         <summary>See all {pages.flat().length} guides<span>{"\u00a0in this issue"}</span></summary>
         <ul>
           {pages.flat().map((g) => <li key={g.slug}><Link to={`/blog/${g.slug}`}>{g.title}<small>{meta(g)}</small></Link></li>)}
         </ul>
       </details>
+      {missing && <p role="status" className="px-4 py-2 text-center text-sm text-muted-foreground">This device has no built-in reading voice. The headlines are all here to read.</p>}
 
       <Dialog open={listOpen} onOpenChange={setListOpen}>
         <DialogContent className="max-h-[86svh] w-[calc(100%-24px)] overflow-y-auto rounded-2xl p-5">
