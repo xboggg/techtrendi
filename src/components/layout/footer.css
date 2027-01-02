@@ -38,4 +38,4 @@ html:not([data-motion="full"]) .tt-foot :is(.animate-gradient-x,.animate-pulse-s
 html:not([data-motion="full"]) .tt-foot .newsletter-cta-shine{display:none}
 html[data-motion=paused] .tt-foot *{animation:none!important;transition:none!important}
 /* While Google's privacy note is open, room to scroll every footer link clear of it (cookie-consent.tsx). */
-.tt-foot{padding-bottom:var(--google-note,0px)}
+.tt-foot>.relative{padding-bottom:var(--google-note,0px)}
