@@ -83,8 +83,8 @@ ok(safeLink("https://jobs.example/1") === "https://jobs.example/1", "https link 
 ok(safeLink("http://jobs.example/1") === null && safeLink("javascript:alert(1)") === null && safeLink(null) === null, "non-https links refused");
 
 // --- the assistant button rule points at the real button
-ok(readFileSync("src/components/ai/AIChatInterface.tsx", "utf8").includes(`aria-label="Open AI Chat"`)
-  && ASSISTANT_SELECTOR === 'button[aria-label="Open AI Chat"]', "assistant button selector matches AIChatInterface");
+ok(readFileSync("src/components/ai/OrbMenu.tsx", "utf8").includes(`aria-label="Open AI Chat"`)
+  && ASSISTANT_SELECTOR === 'button[aria-label="Open AI Chat"]', "assistant button selector matches OrbMenu");
 
 // --- SEO isolation of the launched board (D-023, D-025): /careers, noindex, not in the sitemap
 if (CAREERS_LAUNCHED) {

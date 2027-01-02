@@ -1815,7 +1815,7 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
   }
   {
     const sh = await import("../src/components/data-bundles/shared");
-    const aiSrc = srcR("src/components/ai/AIChatInterface.tsx");
+    const aiSrc = srcR("src/components/ai/OrbMenu.tsx"); // the button itself lives here since 2 Jan 2027
     check("assistant: the button style targets the site button by its own aria-label ('Open AI Chat')", sh.ASSISTANT_SELECTOR === 'button[aria-label="Open AI Chat"]' && /aria-label="Open AI Chat"/.test(aiSrc));
     // 22 Oct 2026 (owner): the edge tab looked cut off; now a small round button that hides while scrolling.
     const css = sh.chromeCss(0.6);
@@ -2631,7 +2631,7 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
   // 3. Site-wide accessibility (minimal).
   const footer = src("src/components/layout/Footer.tsx"), header = src("src/components/layout/Header.tsx");
   check("site a11y (round 10): footer column titles are h2 (no skipped level), the footer logo has empty alt (the word sits beside it), the header logo link is named by its visible words (no aria-label; decorative logo image)",
-    !/<h4/.test(footer) && (footer.match(/<h2 className="footer-head">/g) ?? []).length === 3 && /src="\/logo-t-sm\.png"\s*\r?\n\s*alt=""/.test(footer) && /<Link to="\/" className="flex items-center gap-0\.5 group">/.test(header) && /src="\/logo-t-sm\.png"\s*\r?\n\s*alt=""/.test(header));
+    !/<h4/.test(footer) && /<h2>\s*<button type="button" className="foot-toggle"/.test(footer) && /GROUPS\.map\(/.test(footer) && (footer.match(/\{ id: "(?:explore|topics|company)", name: /g) ?? []).length === 3 && /src="\/logo-t-sm\.png"\s*\r?\n\s*alt=""/.test(footer) && /<Link to="\/" className="flex items-center gap-0\.5 group">/.test(header) && /src="\/logo-t-sm\.png"\s*\r?\n\s*alt=""/.test(header));
 
   // 4. Social image.
   check("og image (round 10): the pages use /storage/data-bundles/og-ghana.jpg?v=YYYYMMDDHH of the checked time, with alt text",
@@ -3692,10 +3692,10 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /<HeroTape items=\{tapeItems\} \/>/.test(home) && /const RESUME_AFTER_MS = 3_000;/.test(ht) && /resumeAt = scrolledAway \? 0 : performance\.now\(\) \+ RESUME_AFTER_MS;/.test(ht) &&
         /swallowUntil = performance\.now\(\) \+ 400;/.test(ht) && /swallowUntil = 0; \/\/ a fresh press/.test(ht) && !/swallowClick/.test(ht) &&
         /wrap\.setPointerCapture\(e\.pointerId\);/.test(ht) && /\.hp-tape \{ touch-action: pan-y;/.test(css) && !/animation: hp-tape/.test(css) &&
-        /keyboard = link\.matches\(":focus-visible"\)/.test(ht) && /window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)/.test(ht));
+        /keyboard = link\.matches\(":focus-visible"\)/.test(ht) && /useLocalPause\(\)/.test(ht) && /!pausedRef\.current && !hover/.test(ht));
       check("homepage strip (Codex, PR #97): letting go of the mouse outside the strip still ends the press, and keyboard focus on the first item never wraps it off screen",
         /window\.addEventListener\("pointerup", up\);/.test(ht) && /window\.addEventListener\("pointercancel", up\);/.test(ht) && !/wrap\.addEventListener\("pointerup"/.test(ht) &&
-        /if \(e\.pointerType === "mouse" && e\.buttons === 0\) return up\(e\);/.test(ht) && /offset = wrapAround\(Math\.max\(0, inRun - 16\)\);/.test(ht));
+        /if \(e\.pointerType === "mouse" && e\.buttons === 0\) return up\(e\);/.test(ht) && /offset = inRun - EDGE_PX;/.test(ht));
     }
     {
       // 12 Dec 2026: Inter is served from our own site (the hero quick links jumped when Google's copy
@@ -3751,7 +3751,7 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
         /flex flex-col pt-16 md:pt-20 max-md:min-h-\[100svh\] lg:min-h-\[min\(100svh,780px\)\]/.test(home) &&
         /<span className="md:hidden text-\[13px\] min-\[390px\]:text-sm">Guides, tools, online safety, daily news and jobs\.<\/span>/.test(home) &&
         /<span className="hidden md:inline">\s*Live Ghana data deals, instant scam checks/.test(home) && /text-\[2\.5rem\] sm:text-6xl/.test(home) &&
-        home.indexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
+        home.lastIndexOf("<HeroTape items={tapeItems} />") > home.indexOf("<PhoneScamRadar"));
       // 25 Dec 2026 (owner): five phone hero changes.
       check("phone hero: scam titles are at most 2 lines with an arrow, in a 244px radar, so the whole gold strip fits a 390x701 screen",
         /<span className="line-clamp-2 flex-1 min-w-0">\{PHONE_ALERT_LABELS\[a\.slug\] \?\? a\.title\}<\/span>\s*<ChevronRight /.test(home) && /relative h-\[244px\] -mx-6 overflow-x-clip/.test(home));
@@ -3766,7 +3766,7 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       check("phone hero: the chat button's place is checked before it loads and again when the cookie notice closes",
         !/if \(!document\.querySelector\(ASSISTANT_SELECTOR\)\) return null/.test(home) && /attributeFilter: \["style"\]/.test(home) && /cookieBar\.disconnect\(\)/.test(home));
       check("gold strip: soft edges on phones that let taps through",
-        /@media \(max-width: 767px\) \{\s*\.hp-tape \{ position: relative; \}\s*\.hp-tape::before, \.hp-tape::after \{[^}]*pointer-events: none/.test(src("src/index.css")));
+        /\.hp-strip \.hp-tape \{[^}]*[^-]mask-image: linear-gradient\(90deg, transparent/.test(src("src/index.css")) && !/\.hp-tape::(?:before|after)/.test(src("src/index.css")));
       check("phone hero: LOL.exe stays away until the hero is mostly scrolled past, on phones only",
         /<section id="home-hero"/.test(home) && /getElementById\("home-hero"\)/.test(home) && /covering \|\| \(phone && !!f\.away\?\.\(\)\)/.test(home));
       check("hero search: the whole box is a label (tap anywhere to type), 44px tall, 16px text on phones",
@@ -3782,7 +3782,7 @@ async function prebuildCase(name: string, rowData: unknown, rowCapturedAt: strin
       check("Rundown tabs: the tab you are NOT reading always glows (rt-nudge), both ways, also after a tap; slow 2.6 s glow, a still outline under reduced motion",
         /^\s*!on && "rt-nudge",$/m.test(tabs) && !/nudge=\{chosen === null\}/.test(tabs) && !/nudge &&/.test(tabs) &&
         /\.rt-nudge \{ animation: rt-nudge 2\.6s ease-in-out infinite; \}/.test(css) &&
-        /@media \(prefers-reduced-motion: reduce\) \{\s*\.rt-nudge \{ animation: none; box-shadow: inset 0 0 0 1px/.test(css));
+        /html:not\(\[data-motion="full"\]\) \.rt-nudge \{ animation: none; box-shadow: inset 0 0 0 1px/.test(css));
       // 25 Dec 2026 (owner: "Weekly"): stars are a list the 3 pictures rotate through every Friday; the
       // headlines are the 2 newest + 4 well-read guides on other topics; December guides are seasonal.
       const WEEK = 7 * 86400000, fri = Date.UTC(2026, 11, 25), after = Date.UTC(2027, 0, 8);

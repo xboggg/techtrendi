@@ -370,8 +370,8 @@ export function ReadingRoom({ room, onHold, cover, fallbackImage }: Props) {
                   const i = (row + j + count) % count, spare = canSlide && (j < 0 || j >= shown);
                   return (
                     <li key={j} style={place(j)} aria-hidden={spare || undefined}>
-                      <button type="button" tabIndex={spare ? -1 : undefined} className={speaking && (canSlide ? j === 0 : i === row) ? "is-lit" : undefined} title={headlines[i]} aria-label={`${number(i)} ${headlines[i]}`} onClick={() => setListOpen(true)}>
-                        <b>{number(i)}</b><span className={concise(headlines[i]).length > 27 ? (concise(headlines[i]).length > 44 ? "is-long is-longer" : "is-long") : undefined}>{concise(headlines[i])}</span>
+                      <button type="button" tabIndex={spare ? -1 : undefined} className={speaking && (canSlide ? j === 0 : i === row) ? "is-lit" : undefined} title={headlines[i]} aria-label={`${number(i)} ${concise(headlines[i])}`} onClick={() => setListOpen(true)}>
+                        <b>{number(i)}</b>{" "}<span className={concise(headlines[i]).length > 27 ? (concise(headlines[i]).length > 44 ? "is-long is-longer" : "is-long") : undefined}>{concise(headlines[i])}</span>
                       </button>
                     </li>
                   );

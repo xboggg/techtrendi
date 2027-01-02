@@ -23,19 +23,25 @@
           if (db && big === "large") document.documentElement.setAttribute("data-db-text", "large");
           // "The Rundown: Ghana & Africa": night banner 6pm-6am by the visitor's clock (src/components/news/AfricaRundown.tsx).
           if (/^\/news\/africa-rundown-/.test(window.location.pathname)) { var hr = new Date().getHours(); if (hr < 6 || hr >= 18) document.documentElement.setAttribute("data-tt-night", ""); }
-          // Motion before the first paint, the same rules as src/lib/motionPolicy.ts: the visitor's own choice
-          // (Preferences) wins, else the device's "reduce motion" setting.
-          var mo = null;
-          try { mo = /^v1:(full|reduced|paused)$/.exec(window.localStorage.getItem("techtrendi-motion") || ""); } catch (e) {}
-          mo = mo ? mo[1] : window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";
-          document.documentElement.setAttribute("data-motion", mo);
-          if (mo !== "full") document.documentElement.classList.add("reduce-motion");
           if (t !== "light" && t !== "dark" && t !== "system") t = db ? "dark" : null;
           if (!t) return;
           var dark = t === "dark" || (t === "system" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
           var c = document.documentElement.classList;
           c.remove("light", "dark");
           c.add(dark ? "dark" : "light");
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Motion before the first paint, the same rules as src/lib/motionPolicy.ts: the visitor's own choice
+         (Preferences) wins, else the device's "reduce motion" setting. On its own, so it can never stop the theme above. -->
+    <script>
+      (function () {
+        try {
+          var mo = null;
+          try { mo = /^v1:(full|reduced|paused)$/.exec(window.localStorage.getItem("techtrendi-motion") || ""); } catch (e) {}
+          mo = mo ? mo[1] : window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";
+          document.documentElement.setAttribute("data-motion", mo);
+          if (mo !== "full") document.documentElement.classList.add("reduce-motion");
         } catch (e) {}
       })();
     </script>
