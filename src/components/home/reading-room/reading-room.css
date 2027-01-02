@@ -129,6 +129,56 @@
 .dark .rr-mesh { left: 77.288%; top: 80.156%; width: 11.864%; height: 7.393%; }
 .dark .rr-needle[data-station=africa] { transform: translateX(33.898cqw); }
 
+/* ---- phones and small tablets: the desk carries on under the radio and holds the drawn buttons in two rows.
+   The third button of the second row is the guide list's own summary, lifted up over the bar. ---- */
+@media (max-width: 899.98px) {
+  .rr { --gap: 8px; --b: 46px; --side: 12px; --all: 36%; padding-bottom: 0; }
+  .rr-bar { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px var(--gap); position: relative; z-index: 1; margin-top: -1px; padding: 5px var(--side) 16px; background: #a97c50 top center / 100% auto no-repeat; }
+  .dark .rr-bar { background-color: #0a1020; }
+  .rr-near .rr-bar { background-image: url(/reading-room/phone-light-desk.webp); }
+  .dark .rr-near .rr-bar { background-image: url(/reading-room/phone-dark-desk.webp); }
+  .rr-bar > :is(button, select), .rr-every > summary { flex: 1 1 0; min-width: 0; height: var(--b); min-height: 0; padding: 0 6px 3px; gap: 6px; border: 1px solid transparent; border-radius: 10px; background: none; color: #2c160c; font-size: 13px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 3px 5px #0005; }
+  .rr-near .rr-bar > button, .rr-near ~ .rr-every > summary { border-image: url(/reading-room/phone-light-button.webp) 22 fill / 13px stretch; }
+  .dark .rr-near .rr-bar > button, .dark .rr-near ~ .rr-every > summary { border-image-source: url(/reading-room/phone-dark-button.webp); }
+  .dark .rr-bar > :is(button, select), .dark .rr-every > summary { color: #eaf3ff; }
+  .rr-bar > button:hover, .rr-every > summary:hover { background: none; filter: brightness(1.06); }
+  .rr-bar > button:active, .rr-every > summary:active { transform: translateY(1px); }
+  .rr-bar > .rr-listen { border-color: transparent; background: none; color: #fff; }
+  .dark .rr-bar > .rr-listen { border-color: transparent; background: none; color: #10131a; }
+  .rr-near .rr-bar > .rr-listen { border-image-source: url(/reading-room/phone-light-listen.webp); }
+  .dark .rr-near .rr-bar > .rr-listen { border-image-source: url(/reading-room/phone-dark-listen.webp); }
+  .rr-bar > :is(.rr-back, .rr-on) { flex: 0 0 52px; }
+  .rr-bar > :is(.rr-listen, .rr-list) { flex: 1 1 calc((100% - 104px - 3 * var(--gap)) / 2 - 2px); }
+  .rr-bar > .rr-volume { order: 1; flex: 0 0 100%; justify-content: center; border-radius: 99px; background: #fff3dd; color: #3a1c0e; }
+  .dark .rr-bar > .rr-volume { background: #0d1b2e; color: #eaf3ff; }
+  .rr-volume input { width: 70%; }
+  .rr-bar > :is(select, .rr-move) { order: 2; flex: 0 0 calc((100% - var(--all) - 2 * var(--gap)) / 2); }
+  /* A border picture would cover the arrow, so here the drawn button is the lowest background. */
+  .rr-bar > select { --tile: none; appearance: none; text-align: center; text-align-last: center; padding-right: 16px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 17px) 45% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 12px) 45% / 5px 5px no-repeat, var(--tile) center / 100% 100% no-repeat border-box; }
+  .rr-near .rr-bar > select { --tile: url(/reading-room/phone-light-button.webp); }
+  .dark .rr-near .rr-bar > select { --tile: url(/reading-room/phone-dark-button.webp); }
+  .rr-bar > select option { color: #111; background: #fff; }
+  .rr-bar > .rr-move svg { width: 12px; height: 12px; flex: none; }
+  /* The box reaches over the bar's second row: only the button and the list take taps. */
+  .rr-every { position: relative; z-index: 2; pointer-events: none; max-width: 480px; margin: calc(-16px - var(--b)) auto 0; padding: 0 var(--side); }
+  .rr-every > :is(summary, ul) { pointer-events: auto; }
+  .rr-every > summary { position: relative; width: var(--all); margin: 0 0 16px auto; justify-content: center; text-decoration: none; list-style: none; }
+  .rr-every > summary span { display: none; }
+  .rr-every > summary::-webkit-details-marker { display: none; }
+  .rr-every ul { padding: 8px 4px 20px; }
+}
+@media (max-width: 419.98px) {
+  .rr-bar > .rr-move svg { display: none; }
+  .rr-bar > select { padding: 0 15px 3px 5px; font-size: 12.5px; letter-spacing: -.03em; background-position: calc(100% - 14px) 45%, calc(100% - 10px) 45%, center; background-size: 4px 4px, 4px 4px, 100% 100%; }
+}
+@media (max-width: 359.98px) {
+  .rr { --gap: 6px; --side: 8px; }
+  .rr-bar > :is(button, select), .rr-every > summary { padding-inline: 4px; font-size: 11.5px; letter-spacing: -.03em; }
+  .rr-bar > .rr-list svg { display: none; }
+  .rr-bar > select { padding-right: 13px; font-size: 11.5px; background-position: calc(100% - 12px) 45%, calc(100% - 8px) 45%, center; }
+}
+@media (min-width: 481px) and (max-width: 899.98px) { .rr { padding-bottom: 28px; } }
+
 /* ---- from 900px: the wide desk. Places are in the artwork's own 3200 x 1000 dots, --s is the size of one dot.
    The middle 2360 always fit; wider screens show more desk at the sides before the picture grows. ---- */
 @media (min-width: 900px) {

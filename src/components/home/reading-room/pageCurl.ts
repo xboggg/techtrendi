@@ -256,7 +256,7 @@ export class PageCurl {
     }
     c.restore();
     // Room for the folded corner.
-    const fold = phone && n === 0 && i === 2 && this.o.pages.length > 1 ? 35 : 0;
+    const fold = phone && i === 2 && this.o.pages.length > 1 ? 35 : 0;
     const left = beside ? pw + 24 : phone && !major ? 10 : phone ? 17 : 26;
     const max = w - left - (beside ? 4 : phone ? 12 : 26) - fold;
     // The lower story stops above the folded corner.
@@ -417,10 +417,9 @@ export class PageCurl {
       c.restore();
       if (rev) { c.translate(w, 0); c.scale(-1, 1); }
     }
-    // The folded corner flattens into the turn and comes back at its end: on phones with the cover, on the
-    // wide magazine with every page.
+    // The folded corner flattens into the turn and comes back at its end, on every page.
     const flat = 1 - smooth(clamp(f * 9)), back = smooth(clamp((f - 0.89) / 0.11));
-    if (pages.length > 1 && (!phone || pg === 0 || n === 0)) this.corner(c, w, h, !f ? 1 : !phone ? Math.max(flat, back) : pg === 0 ? flat : back);
+    if (pages.length > 1) this.corner(c, w, h, !f ? 1 : Math.max(flat, back));
     c.restore();
   }
 
