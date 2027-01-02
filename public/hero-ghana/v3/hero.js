@@ -211,7 +211,7 @@ class GhanaHero extends HTMLElement{
  connectedCallback(){
  const root=this.shadowRoot
  this.mode=Object.hasOwn(names,this.getAttribute('panel'))?this.getAttribute('panel'):'camera'
- const css=new URL('../hero.css?v=5',ART_ROOT)
+ const css=new URL('../hero.css?v=6',ART_ROOT)
  root.innerHTML=`<link rel="stylesheet" href="${css.href}">
  <section aria-label="TechTrendi tools" class="hero">
  <div class="art"><canvas aria-hidden="true"></canvas></div>
