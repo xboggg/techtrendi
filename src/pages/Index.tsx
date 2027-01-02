@@ -19,6 +19,10 @@ import { CreepyTechHomeSection } from "@/components/home/CreepyTechCarousel";
 import { ToolsSlot } from "@/components/home/tools-machine/ToolsSlot";
 import { JobsStrip } from "@/components/home/JobsStrip";
 import { GuidesSection } from "@/components/home/GuidesSection";
+import { ReadingRoomSlot } from "@/components/home/reading-room/ReadingRoomSlot";
+import { useReadingRoom } from "@/components/home/reading-room/useReadingRoom";
+import { READING_ROOM_ON } from "@/config/readingRoom";
+import { latestEdition } from "@/lib/readingRoom";
 import type { RundownEdition } from "@/components/home/RundownLive";
 import { WhatsAppSection } from "@/components/home/WhatsAppSection";
 import { supabase } from "@/integrations/supabase/client";
@@ -326,6 +330,9 @@ export default function Index() {
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(BAKED_HERO_SLIDES);
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  // The Reading Room (magazine + radio) reads its own guides and Rundowns; off, the queries below do.
+  const reading = useReadingRoom(baked?.room ?? null, READING_ROOM_ON);
+  const newestEdition = READING_ROOM_ON ? (reading.room ? latestEdition(reading.room)?.edition : undefined) : rundownEditions[0];
   useFloatsOutOfTheWay();
 
   // Rotate the hero pictures every 7s (crossfade via .hero-layer in index.css). With reduced
@@ -374,7 +381,7 @@ export default function Index() {
       );
 
     // The Rundown box beside the guides: today's edition + the four before.
-    supabase
+    if (!READING_ROOM_ON) supabase
       .from("news")
       .select("id,title,slug,created_at")
       .eq("is_published", true)
@@ -392,7 +399,7 @@ export default function Index() {
       );
 
     // "The Rundown: Ghana & Africa" (6pm) editions for the box's second tab (owner's pick 9 Dec 2026).
-    supabase
+    if (!READING_ROOM_ON) supabase
       .from("news")
       .select("id,title,slug,created_at")
       .eq("is_published", true)
@@ -411,7 +418,7 @@ export default function Index() {
     // The list stays newest-first, so featuredGuides[0] is still the newest guide (the WhatsApp phone
     // picture uses it).
     const GUIDE_COLS = "id,title,slug,excerpt,category,cover_image,read_time_minutes,updated_at,created_at,tags";
-    Promise.all([
+    if (!READING_ROOM_ON) Promise.all([
       supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).order("created_at", { ascending: false }).limit(12),
       supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).eq("is_featured", true).order("created_at", { ascending: false }).limit(60),
       supabase.from("articles").select(GUIDE_COLS).eq("is_published", true).order("views", { ascending: false, nullsFirst: false }).limit(24),
@@ -586,14 +593,27 @@ export default function Index() {
       )}
 
       {/* 2. GUIDES + THE RUNDOWN (owner's decision 6 Dec 2026: reads as a tech site, not a finance site). */}
-      <GuidesSection
-        guides={featuredGuides}
-        editions={rundownEditions}
-        africaEditions={africaEditions}
-        loadingRundown={loadingRundown}
-        cover={resolveCoverImage}
-        fallbackImage={FALLBACK_CARD_IMAGE}
-      />
+      {READING_ROOM_ON ? (
+        <ReadingRoomSlot room={reading.room} onHold={reading.hold} cover={resolveCoverImage} fallbackImage={FALLBACK_CARD_IMAGE}>
+          <GuidesSection
+            guides={featuredGuides}
+            editions={reading.room?.world ?? rundownEditions}
+            africaEditions={reading.room?.africa ?? africaEditions}
+            loadingRundown={READING_ROOM_ON ? !reading.room && !reading.failed : loadingRundown}
+            cover={resolveCoverImage}
+            fallbackImage={FALLBACK_CARD_IMAGE}
+          />
+        </ReadingRoomSlot>
+      ) : (
+        <GuidesSection
+          guides={featuredGuides}
+          editions={rundownEditions}
+          africaEditions={africaEditions}
+          loadingRundown={loadingRundown}
+          cover={resolveCoverImage}
+          fallbackImage={FALLBACK_CARD_IMAGE}
+        />
+      )}
 
       {/* Paid "Sponsored" card (src/data/sponsors.ts): after the stories, before Online Safety, as before. */}
       <SponsoredCard className="py-8" />
@@ -617,7 +637,7 @@ export default function Index() {
 
       {/* 6. WHATSAPP: the Pocket Printer (owner's pick 27 Dec 2026), with a link to the latest Rundown. */}
       <div className="home-lazy">
-        <WhatsAppSection latest={rundownEditions[0] ? { title: rundownEditions[0].title, slug: rundownEditions[0].slug } : undefined} />
+        <WhatsAppSection latest={newestEdition ? { title: newestEdition.title, slug: newestEdition.slug } : undefined} />
       </div>
 
       {/* 7. CREEPY TECH, the last section before the footer (owner's decision 10 Dec 2026). */}

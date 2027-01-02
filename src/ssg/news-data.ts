@@ -20,6 +20,8 @@
  * bot-blocker that 403s non-browser requests.
  */
 import { MAX_INDEXED_NEWS, isNoindexNewsSlug } from "../config/seoPruning";
+import { READING_ROOM_ON } from "../config/readingRoom";
+import { accraDay, choosePages, fillPages, headlinesFrom, toRoomGuide, type GuideRow, type Room, type RoomEdition } from "../lib/readingRoom";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://db2.techtrendi.com";
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
@@ -345,6 +347,26 @@ export interface HomeData {
   alerts: { slug: string; title: string }[];
   world: { id: string; title: string; slug: string; created_at: string }[];
   africa: { id: string; title: string; slug: string; created_at: string }[];
+  /** The Reading Room's first copy (magazine pages, both Rundowns); only when it is switched on. */
+  room?: Room | null;
+}
+
+// A failed read never fails the build: the page then starts with the earlier Guides section.
+async function bakeRoom(): Promise<Room | null> {
+  try {
+    const now = Date.now();
+    const rows = [...(await getBlogMap()).values()];
+    const editions = async (prefix: string): Promise<RoomEdition[]> => {
+      const got = await sbFetch(`news?select=id,title,slug,created_at,content&is_published=eq.true&slug=like.${prefix}*&order=created_at.desc&limit=10`);
+      return got.map(({ content, ...e }, i) => ({ ...e, ...(i === 0 ? { headlines: headlinesFrom(content as string) } : {}) }) as unknown as RoomEdition);
+    };
+    const [world, africa] = await Promise.all([editions("the-rundown-"), editions("africa-rundown-")]);
+    const pages = fillPages(choosePages(rows as unknown as GuideRow[], now), rows.flatMap((r) => toRoomGuide(r) ?? []));
+    return { day: accraDay(now), pages, world, africa };
+  } catch (e) {
+    console.warn(`[ssg] Reading Room starts without baked stories: ${e instanceof Error ? e.message : e}`);
+    return null;
+  }
 }
 
 export async function homeLoader(): Promise<HomeData | null> {
@@ -362,6 +384,7 @@ export async function homeLoader(): Promise<HomeData | null> {
     alerts: alerts.filter(ok).map((r) => ({ slug: r.slug as string, title: r.title as string })),
     world: world.filter(ok) as unknown as HomeData["world"],
     africa: africa.filter(ok) as unknown as HomeData["africa"],
+    ...(READING_ROOM_ON ? { room: await bakeRoom() } : {}),
   };
 }
 

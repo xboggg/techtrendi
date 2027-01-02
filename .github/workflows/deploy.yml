@@ -85,6 +85,9 @@ jobs:
           # Homepage hero "Digital Ghana 07", src/config/digitalGhana.ts.
           # Remove this line and redeploy to go back to the earlier hero.
           VITE_DIGITAL_GHANA: '1'
+          # Homepage Guides + Daily Rundown as the magazine and radio, src/config/readingRoom.ts.
+          # Remove this line and redeploy to go back to the earlier Guides section.
+          VITE_READING_ROOM: '1'
         run: npm run build
 
       - name: AdSense tag check
